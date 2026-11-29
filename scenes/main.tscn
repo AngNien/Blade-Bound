@@ -162,3 +162,7 @@ grow_vertical = 2
 visible = false
 layout_mode = 3
 anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 560.0
+offset_bottom = 100.0
