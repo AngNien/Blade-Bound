@@ -20,6 +20,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "THE PRISM"
+boss_description = "Sprays spiraling shots. It teleports on a timer and every time you hit it."
 intro_tip = "It flees when hit. Weave the spiral"
 pushable = false
 poisonable = false

@@ -154,6 +154,16 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 1, 1, 0.65)
 
+[node name="Version" type="Label" parent="."]
+offset_left = 500.0
+offset_top = 1230.0
+offset_right = 700.0
+offset_bottom = 1264.0
+text = "v1.1"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+
 [connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="ArmoryButton" to="." method="_on_armory_pressed"]
 [connection signal="pressed" from="UpgradesButton" to="." method="_on_upgrades_pressed"]

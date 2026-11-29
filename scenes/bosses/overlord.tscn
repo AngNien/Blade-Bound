@@ -22,6 +22,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "THE OVERLORD"
+boss_description = "Switches between rings of shots, charging dashes and summoning minions."
 intro_tip = "Everything you have learned"
 pushable = false
 poisonable = false

@@ -138,6 +138,10 @@ var flash := 0.0
 var banner := ""
 var banner_tip := ""
 var banner_time := 0.0
+var boss_warning := {}
+var boss_warning_time := 0.0
+var boss_warning_duration := 3.6
+var play_time := 0.0
 
 
 func _ready() -> void:
@@ -188,6 +192,7 @@ func _on_command(action: String, arg: String) -> void:
 		"quit_run":
 			_bank_run()
 			audio.set_intensity(0.0)
+			audio.set_boss_music(false)
 			_set_state("title")
 		"perk":
 			if state == "perk":
@@ -271,6 +276,9 @@ func _start_run() -> void:
 	hitstop = 0.0
 	flash = 0.0
 	banner_time = 0.0
+	boss_warning_time = 0.0
+	play_time = 0.0
+	audio.set_boss_music(false)
 	waves.reset()
 	audio.set_intensity(0.0)
 	_set_state("play")
@@ -536,6 +544,9 @@ func _process(delta: float) -> void:
 	banner_time = maxf(0.0, banner_time - real)
 
 	if state == "play":
+		# These only advance during play, so pausing or leveling up freezes them.
+		play_time += real
+		boss_warning_time = maxf(0.0, boss_warning_time - real)
 		var scale_now := 1.0
 		if aiming and focus > 0.0 and not flying:
 			scale_now = _slow_scale()
@@ -987,6 +998,18 @@ func ring_shot(from: Vector2, count: int, offset: float, speed: float) -> void:
 	audio.play("shoot", 0.7)
 
 
+# The big alert for a boss wave. "boss" is a temporary copy used for its text.
+func show_boss_warning(boss, cycle: int) -> void:
+	boss_warning = {"wave": wave, "name": boss.display_name, "description": boss.boss_description,
+		"tip": boss.intro_tip, "color": boss.burst_color, "cycle": cycle}
+	boss_warning_time = boss_warning_duration
+	banner_time = 0.0
+	flash = 0.7
+	shake = maxf(shake, 12.0)
+	audio.play("warning")
+	audio.set_boss_music(true)
+
+
 # A beam that hurts the player if they stand on it.
 func beam_hit(from: Vector2, to: Vector2, width: float) -> void:
 	var near := Geometry2D.get_closest_point_to_segment(player.position, from, to)
@@ -1139,6 +1162,7 @@ func hurt() -> void:
 	effects.burst(player.position, CYAN, 60, 520.0)
 	audio.play("die")
 	audio.set_intensity(0.0)
+	audio.set_boss_music(false)
 	_bank_run()
 	_set_state("over")
 

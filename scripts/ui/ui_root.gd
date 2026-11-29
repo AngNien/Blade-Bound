@@ -36,5 +36,6 @@ func refresh(game) -> void:
 	$Flash.color.a = game.flash * 0.4
 	if $HUD.visible:
 		$HUD.refresh(game)
+	$BossWarning.refresh(game)
 	if game.state == "over":
 		$GameOver.animate(game)

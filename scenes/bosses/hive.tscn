@@ -24,6 +24,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "HIVE MOTHER"
+boss_description = "Spawns small minions. Three orbiting nodes shield her core and grow back a while after you break them."
 intro_tip = "Break the nodes to expose the core"
 pushable = false
 poisonable = false

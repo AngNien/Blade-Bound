@@ -20,6 +20,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "VOID WEAVER"
+boss_description = "Sweeps four rotating beams. Thin lines warn you, thick beams hurt. A ring of shots follows."
 intro_tip = "Move with the beams, not through them"
 pushable = false
 poisonable = false

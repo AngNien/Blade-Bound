@@ -1,4 +1,4 @@
-[gd_scene load_steps=51 format=3]
+[gd_scene load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2"]
@@ -21,7 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/bosses/hive.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/prism.tscn" id="20"]
 [ext_resource type="Script" path="res://scripts/wave_director.gd" id="21"]
-[ext_resource type="Script" path="res://scripts/audio.gd" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/audio.tscn" id="22"]
 [ext_resource type="Script" path="res://scripts/ui/ui_root.gd" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="25"]
@@ -50,6 +50,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/talents.tscn" id="48"]
 [ext_resource type="PackedScene" path="res://scenes/ui/achievements.tscn" id="49"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="50"]
+[ext_resource type="PackedScene" path="res://scenes/ui/boss_warning.tscn" id="51"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -94,8 +95,7 @@ script = ExtResource("21")
 roster = [ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44")]
 bosses = [ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("45"), ExtResource("46"), ExtResource("47")]
 
-[node name="Audio" type="Node" parent="."]
-script = ExtResource("22")
+[node name="Audio" parent="." instance=ExtResource("22")]
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("23")
@@ -109,6 +109,9 @@ mouse_filter = 2
 color = Color(1, 0.3, 0.5, 0)
 
 [node name="HUD" parent="UI" instance=ExtResource("24")]
+visible = false
+
+[node name="BossWarning" parent="UI" instance=ExtResource("51")]
 visible = false
 
 [node name="MainMenu" parent="UI" instance=ExtResource("25")]

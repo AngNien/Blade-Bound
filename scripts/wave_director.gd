@@ -78,21 +78,29 @@ func update_waves(game, dt: float) -> void:
 
 	if OS.is_debug_build() and game.sandbox_enemy != null:
 		game.banner = "SANDBOX"
+		var tested = game.sandbox_enemy.instantiate()
+		var wait := 0.0
+		if tested.is_boss:
+			game.show_boss_warning(tested, 0)
+			wait = 3.0
+		tested.free()
 		for i in game.sandbox_count:
-			_queue(game, game.sandbox_enemy, i * 0.4)
+			_queue(game, game.sandbox_enemy, wait + i * 0.4)
 		return
 
 	if is_boss_wave(wave) and not bosses.is_empty():
 		var scene: PackedScene = bosses[_boss_number(wave) % bosses.size()]
 		var sample = scene.instantiate()
-		game.banner = sample.display_name
-		game.banner_tip = sample.intro_tip
+		var cycle: int = _boss_number(wave) / bosses.size()
+		game.show_boss_warning(sample, cycle)
 		sample.free()
-		game.banner_time = 3.0
-		_queue(game, scene, 0.3)
+		# Nothing appears until the warning is nearly over.
+		_queue(game, scene, 3.0)
 		for i in mini(_boss_number(wave) + 1, 4):
-			_queue(game, roster[0], 1.2 + i * 0.5)
+			_queue(game, roster[0], 4.0 + i * 0.5)
 		return
+
+	game.audio.set_boss_music(false)
 
 	var unlocked: Array = []
 	var newcomer = null

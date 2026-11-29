@@ -20,6 +20,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "THE WARDEN"
+boss_description = "Slowly hunts you and fires rings of shots in every direction."
 intro_tip = "Slip between the bullet rings"
 pushable = false
 poisonable = false

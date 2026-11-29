@@ -20,6 +20,7 @@ xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "SIEGE TITAN"
+boss_description = "Drops delayed blasts on you and around you. Every third volley adds a ring of shots."
 intro_tip = "Never stand still"
 pushable = false
 poisonable = false

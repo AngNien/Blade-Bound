@@ -1,4 +1,4 @@
-# BladeBound: Blink & Strike - build 5
+# BladeBound: Blink & Strike - version 1.1
 
 Import `project.godot` from a NEW folder in Godot 4.2+. Main scene:
 `scenes/main.tscn`. This build has not been run in Godot before delivery. Report errors with the file name and line.
@@ -54,3 +54,11 @@ hit checks using their radius).
 - From wave 40, some enemies are elites with +1 health (green ring).
 - Achievements pay gold automatically. List: ACHIEVEMENTS in data.gd.
   Adding one also needs a row in scenes/ui/achievements.tscn.
+
+## Version 1.1
+- The how-to-play text fades after 5 s (HUD > tutorial_seconds).
+- Boss waves show a warning (scenes/ui/boss_warning.tscn). Each boss's text is
+  `boss_description` in its scene's Inspector.
+- New music (main theme, intensity layer, boss track) and sound effects.
+  Files are in audio/; players and volumes are in scenes/audio.tscn.
+  Keep WAV looping disabled in the Import dock: the game restarts music itself.

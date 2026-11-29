@@ -17,6 +17,8 @@ extends Area2D
 @export_group("Behaviour")
 @export var is_boss := false
 @export var display_name := ""
+## Shown on the boss warning.
+@export_multiline var boss_description := ""
 @export var solid := true
 @export var pushable := true
 @export var poisonable := true

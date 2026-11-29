@@ -6,6 +6,7 @@ const Data = preload("res://scripts/data.gd")
 
 
 func refresh(game) -> void:
+	$Version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
 	var rank: int = game.save.rank()
 	var have: int = game.save.rank_progress()
 	var need: int = game.save.rank_cost(rank)

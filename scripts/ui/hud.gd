@@ -2,6 +2,9 @@ extends Control
 
 signal command(action: String, arg: String)
 
+## How long the "how to play" text stays at the start of a run.
+@export var tutorial_seconds := 5.0
+
 
 func refresh(game) -> void:
 	$Score.text = str(game.score)
@@ -23,7 +26,9 @@ func refresh(game) -> void:
 	$Banner.modulate.a = minf(1.0, game.banner_time * 2.0)
 	$Banner/Title.text = game.banner
 	$Banner/Tip.text = game.banner_tip
-	$Tutorial.visible = game.wave <= 1 and game.kills < 4
+	var tutorial_left: float = tutorial_seconds - game.play_time
+	$Tutorial.visible = tutorial_left > 0.0
+	$Tutorial.modulate.a = clampf(tutorial_left, 0.0, 1.0)
 
 
 func _on_pause_pressed() -> void:
