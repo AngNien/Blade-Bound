@@ -20,7 +20,7 @@ func refresh(game) -> void:
 
 
 func _on_play_pressed() -> void:
-	command.emit("play", "")
+	command.emit("go", "modes")
 
 
 func _on_armory_pressed() -> void:

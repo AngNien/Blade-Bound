@@ -8,7 +8,8 @@ signal command(action: String, arg: String)
 
 func refresh(game) -> void:
 	$Score.text = str(game.score)
-	$Wave.text = "WAVE %d" % game.wave
+	$Wave.text = game.mode.hud_wave(game)
+	$Goal.text = game.mode.hud_goal(game)
 	$Level.text = "LV %d" % game.level
 	$Gold.text = "GOLD %d" % int(game.run_gold)
 	$PauseButton.visible = game.state == "play"

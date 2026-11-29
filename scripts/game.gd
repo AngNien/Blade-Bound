@@ -5,6 +5,11 @@ const BulletScene = preload("uid://dv2c27w70oftb")
 const MineScene = preload("uid://dkv0qady4j14s")
 const BombScene = preload("uid://wvmjv4lytqkp")
 const TrailScene = preload("uid://72cimrkdx725")
+const EndlessMode = preload("res://scripts/modes/endless.gd")
+const StoryMode = preload("res://scripts/modes/story.gd")
+const DailyMode = preload("res://scripts/modes/daily.gd")
+const TimedMode = preload("res://scripts/modes/timed.gd")
+const Story = preload("res://scripts/modes/story_data.gd")
 
 const ARENA := Rect2(24, 130, 672, 1120)
 const PLAYER_R := 18.0
@@ -51,6 +56,8 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @export_enum("saved", "aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var test_blade := "saved"
 ## Example: add key "orbit" (String) with value 5 (int). Keys are in data.gd.
 @export var test_perk_levels: Dictionary = {}
+## Opens every story level. Runs are not saved while this is on.
+@export var unlock_story := false
 
 @onready var world = $World
 @onready var player = $World/Player
@@ -70,6 +77,21 @@ var state := "title"
 var state_time := 0.0
 var clock := 0.0
 var debug_run := false
+
+# The rules of the current run. See scripts/modes.
+var mode = EndlessMode.new()
+# Which mode the info screen is showing: "daily" or "timed".
+var brief_id := "daily"
+# Story map selection and the dialogue being shown.
+var map_chapter := 0
+var map_level := "1-1"
+var dialog_title := ""
+var dialog_lines: Array = []
+var dialog_index := 0
+var dialog_next := ""
+var run_misses := 0
+var run_multis := 0
+var run_best_combo := 0
 
 var iframes := 0.0
 var cooldown := 0.0
@@ -168,7 +190,8 @@ func _set_state(next: String) -> void:
 	state_time = 0.0
 	aiming = false
 	queued = Vector2.ZERO
-	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements"]:
+	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements",
+			"modes", "story", "brief", "dialog"]:
 		_clear_world()
 	ui.show_state(self)
 
@@ -177,9 +200,39 @@ func _set_state(next: String) -> void:
 func _on_command(action: String, arg: String) -> void:
 	match action:
 		"play":
-			_start_run()
+			_retry()
+		"start":
+			_start_mode(arg)
+		"brief":
+			brief_id = arg
+			_set_state("brief")
+		"story":
+			_open_story_map()
+		"map_chapter":
+			map_chapter = clampi(map_chapter + int(arg), 0, Story.CHAPTERS.size() - 1)
+			map_level = Story.CHAPTERS[map_chapter]["levels"][0]["id"]
+			ui.show_state(self)
+		"map_level":
+			map_level = arg
+			ui.show_state(self)
+		"story_start":
+			if story_unlocked(arg):
+				_start_story(arg)
+		"dialog_next":
+			if state == "dialog":
+				dialog_index += 1
+				if dialog_index >= dialog_lines.size():
+					_end_dialog()
+				else:
+					ui.show_state(self)
+		"dialog_skip":
+			if state == "dialog":
+				_end_dialog()
 		"go":
-			_set_state(arg)
+			if arg == "story":
+				_open_story_map()
+			else:
+				_set_state(arg)
 		"pause":
 			_set_state("pause")
 		"resume":
@@ -189,7 +242,11 @@ func _on_command(action: String, arg: String) -> void:
 			_bank_run()
 			audio.set_intensity(0.0)
 			audio.set_boss_music(false)
-			_set_state("title")
+			var back: String = mode.menu_state()
+			if back == "story":
+				_open_story_map()
+			else:
+				_set_state(back)
 		"perk":
 			if state == "perk":
 				_take_perk(arg)
@@ -221,13 +278,131 @@ func _on_command(action: String, arg: String) -> void:
 			ui.show_state(self)
 
 
+# ---------------------------------------------------------------- modes and story
+
+func _start_mode(id: String) -> void:
+	match id:
+		"daily":
+			mode = DailyMode.new()
+		"timed":
+			mode = TimedMode.new()
+		_:
+			mode = EndlessMode.new()
+	_start_run()
+
+
+# The end screen's main button: retry, or the next story level after a win.
+func _retry() -> void:
+	if mode.id == "story":
+		var target: String = mode.level["id"]
+		if mode.won:
+			var following: String = mode.next_level_id()
+			if following != "":
+				_start_story(following)
+				return
+		mode = StoryMode.new(target)
+		_start_run()
+	else:
+		_start_mode(mode.id)
+
+
+func story_unlocked(id: String) -> bool:
+	if unlock_story and OS.is_debug_build():
+		return true
+	var index: int = Story.index_of(id)
+	if index <= 0:
+		return index == 0
+	var before: String = Story.all_levels()[index - 1]["level"]["id"]
+	return save.story_mask(before) > 0
+
+
+# Opens the map on the last level played, or the furthest one unlocked.
+func _open_story_map() -> void:
+	var target := "1-1"
+	if mode.id == "story":
+		target = mode.level["id"]
+		if mode.won and mode.next_level_id() != "":
+			target = mode.next_level_id()
+	else:
+		for entry in Story.all_levels():
+			var id: String = entry["level"]["id"]
+			if save.story_mask(id) > 0 or story_unlocked(id):
+				target = id
+				if save.story_mask(id) == 0:
+					break
+	map_level = target
+	map_chapter = Story.all_levels()[Story.index_of(target)]["chapter"]
+	_set_state("story")
+
+
+func _start_story(id: String) -> void:
+	mode = StoryMode.new(id)
+	var lines: Array = mode.level.get("intro", [])
+	if lines.is_empty():
+		_start_run()
+	else:
+		_show_dialog("%s   %s" % [id, mode.level["name"]], lines, "run")
+
+
+func _show_dialog(title: String, lines: Array, next: String) -> void:
+	dialog_title = title
+	dialog_lines = lines
+	dialog_index = 0
+	dialog_next = next
+	_set_state("dialog")
+
+
+func _end_dialog() -> void:
+	if dialog_next == "run":
+		_start_run()
+	else:
+		_set_state("over")
+
+
 # ---------------------------------------------------------------- run
+
+# Ends a run that was won, or lost without dying (time ran out).
+func finish_run(victory: bool) -> void:
+	if mode.finished:
+		return
+	mode.finished = true
+	flying = false
+	blade.hide()
+	audio.set_intensity(0.0)
+	audio.set_boss_music(false)
+	if not victory:
+		audio.play("die")
+	var first: bool = mode.id == "story" and mode.first_clear
+	_bank_run()
+	var outro: Array = mode.level.get("outro", []) if mode.id == "story" and victory else []
+	if first and not outro.is_empty():
+		_show_dialog("%s   %s" % [mode.level["id"], mode.level["name"]], outro, "over")
+	else:
+		_set_state("over")
+
+
+# Removes everything that could still hurt the player (story level won).
+func clear_threats() -> void:
+	for e in enemies + newborn:
+		if not e.dead:
+			effects.burst(e.position, e.burst_color, 10, 300.0)
+		e.dead = true
+	for e in newborn:
+		e.queue_free()
+	newborn.clear()
+	for shot in bullets:
+		shot.dead = true
+	for bomb in bombs:
+		bomb.queue_free()
+	bombs.clear()
+
 
 func _start_run() -> void:
 	_clear_world()
 	var testing := OS.is_debug_build()
 	debug_run = testing and (invincible or start_wave > 1 or sandbox_enemy != null
-		or test_blade != "saved" or not test_perk_levels.is_empty())
+		or test_blade != "saved" or not test_perk_levels.is_empty()
+		or (unlock_story and mode.id == "story"))
 	perks.clear()
 	if testing:
 		for id in test_perk_levels:
@@ -236,18 +411,18 @@ func _start_run() -> void:
 	player.set_tint(blade_color())
 	iframes = 1.0
 	cooldown = 0.0
-	shields = (1 if perk("aegis") > 0 else 0) + save.talent("ward")
+	shields = (1 if perk("aegis") > 0 else 0) + talent("ward")
 	run_xp = 0.0
 	ranks_gained = 0
 	rank_gold = 0
-	rerolls = save.talent("reroll")
-	revives = save.talent("revive")
+	rerolls = talent("reroll")
+	revives = talent("revive")
 	landings = 0
 	meteor_timer = 5.0
 	barrier_timer = 20.0
 	vamp_kills = 0
 	nova_kills = 0
-	max_hp = 1 + save.level_of("vitality") / 5
+	max_hp = 1 + upgrade("vitality") / 5
 	hp = max_hp
 	regen_timer = 0.0
 	miss_streak = 0
@@ -259,7 +434,7 @@ func _start_run() -> void:
 	flying = false
 	blade.hide()
 	orbit_ready = [0.0, 0.0, 0.0]
-	wave = start_wave - 1 if testing else 0
+	wave = start_wave - 1 if testing and mode.id == "endless" else 0
 	score = 0
 	kills = 0
 	combo = 0
@@ -267,7 +442,12 @@ func _start_run() -> void:
 	xp = 0
 	xp_fraction = 0.0
 	level = 1
-	pending_levels = save.talent("headstart")
+	pending_levels = talent("headstart")
+	run_misses = 0
+	run_multis = 0
+	run_best_combo = 0
+	banner = ""
+	banner_tip = ""
 	shake = 0.0
 	hitstop = 0.0
 	flash = 0.0
@@ -277,6 +457,7 @@ func _start_run() -> void:
 	audio.set_boss_music(false)
 	waves.reset()
 	audio.set_intensity(0.0)
+	mode.setup(self)
 	_set_state("play")
 
 
@@ -295,13 +476,11 @@ func _bank_run() -> void:
 		return
 	banked = true
 	run_gold = floorf(run_gold)
-	new_best = score > save.best
+	new_best = false
 	if debug_run:
-		new_best = false
 		return
 	save.gold += int(run_gold)
-	save.best = maxi(save.best, score)
-	save.best_wave = maxi(save.best_wave, wave)
+	mode.bank(self)
 	# XP is permanent: it raises your rank.
 	var old_rank: int = save.rank()
 	save.lifetime_xp += int(run_xp)
@@ -335,7 +514,11 @@ func perk(id: String) -> int:
 
 
 func upgrade(id: String) -> int:
-	return save.level_of(id)
+	return 0 if mode.fair else save.level_of(id)
+
+
+func talent(id: String) -> int:
+	return 0 if mode.fair else save.talent(id)
 
 
 func multiplier() -> int:
@@ -343,7 +526,7 @@ func multiplier() -> int:
 
 
 func combo_time() -> float:
-	return base_combo_time + 0.15 * perk("flow") + 0.2 * save.talent("chain")
+	return base_combo_time + 0.15 * perk("flow") + 0.2 * talent("chain")
 
 
 func xp_needed() -> int:
@@ -351,6 +534,9 @@ func xp_needed() -> int:
 
 
 func blade_id() -> String:
+	var forced: String = mode.forced_blade()
+	if forced != "":
+		return forced
 	if OS.is_debug_build() and test_blade != "saved":
 		return test_blade
 	return save.equipped
@@ -381,6 +567,8 @@ func _momentum() -> float:
 
 func bounces() -> int:
 	var count := (perk("bounce") + 2) / 3
+	if mode.has_mod("bouncy"):
+		count += 2
 	return count + (1 if blade_id() == "phantom" else 0)
 
 
@@ -402,6 +590,8 @@ func _focus_duration_bonus() -> float:
 
 func _miss_time() -> float:
 	var time := miss_recharge + miss_stack * mini(miss_streak - 1, max_miss_stack)
+	if mode.has_mod("heavy"):
+		time *= 1.8
 	return time * (1.0 - 0.035 * perk("recover")) * (1.0 - 0.02 * upgrade("recover"))
 
 
@@ -448,6 +638,8 @@ func _release(at: Vector2) -> void:
 func _max_range() -> float:
 	var value := (base_max_range + 18.0 * perk("swift") + 14.0 * perk("bounce")) * (1.0 + 0.02 * upgrade("reach"))
 	if blade_id() == "reaper":
+		value *= 0.75
+	if mode.has_mod("short"):
 		value *= 0.75
 	return value * (1.15 if boost > 0.0 else 1.0) * _momentum()
 
@@ -546,14 +738,15 @@ func _process(delta: float) -> void:
 		var scale_now := 1.0
 		if aiming and focus > 0.0 and not flying:
 			scale_now = _slow_scale()
-			focus = maxf(0.0, focus - real * focus_drain / _focus_duration_bonus())
+			var drain: float = focus_drain * (2.0 if mode.has_mod("drain") else 1.0)
+			focus = maxf(0.0, focus - real * drain / _focus_duration_bonus())
 		elif not aiming:
 			focus = minf(1.0, focus + real * focus_regen * (1.0 + 0.05 * upgrade("recharge")))
 		if hitstop > 0.0:
 			hitstop -= real
 		else:
 			_simulate(real * scale_now, real)
-		if state == "play" and pending_levels > 0 and not flying and bombs.is_empty():
+		if state == "play" and pending_levels > 0 and not flying and bombs.is_empty() and not mode.finished:
 			_open_perks()
 
 	world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake
@@ -604,7 +797,11 @@ func _simulate(dt: float, real: float) -> void:
 	_update_bombs(dt)
 	_update_bullets(dt)
 	_cleanup()
-	waves.update_waves(self, dt)
+	# Any step above or inside the mode can end the run.
+	if state == "play":
+		mode.update(self, dt, real)
+	if state == "play" and not mode.finished:
+		mode.update_waves(self, dt)
 
 
 func _update_timed_perks(dt: float) -> void:
@@ -773,12 +970,15 @@ func _land(at: Vector2) -> void:
 		_stat_max("best_multi", throw_kills)
 	else:
 		miss_streak += 1
+		run_misses += 1
 		cooldown = _miss_time()
 		iframes = maxf(iframes, iframe_miss)
 		queued = Vector2.ZERO
 	cooldown_max = cooldown
 
 	if throw_kills >= 2:
+		run_multis += 1
+		mode.on_multi_kill(self, throw_kills)
 		var names := ["", "", "DOUBLE", "TRIPLE", "QUAD", "RAMPAGE"]
 		var title: String = names[mini(throw_kills, 5)]
 		var bonus := 25 * throw_kills * throw_kills
@@ -838,13 +1038,14 @@ func damage(e, id: int) -> void:
 			boost = 2.0
 			focus = minf(1.0, focus + 0.12)
 	combo += 1
+	run_best_combo = maxi(run_best_combo, combo)
 	combo_timer = combo_time()
 	var gained: int = e.points * multiplier()
 	score += gained
 	effects.text(e.position, "+%d" % gained, Color.WHITE, 24)
 	var reward := float(e.gold_value)
 	if e.is_boss:
-		reward *= 1.0 + 0.1 * save.talent("bounty")
+		reward *= 1.0 + 0.1 * talent("bounty")
 	gain_gold(reward)
 	focus = minf(1.0, focus + focus_per_kill * (1.0 + 0.12 * perk("siphon")))
 	if not debug_run:
@@ -853,6 +1054,7 @@ func damage(e, id: int) -> void:
 			save.stat_add("boss_kills", 1)
 	_stat_max("best_combo", combo)
 	_check_achievements()
+	mode.on_kill(self, e)
 	if blade_id() == "storm" and id == throw_id and randf() < 0.5:
 		_zap(e.position)
 	if randf() < 0.03 * perk("volatile"):
@@ -907,11 +1109,15 @@ func _zap(from: Vector2) -> void:
 
 
 func gain_gold(amount: float) -> void:
+	if mode.has_mod("rich"):
+		amount *= 2.0
 	run_gold += amount * (1.0 + 0.05 * upgrade("gold") + 0.06 * perk("greed"))
 
 
 func _gain_xp(amount: float) -> void:
-	var gained: float = amount * (1.0 + 0.03 * upgrade("xp") + 0.05 * perk("scholar") + 0.04 * save.talent("wisdom"))
+	var gained: float = amount * (1.0 + 0.03 * upgrade("xp") + 0.05 * perk("scholar") + 0.04 * talent("wisdom"))
+	if mode.has_mod("frenzy"):
+		gained *= 2.0
 	run_xp += gained
 	xp_fraction += gained
 	var whole := int(xp_fraction)
@@ -941,8 +1147,8 @@ func _roll_choices() -> void:
 	for id in Data.PERK_ORDER:
 		if perk(id) < Data.MAX_PERK:
 			pool.append(id)
-	pool.shuffle()
-	choices = pool.slice(0, 3 + save.talent("choice"))
+	mode.shuffle_pool(self, pool)
+	choices = pool.slice(0, 3 + talent("choice"))
 
 
 func _take_perk(id: String) -> void:
@@ -996,7 +1202,7 @@ func ring_shot(from: Vector2, count: int, offset: float, speed: float) -> void:
 
 # The big alert for a boss wave. "boss" is a temporary copy used for its text.
 func show_boss_warning(boss, cycle: int) -> void:
-	boss_warning = {"wave": wave, "name": boss.display_name, "description": boss.boss_description,
+	boss_warning = {"label": mode.boss_label(self), "name": boss.display_name, "description": boss.boss_description,
 		"tip": boss.intro_tip, "color": boss.burst_color, "cycle": cycle}
 	boss_warning_time = boss_warning_duration
 	banner_time = 0.0
@@ -1024,6 +1230,8 @@ func add_bomb(at: Vector2, time: float, radius: float, friendly: bool) -> void:
 
 func _update_enemies(dt: float) -> void:
 	var speed_up := 1.0 + minf(0.55, wave * 0.025)
+	if mode.has_mod("haste"):
+		speed_up *= 1.25
 	# Nothing here adds to or removes from "enemies"; newborns join afterwards.
 	for e in enemies:
 		if e.dead:
@@ -1118,7 +1326,7 @@ func _update_bullets(dt: float) -> void:
 
 
 func hurt() -> void:
-	if state != "play" or (invincible and OS.is_debug_build()):
+	if state != "play" or mode.finished or (invincible and OS.is_debug_build()):
 		return
 	if shields > 0 or hp > 1:
 		var lost := "SHIELD BROKEN"
@@ -1150,6 +1358,8 @@ func hurt() -> void:
 		effects.text(player.position + Vector2(0, -60), "PHOENIX!", ORANGE, 44)
 		audio.play("level", 0.7)
 		return
+	if mode.on_fatal(self):
+		return
 	hp = 0
 	flying = false
 	blade.hide()
@@ -1161,6 +1371,20 @@ func hurt() -> void:
 	audio.set_boss_music(false)
 	_bank_run()
 	_set_state("over")
+
+
+# A hit that costs something other than the run (Time Attack).
+func survive_hit(message: String) -> void:
+	iframes = 1.6
+	hitstop = 0.12
+	shake = 18.0
+	flash = 0.5
+	for shot in bullets:
+		if shot.position.distance_to(player.position) < 220.0:
+			shot.dead = true
+	effects.ring(player.position, 220.0, PINK, 0.4)
+	effects.text(player.position + Vector2(0, -50), message, PINK, 30)
+	audio.play("block", 0.5)
 
 
 func _cleanup() -> void:

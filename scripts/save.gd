@@ -14,6 +14,28 @@ var lifetime_xp := 0
 var talents := {}
 var stats := {}
 var unlocked: Array = []
+# Story: level id -> star bits. See modes/story.gd.
+var story_stars := {}
+var daily_date := ""
+var daily_best := 0
+var daily_best_wave := 0
+var daily_cleared := ""
+var daily_streak := 0
+var timed_best := 0
+var timed_best_kills := 0
+
+
+func story_mask(id: String) -> int:
+	return int(story_stars.get(id, 0))
+
+
+# The streak that is still alive on "day": cleared that day or the day before.
+func streak_for(day: String) -> int:
+	var yesterday := Time.get_date_string_from_unix_time(
+		Time.get_unix_time_from_datetime_string(day) - 86400)
+	if daily_cleared == day or daily_cleared == yesterday:
+		return daily_streak
+	return 0
 
 
 func level_of(id: String) -> int:
@@ -147,6 +169,14 @@ func read() -> void:
 	talents = parsed.get("talents", {})
 	stats = parsed.get("stats", {})
 	unlocked = parsed.get("unlocked", [])
+	story_stars = parsed.get("story_stars", {})
+	daily_date = str(parsed.get("daily_date", ""))
+	daily_best = int(parsed.get("daily_best", 0))
+	daily_best_wave = int(parsed.get("daily_best_wave", 0))
+	daily_cleared = str(parsed.get("daily_cleared", ""))
+	daily_streak = int(parsed.get("daily_streak", 0))
+	timed_best = int(parsed.get("timed_best", 0))
+	timed_best_kills = int(parsed.get("timed_best_kills", 0))
 
 
 func write() -> void:
@@ -154,4 +184,8 @@ func write() -> void:
 	if file:
 		file.store_string(JSON.stringify({"gold": gold, "best": best, "best_wave": best_wave,
 			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
-			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked}))
+			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
+			"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
+			"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
+			"daily_streak": daily_streak, "timed_best": timed_best,
+			"timed_best_kills": timed_best_kills}))

@@ -7,7 +7,7 @@ func refresh(game) -> void:
 	if not visible:
 		return
 	var info: Dictionary = game.boss_warning
-	$Wave.text = "BOSS  •  WAVE %d" % info["wave"]
+	$Wave.text = info["label"]
 	$BossName.text = info["name"]
 	$BossName.add_theme_color_override("font_color", info["color"])
 	$Description.text = info["description"]

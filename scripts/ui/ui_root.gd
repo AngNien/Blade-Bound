@@ -5,7 +5,8 @@ signal command(action: String, arg: String)
 
 @onready var screens := {"title": $MainMenu, "armory": $Armory, "upgrades": $Upgrades,
 	"settings": $Settings, "talents": $Talents, "achievements": $Achievements,
-	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver}
+	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver,
+	"modes": $ModeSelect, "brief": $ModeBrief, "story": $StoryMap, "dialog": $StoryDialog}
 
 
 func _ready() -> void:

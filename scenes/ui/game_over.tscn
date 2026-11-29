@@ -103,5 +103,37 @@ text = "MAIN MENU"
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
 
+[node name="Stars" type="Node2D" parent="."]
+visible = false
+position = Vector2(360, 245)
+
+[node name="Star0" type="Polygon2D" parent="Stars"]
+position = Vector2(-110, 0)
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(0.0, -42.0, 11.1, -15.3, 39.9, -13.0, 18.0, 5.8, 24.7, 34.0, 0.0, 18.9, -24.7, 34.0, -18.0, 5.8, -39.9, -13.0, -11.1, -15.3)
+
+[node name="Star1" type="Polygon2D" parent="Stars"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(0.0, -42.0, 11.1, -15.3, 39.9, -13.0, 18.0, 5.8, 24.7, 34.0, 0.0, 18.9, -24.7, 34.0, -18.0, 5.8, -39.9, -13.0, -11.1, -15.3)
+
+[node name="Star2" type="Polygon2D" parent="Stars"]
+position = Vector2(110, 0)
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(0.0, -42.0, 11.1, -15.3, 39.9, -13.0, 18.0, 5.8, 24.7, 34.0, 0.0, 18.9, -24.7, 34.0, -18.0, 5.8, -39.9, -13.0, -11.1, -15.3)
+
+[node name="Detail" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 1085.0
+offset_right = 680.0
+offset_bottom = 1215.0
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
 [connection signal="pressed" from="RetryButton" to="." method="_on_retry_pressed"]
 [connection signal="pressed" from="MenuButton" to="." method="_on_menu_pressed"]
