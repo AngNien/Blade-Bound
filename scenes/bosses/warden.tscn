@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/warden.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 56.0
+
+[node name="Warden" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(1, 0.2, 0.55, 1)
+max_hp = 6
+speed = 38.0
+points = 300
+xp_value = 12
+gold_value = 30
+is_boss = true
+display_name = "THE WARDEN"
+intro_tip = "Slip between the bullet rings"
+pushable = false
+poisonable = false
+spawns_on_edge = false
+first_wave = 999
+face_player = false
+spin_speed = 0.8
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.2, 0.55, 0.16)
+polygon = PackedVector2Array(84, 0, 67.96, 49.37, 25.96, 79.89, -25.96, 79.89, -67.96, 49.37, -84, 0, -67.96, -49.37, -25.96, -79.89, 25.96, -79.89, 67.96, -49.37)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.2, 0.55, 0.35)
+polygon = PackedVector2Array(56, 0, 28, 48.5, -28, 48.5, -56, 0, -28, -48.5, 28, -48.5)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(56, 0, 28, 48.5, -28, 48.5, -56, 0, -28, -48.5, 28, -48.5, 56, 0)
+width = 3.0
+default_color = Color(1, 0.2, 0.55, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(61, 0, 58.92, 15.79, 52.83, 30.5, 43.13, 43.13, 30.5, 52.83, 15.79, 58.92, 0, 61, -15.79, 58.92, -30.5, 52.83, -43.13, 43.13, -52.83, 30.5, -58.92, 15.79, -61, 0, -58.92, -15.79, -52.83, -30.5, -43.13, -43.13, -30.5, -52.83, -15.79, -58.92, 0, -61, 15.79, -58.92, 30.5, -52.83, 43.13, -43.13, 52.83, -30.5, 58.92, -15.79, 61, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="InnerFill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.2, 0.55, 0.35)
+polygon = PackedVector2Array(26.67, 15.4, 0, 30.8, -26.67, 15.4, -26.67, -15.4, 0, -30.8, 26.67, -15.4)
+
+[node name="InnerOutline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(26.67, 15.4, 0, 30.8, -26.67, 15.4, -26.67, -15.4, 0, -30.8, 26.67, -15.4, 26.67, 15.4)
+width = 3.0
+default_color = Color(1, 0.2, 0.55, 1)
+antialiased = true
+
+[node name="Warning" type="Line2D" parent="."]
+points = PackedVector2Array(66, 0, 65.44, 8.61, 63.75, 17.08, 60.98, 25.26, 57.16, 33, 52.36, 40.18, 46.67, 46.67, 40.18, 52.36, 33, 57.16, 25.26, 60.98, 17.08, 63.75, 8.61, 65.44, 0, 66, -8.61, 65.44, -17.08, 63.75, -25.26, 60.98, -33, 57.16, -40.18, 52.36, -46.67, 46.67, -52.36, 40.18, -57.16, 33, -60.98, 25.26, -63.75, 17.08, -65.44, 8.61, -66, 0, -65.44, -8.61, -63.75, -17.08, -60.98, -25.26, -57.16, -33, -52.36, -40.18, -46.67, -46.67, -40.18, -52.36, -33, -57.16, -25.26, -60.98, -17.08, -63.75, -8.61, -65.44, 0, -66, 8.61, -65.44, 17.08, -63.75, 25.26, -60.98, 33, -57.16, 40.18, -52.36, 46.67, -46.67, 52.36, -40.18, 57.16, -33, 60.98, -25.26, 63.75, -17.08, 65.44, -8.61, 66, 0)
+width = 3.0
+default_color = Color(1, 1, 1, 1)
+antialiased = true
+visible = false
+
+[node name="HpLabel" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -104.0
+offset_right = 80.0
+offset_bottom = -74.0
+text = "HP"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)

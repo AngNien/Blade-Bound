@@ -1,0 +1,221 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Arena" type="Node2D"]
+
+[node name="Grid" type="Node2D" parent="."]
+
+[node name="V0" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 130, 24, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V1" type="Line2D" parent="Grid"]
+points = PackedVector2Array(80, 130, 80, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V2" type="Line2D" parent="Grid"]
+points = PackedVector2Array(136, 130, 136, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V3" type="Line2D" parent="Grid"]
+points = PackedVector2Array(192, 130, 192, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V4" type="Line2D" parent="Grid"]
+points = PackedVector2Array(248, 130, 248, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V5" type="Line2D" parent="Grid"]
+points = PackedVector2Array(304, 130, 304, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V6" type="Line2D" parent="Grid"]
+points = PackedVector2Array(360, 130, 360, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V7" type="Line2D" parent="Grid"]
+points = PackedVector2Array(416, 130, 416, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V8" type="Line2D" parent="Grid"]
+points = PackedVector2Array(472, 130, 472, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V9" type="Line2D" parent="Grid"]
+points = PackedVector2Array(528, 130, 528, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V10" type="Line2D" parent="Grid"]
+points = PackedVector2Array(584, 130, 584, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V11" type="Line2D" parent="Grid"]
+points = PackedVector2Array(640, 130, 640, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="V12" type="Line2D" parent="Grid"]
+points = PackedVector2Array(696, 130, 696, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H0" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 130, 696, 130)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H1" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 186, 696, 186)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H2" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 242, 696, 242)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H3" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 298, 696, 298)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H4" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 354, 696, 354)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H5" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 410, 696, 410)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H6" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 466, 696, 466)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H7" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 522, 696, 522)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H8" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 578, 696, 578)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H9" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 634, 696, 634)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H10" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 690, 696, 690)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H11" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 746, 696, 746)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H12" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 802, 696, 802)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H13" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 858, 696, 858)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H14" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 914, 696, 914)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H15" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 970, 696, 970)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H16" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 1026, 696, 1026)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H17" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 1082, 696, 1082)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H18" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 1138, 696, 1138)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H19" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 1194, 696, 1194)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="H20" type="Line2D" parent="Grid"]
+points = PackedVector2Array(24, 1250, 696, 1250)
+width = 1.0
+default_color = Color(0.45, 0.25, 0.8, 0.13)
+antialiased = true
+
+[node name="BorderGlow" type="Line2D" parent="."]
+points = PackedVector2Array(24, 130, 696, 130, 696, 1250, 24, 1250, 24, 130)
+width = 10.0
+default_color = Color(0.65, 0.35, 1, 0.18)
+antialiased = true
+
+[node name="Border" type="Line2D" parent="."]
+points = PackedVector2Array(24, 130, 696, 130, 696, 1250, 24, 1250, 24, 130)
+width = 2.0
+default_color = Color(0.65, 0.35, 1, 0.9)
+antialiased = true

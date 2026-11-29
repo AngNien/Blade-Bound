@@ -1,0 +1,97 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ronin.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 42.0
+
+[node name="Ronin" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(1, 0.25, 0.2, 1)
+max_hp = 5
+speed = 60.0
+points = 300
+xp_value = 12
+gold_value = 30
+is_boss = true
+display_name = "CRIMSON RONIN"
+intro_tip = "Only open while resting after a dash"
+pushable = false
+poisonable = false
+spawns_on_edge = false
+first_wave = 999
+dash_speed = 1100.0
+windup_time = 0.75
+dash_time = 0.55
+rest_time = 1.7
+line_length = 600.0
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.25, 0.2, 0.16)
+polygon = PackedVector2Array(63, 0, 50.97, 37.03, 19.47, 59.92, -19.47, 59.92, -50.97, 37.03, -63, 0, -50.97, -37.03, -19.47, -59.92, 19.47, -59.92, 50.97, -37.03)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.25, 0.2, 0.35)
+polygon = PackedVector2Array(42, 0, 0, 42, -42, 0, 0, -42)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(42, 0, 0, 42, -42, 0, 0, -42, 42, 0)
+width = 3.0
+default_color = Color(1, 0.25, 0.2, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(47, 0, 45.4, 12.16, 40.7, 23.5, 33.23, 33.23, 23.5, 40.7, 12.16, 45.4, 0, 47, -12.16, 45.4, -23.5, 40.7, -33.23, 33.23, -40.7, 23.5, -45.4, 12.16, -47, 0, -45.4, -12.16, -40.7, -23.5, -33.23, -33.23, -23.5, -40.7, -12.16, -45.4, 0, -47, 12.16, -45.4, 23.5, -40.7, 33.23, -33.23, 40.7, -23.5, 45.4, -12.16, 47, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="InnerFill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.25, 0.2, 0.35)
+polygon = PackedVector2Array(21, 0, -10.5, 18.19, -10.5, -18.19)
+
+[node name="InnerOutline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(21, 0, -10.5, 18.19, -10.5, -18.19, 21, 0)
+width = 3.0
+default_color = Color(1, 0.25, 0.2, 1)
+antialiased = true
+
+[node name="GuardRing" type="Line2D" parent="."]
+points = PackedVector2Array(54, 0, 53.34, 8.45, 51.36, 16.69, 48.11, 24.52, 43.69, 31.74, 38.18, 38.18, 31.74, 43.69, 24.52, 48.11, 16.69, 51.36, 8.45, 53.34, 0, 54, -8.45, 53.34, -16.69, 51.36, -24.52, 48.11, -31.74, 43.69, -38.18, 38.18, -43.69, 31.74, -48.11, 24.52, -51.36, 16.69, -53.34, 8.45, -54, 0, -53.34, -8.45, -51.36, -16.69, -48.11, -24.52, -43.69, -31.74, -38.18, -38.18, -31.74, -43.69, -24.52, -48.11, -16.69, -51.36, -8.45, -53.34, 0, -54, 8.45, -53.34, 16.69, -51.36, 24.52, -48.11, 31.74, -43.69, 38.18, -38.18, 43.69, -31.74, 48.11, -24.52, 51.36, -16.69, 53.34, -8.45, 54, 0)
+width = 3.0
+default_color = Color(1, 1, 1, 0.6)
+antialiased = true
+
+[node name="OpenRing" type="Line2D" parent="."]
+points = PackedVector2Array(54, 0, 53.34, 8.45, 51.36, 16.69, 48.11, 24.52, 43.69, 31.74, 38.18, 38.18, 31.74, 43.69, 24.52, 48.11, 16.69, 51.36, 8.45, 53.34, 0, 54, -8.45, 53.34, -16.69, 51.36, -24.52, 48.11, -31.74, 43.69, -38.18, 38.18, -43.69, 31.74, -48.11, 24.52, -51.36, 16.69, -53.34, 8.45, -54, 0, -53.34, -8.45, -51.36, -16.69, -48.11, -24.52, -43.69, -31.74, -38.18, -38.18, -31.74, -43.69, -24.52, -48.11, -16.69, -51.36, -8.45, -53.34, 0, -54, 8.45, -53.34, 16.69, -51.36, 24.52, -48.11, 31.74, -43.69, 38.18, -38.18, 43.69, -31.74, 48.11, -24.52, 51.36, -16.69, 53.34, -8.45, 54, 0)
+width = 5.0
+default_color = Color(1, 0.85, 0.3, 1)
+antialiased = true
+visible = false
+
+[node name="AimLine" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 150, 0)
+width = 12.0
+default_color = Color(1, 0.25, 0.2, 1)
+antialiased = true
+visible = false
+
+[node name="HpLabel" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -90.0
+offset_right = 80.0
+offset_bottom = -60.0
+text = "HP"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)

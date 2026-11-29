@@ -1,0 +1,110 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+
+[node name="MainMenu" type="Control"]
+script = ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Title" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 220.0
+offset_right = 720.0
+offset_bottom = 320.0
+text = "BLADEBOUND"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 84
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="Subtitle" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 320.0
+offset_right = 720.0
+offset_bottom = 376.0
+text = "BLINK & STRIKE"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
+
+[node name="Gold" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 420.0
+offset_right = 720.0
+offset_bottom = 466.0
+text = "GOLD  0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="PlayButton" type="Button" parent="."]
+offset_left = 150.0
+offset_top = 520.0
+offset_right = 570.0
+offset_bottom = 650.0
+focus_mode = 0
+text = "PLAY"
+theme_override_font_sizes/font_size = 54
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="ArmoryButton" type="Button" parent="."]
+offset_left = 150.0
+offset_top = 685.0
+offset_right = 570.0
+offset_bottom = 785.0
+focus_mode = 0
+text = "ARMORY"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
+
+[node name="UpgradesButton" type="Button" parent="."]
+offset_left = 150.0
+offset_top = 810.0
+offset_right = 570.0
+offset_bottom = 910.0
+focus_mode = 0
+text = "UPGRADES"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="SettingsButton" type="Button" parent="."]
+offset_left = 150.0
+offset_top = 935.0
+offset_right = 570.0
+offset_bottom = 1035.0
+focus_mode = 0
+text = "SETTINGS"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Equipped" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 1075.0
+offset_right = 720.0
+offset_bottom = 1115.0
+text = "Equipped: AETHER BLADE"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="Best" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 1120.0
+offset_right = 720.0
+offset_bottom = 1160.0
+text = "Best 0   •   Wave 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
+[connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="ArmoryButton" to="." method="_on_armory_pressed"]
+[connection signal="pressed" from="UpgradesButton" to="." method="_on_upgrades_pressed"]
+[connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]

@@ -1,0 +1,41 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/upgrade_row.gd" id="1"]
+
+[node name="UpgradeRow" type="Panel"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(660, 90)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 18.0
+offset_top = 8.0
+offset_right = 468.0
+offset_bottom = 44.0
+text = "Upgrade   0/10"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Description" type="Label" parent="."]
+offset_left = 18.0
+offset_top = 46.0
+offset_right = 468.0
+offset_bottom = 80.0
+text = "What it does"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
+[node name="Button" type="Button" parent="."]
+offset_left = 480.0
+offset_top = 14.0
+offset_right = 645.0
+offset_bottom = 76.0
+focus_mode = 0
+text = "100"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

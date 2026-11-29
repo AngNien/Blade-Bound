@@ -1,0 +1,41 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/blade_card.gd" id="1"]
+
+[node name="BladeCard" type="Panel"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(620, 180)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 14.0
+offset_right = 620.0
+offset_bottom = 58.0
+text = "BLADE NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="Description" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 62.0
+offset_right = 620.0
+offset_bottom = 96.0
+text = "What the blade does."
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Button" type="Button" parent="."]
+offset_left = 160.0
+offset_top = 106.0
+offset_right = 460.0
+offset_bottom = 164.0
+focus_mode = 0
+text = "EQUIP"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

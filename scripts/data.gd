@@ -52,28 +52,3 @@ const UPGRADES := {
 	"gold": {"name": "Treasure Sense", "desc": "+5% gold", "max": 20, "base": 100, "step": 60},
 	"xp": {"name": "Insight", "desc": "+3% XP", "max": 15, "base": 90, "step": 50},
 }
-
-# "wave" is the first wave where the enemy can appear.
-const ENEMIES := {
-	"crawler": {"r": 20.0, "hp": 1, "points": 10, "xp": 1, "gold": 1, "color": Color(1.0, 0.2, 0.55), "wave": 1, "tip": ""},
-	"gunner": {"r": 20.0, "hp": 1, "points": 20, "xp": 2, "gold": 2, "color": Color(0.65, 0.35, 1.0), "wave": 2, "tip": "GUNNER: shoots from range"},
-	"dasher": {"r": 19.0, "hp": 1, "points": 20, "xp": 2, "gold": 2, "color": Color(1.0, 0.9, 0.25), "wave": 3, "tip": "DASHER: leave its charge line"},
-	"bomber": {"r": 22.0, "hp": 1, "points": 20, "xp": 2, "gold": 2, "color": Color(1.0, 0.55, 0.15), "wave": 4, "tip": "BOMBER: get out of the blast"},
-	"splitter": {"r": 26.0, "hp": 1, "points": 25, "xp": 2, "gold": 2, "color": Color(0.35, 1.0, 0.65), "wave": 6, "tip": "SPLITTER: breaks into two"},
-	"sentry": {"r": 26.0, "hp": 1, "points": 35, "xp": 3, "gold": 3, "color": Color(1.0, 0.25, 0.35), "wave": 7, "tip": "SENTRY: strike side or back"},
-	"brute": {"r": 31.0, "hp": 2, "points": 40, "xp": 3, "gold": 4, "color": Color(0.8, 0.45, 0.35), "wave": 8, "tip": "BRUTE: needs two hits"},
-	"miner": {"r": 20.0, "hp": 1, "points": 30, "xp": 3, "gold": 3, "color": Color(0.5, 0.75, 1.0), "wave": 9, "tip": "MINER: cut or blast its mines"},
-	"interceptor": {"r": 21.0, "hp": 1, "points": 45, "xp": 4, "gold": 4, "color": Color(0.9, 0.95, 1.0), "wave": 11, "tip": "INTERCEPTOR: bait its laser first"},
-	"sniper": {"r": 19.0, "hp": 1, "points": 40, "xp": 3, "gold": 4, "color": Color(1.0, 0.45, 0.9), "wave": 12, "tip": "SNIPER: move before it fires"},
-	"mini": {"r": 13.0, "hp": 1, "points": 5, "xp": 0, "gold": 0, "color": Color(0.35, 1.0, 0.65), "wave": 999, "tip": ""},
-	"node": {"r": 18.0, "hp": 1, "points": 20, "xp": 1, "gold": 1, "color": Color(0.6, 1.0, 0.3), "wave": 999, "tip": ""},
-}
-
-# One boss every 5th wave, in this order, then the cycle repeats with more health.
-const BOSS_ORDER := ["warden", "ronin", "hive", "prism"]
-const BOSSES := {
-	"warden": {"name": "THE WARDEN", "r": 56.0, "hp": 6, "color": Color(1.0, 0.2, 0.55), "tip": "Slip between the bullet rings"},
-	"ronin": {"name": "CRIMSON RONIN", "r": 42.0, "hp": 5, "color": Color(1.0, 0.25, 0.2), "tip": "Only open while resting after a dash"},
-	"hive": {"name": "HIVE MOTHER", "r": 60.0, "hp": 6, "color": Color(0.55, 1.0, 0.3), "tip": "Break the nodes to expose the core"},
-	"prism": {"name": "THE PRISM", "r": 46.0, "hp": 7, "color": Color(0.5, 0.8, 1.0), "tip": "It flees when hit. Weave the spiral"},
-}

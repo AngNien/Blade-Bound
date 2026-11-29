@@ -1,0 +1,44 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/aim_preview.gd" id="1"]
+
+[node name="AimPreview" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Trajectory" type="Line2D" parent="."]
+points = PackedVector2Array(360, 900, 360, 500)
+width = 3.0
+default_color = Color(0.2, 0.9, 1, 0.6)
+antialiased = true
+
+[node name="Landing" type="Node2D" parent="."]
+position = Vector2(360, 500)
+
+[node name="Dot" type="Polygon2D" parent="Landing"]
+color = Color(0.2, 0.9, 1, 1)
+polygon = PackedVector2Array(7, 0, 6.06, 3.5, 3.5, 6.06, 0, 7, -3.5, 6.06, -6.06, 3.5, -7, 0, -6.06, -3.5, -3.5, -6.06, 0, -7, 3.5, -6.06, 6.06, -3.5)
+
+[node name="ShockRing" type="Line2D" parent="Landing"]
+points = PackedVector2Array(100, 0, 98.77, 15.64, 95.11, 30.9, 89.1, 45.4, 80.9, 58.78, 70.71, 70.71, 58.78, 80.9, 45.4, 89.1, 30.9, 95.11, 15.64, 98.77, 0, 100, -15.64, 98.77, -30.9, 95.11, -45.4, 89.1, -58.78, 80.9, -70.71, 70.71, -80.9, 58.78, -89.1, 45.4, -95.11, 30.9, -98.77, 15.64, -100, 0, -98.77, -15.64, -95.11, -30.9, -89.1, -45.4, -80.9, -58.78, -70.71, -70.71, -58.78, -80.9, -45.4, -89.1, -30.9, -95.11, -15.64, -98.77, 0, -100, 15.64, -98.77, 30.9, -95.11, 45.4, -89.1, 58.78, -80.9, 70.71, -70.71, 80.9, -58.78, 89.1, -45.4, 95.11, -30.9, 98.77, -15.64, 100, 0)
+width = 3.6
+default_color = Color(0.2, 0.9, 1, 0.35)
+antialiased = true
+scale = Vector2(0.55, 0.55)
+
+[node name="DragLine" type="Line2D" parent="."]
+points = PackedVector2Array(360, 1100, 360, 1200)
+width = 2.0
+default_color = Color(1, 1, 1, 0.2)
+antialiased = true
+
+[node name="DragStart" type="Line2D" parent="."]
+points = PackedVector2Array(26, 0, 25.5, 5.07, 24.02, 9.95, 21.62, 14.44, 18.38, 18.38, 14.44, 21.62, 9.95, 24.02, 5.07, 25.5, 0, 26, -5.07, 25.5, -9.95, 24.02, -14.44, 21.62, -18.38, 18.38, -21.62, 14.44, -24.02, 9.95, -25.5, 5.07, -26, 0, -25.5, -5.07, -24.02, -9.95, -21.62, -14.44, -18.38, -18.38, -14.44, -21.62, -9.95, -24.02, -5.07, -25.5, 0, -26, 5.07, -25.5, 9.95, -24.02, 14.44, -21.62, 18.38, -18.38, 21.62, -14.44, 24.02, -9.95, 25.5, -5.07, 26, 0)
+width = 2.0
+default_color = Color(1, 1, 1, 0.25)
+antialiased = true
+position = Vector2(360, 1100)
+
+[node name="DragEnd" type="Polygon2D" parent="."]
+color = Color(1, 1, 1, 0.25)
+polygon = PackedVector2Array(14, 0, 12.93, 5.36, 9.9, 9.9, 5.36, 12.93, 0, 14, -5.36, 12.93, -9.9, 9.9, -12.93, 5.36, -14, 0, -12.93, -5.36, -9.9, -9.9, -5.36, -12.93, 0, -14, 5.36, -12.93, 9.9, -9.9, 12.93, -5.36)
+position = Vector2(360, 1200)

@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bomber.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 22.0
+
+[node name="Bomber" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(1, 0.55, 0.15, 1)
+max_hp = 1
+speed = 145.0
+points = 20
+xp_value = 2
+gold_value = 2
+first_wave = 4
+intro_tip = "BOMBER: get out of the blast"
+face_player = false
+spin_speed = 4.0
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.55, 0.15, 0.16)
+polygon = PackedVector2Array(33, 0, 26.7, 19.4, 10.2, 31.38, -10.2, 31.38, -26.7, 19.4, -33, 0, -26.7, -19.4, -10.2, -31.38, 10.2, -31.38, 26.7, -19.4)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.55, 0.15, 0.35)
+polygon = PackedVector2Array(22, 0, 15.56, 15.56, 0, 22, -15.56, 15.56, -22, 0, -15.56, -15.56, 0, -22, 15.56, -15.56)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(22, 0, 15.56, 15.56, 0, 22, -15.56, 15.56, -22, 0, -15.56, -15.56, 0, -22, 15.56, -15.56, 22, 0)
+width = 3.0
+default_color = Color(1, 0.55, 0.15, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(27, 0, 26.08, 6.99, 23.38, 13.5, 19.09, 19.09, 13.5, 23.38, 6.99, 26.08, 0, 27, -6.99, 26.08, -13.5, 23.38, -19.09, 19.09, -23.38, 13.5, -26.08, 6.99, -27, 0, -26.08, -6.99, -23.38, -13.5, -19.09, -19.09, -13.5, -23.38, -6.99, -26.08, 0, -27, 6.99, -26.08, 13.5, -23.38, 19.09, -19.09, 23.38, -13.5, 26.08, -6.99, 27, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="BlastArea" type="Node2D" parent="."]
+visible = false
+
+[node name="Fill" type="Polygon2D" parent="BlastArea"]
+color = Color(1, 0.55, 0.15, 0.14)
+polygon = PackedVector2Array(100, 0, 99.14, 13.05, 96.59, 25.88, 92.39, 38.27, 86.6, 50, 79.34, 60.88, 70.71, 70.71, 60.88, 79.34, 50, 86.6, 38.27, 92.39, 25.88, 96.59, 13.05, 99.14, 0, 100, -13.05, 99.14, -25.88, 96.59, -38.27, 92.39, -50, 86.6, -60.88, 79.34, -70.71, 70.71, -79.34, 60.88, -86.6, 50, -92.39, 38.27, -96.59, 25.88, -99.14, 13.05, -100, 0, -99.14, -13.05, -96.59, -25.88, -92.39, -38.27, -86.6, -50, -79.34, -60.88, -70.71, -70.71, -60.88, -79.34, -50, -86.6, -38.27, -92.39, -25.88, -96.59, -13.05, -99.14, 0, -100, 13.05, -99.14, 25.88, -96.59, 38.27, -92.39, 50, -86.6, 60.88, -79.34, 70.71, -70.71, 79.34, -60.88, 86.6, -50, 92.39, -38.27, 96.59, -25.88, 99.14, -13.05)
+
+[node name="Outline" type="Line2D" parent="BlastArea"]
+points = PackedVector2Array(100, 0, 99.14, 13.05, 96.59, 25.88, 92.39, 38.27, 86.6, 50, 79.34, 60.88, 70.71, 70.71, 60.88, 79.34, 50, 86.6, 38.27, 92.39, 25.88, 96.59, 13.05, 99.14, 0, 100, -13.05, 99.14, -25.88, 96.59, -38.27, 92.39, -50, 86.6, -60.88, 79.34, -70.71, 70.71, -79.34, 60.88, -86.6, 50, -92.39, 38.27, -96.59, 25.88, -99.14, 13.05, -100, 0, -99.14, -13.05, -96.59, -25.88, -92.39, -38.27, -86.6, -50, -79.34, -60.88, -70.71, -70.71, -60.88, -79.34, -50, -86.6, -38.27, -92.39, -25.88, -96.59, -13.05, -99.14, 0, -100, 13.05, -99.14, 25.88, -96.59, 38.27, -92.39, 50, -86.6, 60.88, -79.34, 70.71, -70.71, 79.34, -60.88, 86.6, -50, 92.39, -38.27, 96.59, -25.88, 99.14, -13.05, 100, 0)
+width = 1.5
+default_color = Color(1, 0.55, 0.15, 1)
+antialiased = true
