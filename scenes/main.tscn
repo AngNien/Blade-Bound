@@ -55,7 +55,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/mode_brief.tscn" id="53"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_map.tscn" id="54"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_dialog.tscn" id="55"]
-[ext_resource type="Script" path="res://scripts/online/online.gd" id="56"]
+[ext_resource type="Script" uid="uid://pq57vrldkved" path="res://scripts/online/online.gd" id="56"]
 [ext_resource type="PackedScene" path="res://scenes/ui/account.tscn" id="57"]
 [ext_resource type="PackedScene" path="res://scenes/ui/leaderboard.tscn" id="58"]
 [ext_resource type="PackedScene" path="res://scenes/ui/friends.tscn" id="59"]
@@ -191,12 +191,18 @@ grow_vertical = 2
 
 [node name="Account" parent="UI" instance=ExtResource("57")]
 visible = false
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Leaderboard" parent="UI" instance=ExtResource("58")]
 visible = false
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Friends" parent="UI" instance=ExtResource("59")]
 visible = false
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Toast" parent="UI" instance=ExtResource("50")]
 visible = false
