@@ -130,6 +130,10 @@ func boss_label(_game) -> String:
 	return "BOSS  •  TIME ATTACK"
 
 
+func online_entry(game) -> Dictionary:
+	return {"mode": "timed", "score": game.score, "props": {}}
+
+
 func bank(game) -> void:
 	game.new_best = game.score > game.save.timed_best
 	game.save.timed_best = maxi(game.save.timed_best, game.score)

@@ -10,6 +10,10 @@ func boss_cycle(game) -> int:
 	return game.waves.boss_cycle(game.wave)
 
 
+func online_entry(game) -> Dictionary:
+	return {"mode": "endless", "score": game.score, "props": {"wave": str(game.wave)}}
+
+
 func bank(game) -> void:
 	game.new_best = game.score > game.save.best
 	game.save.best = maxi(game.save.best, game.score)

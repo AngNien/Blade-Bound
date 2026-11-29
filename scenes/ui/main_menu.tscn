@@ -122,10 +122,20 @@ text = "AWARDS"
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.55, 0.15, 1)
 
-[node name="SettingsButton" type="Button" parent="."]
-offset_left = 235.0
+[node name="LeaderboardButton" type="Button" parent="."]
+offset_left = 100.0
 offset_top = 910.0
-offset_right = 485.0
+offset_right = 350.0
+offset_bottom = 1000.0
+focus_mode = 0
+text = "RANKINGS"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="SettingsButton" type="Button" parent="."]
+offset_left = 370.0
+offset_top = 910.0
+offset_right = 620.0
 offset_bottom = 1000.0
 focus_mode = 0
 text = "SETTINGS"
@@ -169,4 +179,5 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.45)
 [connection signal="pressed" from="UpgradesButton" to="." method="_on_upgrades_pressed"]
 [connection signal="pressed" from="TalentsButton" to="." method="_on_talents_pressed"]
 [connection signal="pressed" from="AchievementsButton" to="." method="_on_achievements_pressed"]
+[connection signal="pressed" from="LeaderboardButton" to="." method="_on_leaderboard_pressed"]
 [connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]

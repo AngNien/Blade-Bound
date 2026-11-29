@@ -181,6 +181,11 @@ func boss_cycle(_game) -> int:
 	return (daily_wave / BOSS_EVERY - 1) / boss_order.size()
 
 
+# Send only "day": the daily board keeps one best score per set of props.
+func online_entry(game) -> Dictionary:
+	return {"mode": "daily", "score": game.score, "props": {"day": date}}
+
+
 func bank(game) -> void:
 	var save = game.save
 	if save.daily_date != date:

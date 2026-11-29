@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/friend_row.gd" id="1"]
+
+[node name="FriendRow" type="Panel"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(640, 72)
+mouse_filter = 1
+
+[node name="Name" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 0.0
+offset_right = 320.0
+offset_bottom = 72.0
+mouse_filter = 2
+text = "player"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="FirstButton" type="Button" parent="."]
+offset_left = 330.0
+offset_top = 10.0
+offset_right = 480.0
+offset_bottom = 62.0
+focus_mode = 0
+text = "ACCEPT"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="SecondButton" type="Button" parent="."]
+offset_left = 490.0
+offset_top = 10.0
+offset_right = 630.0
+offset_bottom = 62.0
+focus_mode = 0
+text = "REMOVE"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
+
+[connection signal="pressed" from="FirstButton" to="." method="_on_first_pressed"]
+[connection signal="pressed" from="SecondButton" to="." method="_on_second_pressed"]

@@ -31,6 +31,10 @@ func _on_upgrades_pressed() -> void:
 	command.emit("go", "upgrades")
 
 
+func _on_leaderboard_pressed() -> void:
+	command.emit("go", "leaderboard")
+
+
 func _on_settings_pressed() -> void:
 	command.emit("go", "settings")
 

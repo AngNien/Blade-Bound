@@ -1,4 +1,4 @@
-[gd_scene load_steps=56 format=3 uid="uid://b200fv47nxacb"]
+[gd_scene load_steps=60 format=3 uid="uid://b200fv47nxacb"]
 
 [ext_resource type="Script" uid="uid://brfbygoky254w" path="res://scripts/game.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c7de3dm0p1thm" path="res://scenes/arena.tscn" id="2"]
@@ -55,6 +55,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/mode_brief.tscn" id="53"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_map.tscn" id="54"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_dialog.tscn" id="55"]
+[ext_resource type="Script" path="res://scripts/online/online.gd" id="56"]
+[ext_resource type="PackedScene" path="res://scenes/ui/account.tscn" id="57"]
+[ext_resource type="PackedScene" path="res://scenes/ui/leaderboard.tscn" id="58"]
+[ext_resource type="PackedScene" path="res://scenes/ui/friends.tscn" id="59"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -98,6 +102,9 @@ roster = [ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"
 bosses = [ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("45"), ExtResource("46"), ExtResource("47")]
 
 [node name="Audio" parent="." instance=ExtResource("22")]
+
+[node name="Online" type="Node" parent="."]
+script = ExtResource("56")
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("23")
@@ -181,6 +188,15 @@ grow_vertical = 2
 visible = false
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Account" parent="UI" instance=ExtResource("57")]
+visible = false
+
+[node name="Leaderboard" parent="UI" instance=ExtResource("58")]
+visible = false
+
+[node name="Friends" parent="UI" instance=ExtResource("59")]
+visible = false
 
 [node name="Toast" parent="UI" instance=ExtResource("50")]
 visible = false

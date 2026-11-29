@@ -70,6 +70,7 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @onready var waves = $WaveDirector
 @onready var audio = $Audio
 @onready var ui = $UI
+@onready var online = $Online
 
 var save
 var state := "title"
@@ -170,6 +171,7 @@ func _ready() -> void:
 	audio.sfx_on = save.sfx
 	audio.set_music(save.music)
 	ui.command.connect(_on_command)
+	online.score_failed.connect(_on_score_failed)
 	blade.hide()
 	aim_preview.hide()
 	_set_state("title")
@@ -190,9 +192,13 @@ func _set_state(next: String) -> void:
 	aiming = false
 	queued = Vector2.ZERO
 	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements",
-			"modes", "story", "brief", "dialog"]:
+			"modes", "story", "brief", "dialog", "account", "leaderboard", "friends"]:
 		_clear_world()
 	ui.show_state(self)
+
+
+func _on_score_failed() -> void:
+	ui.notify("Score not sent", "The server couldn't be reached or refused it")
 
 
 # Every menu button ends up here.
@@ -480,6 +486,8 @@ func _bank_run() -> void:
 		return
 	save.gold += int(run_gold)
 	mode.bank(self)
+	# Test runs returned earlier, so they are never sent.
+	online.submit(mode.online_entry(self))
 	# XP is permanent: it raises your rank.
 	var old_rank: int = save.rank()
 	save.lifetime_xp += int(run_xp)

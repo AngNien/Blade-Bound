@@ -43,6 +43,12 @@ func bank(_game) -> void:
 	pass
 
 
+# The score to send to the online leaderboard. Empty means nothing is sent.
+# Keys: "mode", "score", "props".
+func online_entry(_game) -> Dictionary:
+	return {}
+
+
 # How many times the boss list has already been completed.
 func boss_cycle(_game) -> int:
 	return 0

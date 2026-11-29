@@ -21,6 +21,7 @@ config/icon="uid://cxxlyhpm4i5wl"
 
 Data="*res://scripts/data.gd"
 Story="*res://scripts/modes/story_data.gd"
+Talo="*res://addons/talo/talo_manager.gd"
 
 [debug]
 
@@ -34,6 +35,10 @@ window/size/window_width_override=450
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/talo/plugin.cfg")
 
 [gui]
 
