@@ -1,5 +1,5 @@
 # Fades in and out. It can't be hurt while faded.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var solid_time := 2.2
 @export var faded_time := 1.4

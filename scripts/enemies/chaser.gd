@@ -1,5 +1,6 @@
 # Walks straight at the player.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
+class_name Chaser
 
 
 func think(game, dt: float, speed_up: float) -> void:

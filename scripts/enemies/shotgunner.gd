@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var reload := 3.0
 @export var spread := 0.28

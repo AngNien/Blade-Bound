@@ -1,5 +1,5 @@
 # Boss: a rotating cross of beams. Thin lines warn, thick lines hurt.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var warn_time := 1.6
 @export var fire_time := 3.2

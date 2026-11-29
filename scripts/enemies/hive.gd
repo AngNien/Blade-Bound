@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var node_scene: PackedScene
 @export var minion_scene: PackedScene

@@ -20,6 +20,11 @@ config/icon="uid://cxxlyhpm4i5wl"
 [autoload]
 
 Data="*res://scripts/data.gd"
+Story="*res://scripts/modes/story_data.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
 
 [display]
 

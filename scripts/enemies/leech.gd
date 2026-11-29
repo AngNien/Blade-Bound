@@ -1,5 +1,5 @@
 # Drains your focus while you are inside its ring.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var drain_range := 200.0
 @export var drain_rate := 0.45

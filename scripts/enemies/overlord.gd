@@ -1,5 +1,5 @@
 # Final boss: cycles through shooting, charging and summoning.
-extends "res://scripts/enemies/dasher.gd"
+extends Dasher
 
 @export var minion_scene: PackedScene
 @export var phase_time := 6.0

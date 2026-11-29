@@ -1,4 +1,5 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
+class_name Sentry
 
 @export var turn_speed := 0.9
 @export var reload := 2.6

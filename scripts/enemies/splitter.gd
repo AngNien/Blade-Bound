@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/chaser.gd"
+extends Chaser
 
 @export var child_scene: PackedScene
 

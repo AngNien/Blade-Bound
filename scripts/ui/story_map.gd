@@ -3,8 +3,6 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const Story = preload("res://scripts/modes/story_data.gd")
-
 var level_ids: Array = []
 var selected := "1-1"
 

@@ -1,5 +1,6 @@
 # Base for game modes. game.gd calls these; each mode overrides what it needs.
 extends RefCounted
+class_name Mode
 
 var id := "endless"
 ## Fair modes ignore permanent upgrades and talents, so records compare skill.

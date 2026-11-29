@@ -3,8 +3,6 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const Story = preload("res://scripts/modes/story_data.gd")
-
 
 func refresh(game) -> void:
 	if game.dialog_index >= game.dialog_lines.size():

@@ -16,7 +16,7 @@
 #            ["multi", multi-kills needed] or ["combo", combo needed]
 #   intro / outro   lines of [speaker, text]
 # Never rename an "id": saved stars use it.
-extends RefCounted
+extends Node
 
 const SPEAKERS := {
 	"VEY": Color(0.2, 0.9, 1.0),
@@ -196,7 +196,7 @@ const CHAPTERS: Array = [
 
 
 # Every level in play order, each with its chapter number (from 0).
-static func all_levels() -> Array:
+func all_levels() -> Array:
 	var result: Array = []
 	for c in CHAPTERS.size():
 		for level in CHAPTERS[c]["levels"]:
@@ -204,7 +204,7 @@ static func all_levels() -> Array:
 	return result
 
 
-static func index_of(id: String) -> int:
+func index_of(id: String) -> int:
 	var list := all_levels()
 	for i in list.size():
 		if list[i]["level"]["id"] == id:
@@ -212,7 +212,7 @@ static func index_of(id: String) -> int:
 	return -1
 
 
-static func goal_text(level: Dictionary) -> String:
+func goal_text(level: Dictionary) -> String:
 	match level["goal"]:
 		"clear":
 			return "Defeat all %d waves" % level["waves"].size()
@@ -224,7 +224,7 @@ static func goal_text(level: Dictionary) -> String:
 			return "Defeat the boss"
 
 
-static func bonus_text(bonus: Array) -> String:
+func bonus_text(bonus: Array) -> String:
 	var value: int = bonus[1]
 	match bonus[0]:
 		"time":

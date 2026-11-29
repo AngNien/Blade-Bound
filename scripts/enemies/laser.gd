@@ -1,5 +1,5 @@
 # Aims a beam, locks it, then fires along the whole line.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var aim_time := 1.3
 @export var lock_time := 0.5

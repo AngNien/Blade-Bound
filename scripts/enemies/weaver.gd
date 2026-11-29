@@ -1,5 +1,5 @@
 # Zigzags toward the player.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var weave_speed := 190.0
 

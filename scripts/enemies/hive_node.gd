@@ -1,5 +1,5 @@
 # Orbits the Hive Mother and keeps her armored.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var orbit_distance := 125.0
 

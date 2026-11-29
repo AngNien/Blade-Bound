@@ -2,8 +2,6 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const Story = preload("res://scripts/modes/story_data.gd")
-
 
 func refresh(game) -> void:
 	var save = game.save

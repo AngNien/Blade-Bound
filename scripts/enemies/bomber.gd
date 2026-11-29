@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var trigger_distance := 95.0
 

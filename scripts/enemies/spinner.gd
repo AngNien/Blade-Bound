@@ -1,5 +1,5 @@
 # Fires a rotating cross of shots.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var shot_interval := 1.3
 

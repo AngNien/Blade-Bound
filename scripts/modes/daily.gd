@@ -1,6 +1,6 @@
 # One challenge per calendar day. The date picks the blade, two rules, the free
 # power-ups, the enemies in every wave and the bosses, so retries are the same.
-extends "res://scripts/modes/mode.gd"
+extends Mode
 
 ## Reaching this wave clears the day: bonus gold (once a day) and streak.
 const GOAL_WAVE := 10
@@ -175,7 +175,7 @@ func _send_wave(game) -> void:
 		waves.queue(game, scenes[i], delay, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
 
 
-func boss_cycle(game) -> int:
+func boss_cycle(_game) -> int:
 	if boss_order.is_empty():
 		return 0
 	return (daily_wave / BOSS_EVERY - 1) / boss_order.size()

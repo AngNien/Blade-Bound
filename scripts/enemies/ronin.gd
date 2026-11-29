@@ -1,5 +1,5 @@
 # Boss: dashes three times, then rests with its guard down.
-extends "res://scripts/enemies/dasher.gd"
+extends Dasher
 
 var dashes := 0
 

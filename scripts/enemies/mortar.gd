@@ -1,5 +1,5 @@
 # Lobs a delayed blast onto the player's position.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var reload := 3.6
 @export var blast_radius := 85.0

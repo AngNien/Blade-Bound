@@ -1,5 +1,5 @@
 # The original mode. The wave schedule lives in wave_director.gd.
-extends "res://scripts/modes/mode.gd"
+extends Mode
 
 
 func update_waves(game, dt: float) -> void:

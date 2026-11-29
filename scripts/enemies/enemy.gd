@@ -1,6 +1,7 @@
 # Base for every enemy and boss. Stats are edited per scene in the Inspector.
 # The hitbox size is the CircleShape2D of the "Hitbox" child.
 extends Area2D
+class_name Ennemy
 
 @export_group("Stats")
 @export var max_hp := 1

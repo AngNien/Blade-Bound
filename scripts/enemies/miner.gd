@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var mine_interval := 2.8
 

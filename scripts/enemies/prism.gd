@@ -1,5 +1,5 @@
 # Boss: spiral shots; teleports on a timer and whenever it is hit.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var shot_interval := 0.34
 @export var blink_interval := 5.0

@@ -1,5 +1,6 @@
 # Walks, winds up (showing a line), dashes in a straight line, rests.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
+class_name  Dasher
 
 @export var dash_speed := 760.0
 @export var windup_time := 0.65

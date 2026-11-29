@@ -3,8 +3,8 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const DailyMode = preload("res://scripts/modes/daily.gd")
-const TimedMode = preload("res://scripts/modes/timed.gd")
+const DailyMode = preload("uid://oo7fagafqdks")
+const TimedMode = preload("uid://br2u1sp28cryh")
 
 var shown := "daily"
 

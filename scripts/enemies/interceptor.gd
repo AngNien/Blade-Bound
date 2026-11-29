@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 ## Match this to the RangeRing line.
 @export var intercept_range := 170.0

@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var ring_interval := 2.4
 @export var ring_bullets := 12

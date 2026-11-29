@@ -1,7 +1,6 @@
 # Plays one level from story_data.gd.
-extends "res://scripts/modes/mode.gd"
+extends Mode
 
-const Story = preload("res://scripts/modes/story_data.gd")
 const WIN_DELAY := 1.4
 
 var level: Dictionary
@@ -209,7 +208,7 @@ func hud_wave(_game) -> String:
 	return "STAGE %s" % level["id"]
 
 
-func hud_goal(game) -> String:
+func hud_goal(_game) -> String:
 	if win_timer >= 0.0:
 		return ""
 	match level["goal"]:

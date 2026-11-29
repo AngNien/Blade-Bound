@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var bullet_speed := 980.0
 @export var reload := 3.4

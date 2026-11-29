@@ -1,5 +1,5 @@
 # Boss: shells the arena with delayed blasts.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var volley_interval := 2.8
 @export var blast_radius := 95.0

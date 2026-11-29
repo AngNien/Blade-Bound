@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var minion_scene: PackedScene
 @export var summon_interval := 4.0

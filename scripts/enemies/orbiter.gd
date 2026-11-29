@@ -1,5 +1,5 @@
 # Circles the player while closing in.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 
 func think(game, dt: float, speed_up: float) -> void:

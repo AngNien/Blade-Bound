@@ -1,5 +1,5 @@
 # Three health, and it keeps speeding up.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var acceleration := 9.0
 @export var top_speed := 165.0

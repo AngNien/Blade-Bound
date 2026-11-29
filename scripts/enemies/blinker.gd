@@ -1,5 +1,5 @@
 # Sidesteps the first blade that comes close, then needs to recharge.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var dodge_range := 90.0
 @export var dodge_recharge := 3.0

@@ -1,5 +1,5 @@
 # Gives another enemy +1 health.
-extends "res://scripts/enemies/enemy.gd"
+extends Ennemy
 
 @export var heal_interval := 3.5
 @export var heal_range := 320.0

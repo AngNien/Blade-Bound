@@ -1,5 +1,5 @@
 # Time Attack: score as much as you can before the clock runs out.
-extends "res://scripts/modes/mode.gd"
+extends Mode
 
 const START_TIME := 45.0
 const MAX_TIME := 60.0
