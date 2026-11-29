@@ -6,7 +6,7 @@ an error, copy the message with its file and line.
 
 ## Settings
 Sound effects are on. Music is OFF by default: playback was rebuilt after the
-silent exit, but is not yet confirmed fixed. Turn it on in Settings to test.
+silent exit, but is now fixed. Turn it on in Settings to test.
 
 ## Rules
 - Drag back, release, blink. The blade cuts everything in its path.
