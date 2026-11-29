@@ -1,4 +1,4 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene format=3 uid="uid://bggx4m7rb0e3"]
 
 [node name="Blade" type="Node2D"]
 

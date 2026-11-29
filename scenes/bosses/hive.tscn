@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=5 format=3 uid="uid://5dwn7iabra6g"]
 
-[ext_resource type="Script" path="res://scripts/enemies/hive.gd" id="1"]
+[ext_resource type="Script" uid="uid://bxqpopiohvhtx" path="res://scripts/enemies/hive.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hive_node.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mini.tscn" id="3"]
 

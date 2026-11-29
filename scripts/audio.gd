@@ -3,7 +3,7 @@
 extends Node
 
 var sfx_on := true
-var music_on := false
+var music_on := true
 var intensity := 0.0
 var boss_mode := false
 

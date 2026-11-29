@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://c4a1c1q53vxp7"]
 
-[ext_resource type="Script" path="res://scripts/ui/perk_screen.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/perk_card.tscn" id="2"]
+[ext_resource type="Script" uid="uid://43trvphmp1uw" path="res://scripts/ui/perk_screen.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://wq8vuxs6ubmn" path="res://scenes/ui/perk_card.tscn" id="2"]
 
 [node name="PerkScreen" type="Control"]
 script = ExtResource("1")

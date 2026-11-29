@@ -1,4 +1,4 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene format=3 uid="uid://c7de3dm0p1thm"]
 
 [node name="Arena" type="Node2D"]
 

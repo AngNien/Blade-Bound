@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://c5dhsgppbubgw"]
 
-[ext_resource type="Script" path="res://scripts/ui/boss_warning.gd" id="1"]
+[ext_resource type="Script" uid="uid://bqt32dtl3v3p3" path="res://scripts/ui/boss_warning.gd" id="1"]
 
 [node name="BossWarning" type="Control"]
 script = ExtResource("1")

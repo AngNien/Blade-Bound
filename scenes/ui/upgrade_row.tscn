@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://kf66yw3nbxug"]
 
-[ext_resource type="Script" path="res://scripts/ui/upgrade_row.gd" id="1"]
+[ext_resource type="Script" uid="uid://bq565m6sdx6ui" path="res://scripts/ui/upgrade_row.gd" id="1"]
 
 [node name="UpgradeRow" type="Panel"]
 script = ExtResource("1")

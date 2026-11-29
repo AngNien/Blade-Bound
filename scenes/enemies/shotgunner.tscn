@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://cdm0ovb8ih1fx"]
 
-[ext_resource type="Script" path="res://scripts/enemies/shotgunner.gd" id="1"]
+[ext_resource type="Script" uid="uid://c3rk2egcmfj17" path="res://scripts/enemies/shotgunner.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 22.0

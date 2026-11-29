@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://br5go00aw14h5"]
 
-[ext_resource type="Script" path="res://scripts/ui/talents.gd" id="1"]
+[ext_resource type="Script" uid="uid://cp5lig1wlgdr7" path="res://scripts/ui/talents.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/talent_row.tscn" id="2"]
 
 [node name="Talents" type="Control"]

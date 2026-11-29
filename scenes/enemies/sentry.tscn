@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://cykw2f5mtb63t"]
 
-[ext_resource type="Script" path="res://scripts/enemies/sentry.gd" id="1"]
+[ext_resource type="Script" uid="uid://dg441vaqe7gbg" path="res://scripts/enemies/sentry.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 26.0

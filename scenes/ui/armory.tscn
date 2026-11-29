@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://bsgineh53dwhp"]
 
-[ext_resource type="Script" path="res://scripts/ui/armory.gd" id="1"]
+[ext_resource type="Script" uid="uid://dnuoxyfxb4wld" path="res://scripts/ui/armory.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/blade_card.tscn" id="2"]
 
 [node name="Armory" type="Control"]

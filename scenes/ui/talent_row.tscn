@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://ctay4od4kj2qa"]
 
-[ext_resource type="Script" path="res://scripts/ui/talent_row.gd" id="1"]
+[ext_resource type="Script" uid="uid://dexv7tl3ayrmw" path="res://scripts/ui/talent_row.gd" id="1"]
 
 [node name="TalentRow" type="Panel"]
 script = ExtResource("1")
