@@ -20,7 +20,7 @@ speed = 68.0
 points = 25
 xp_value = 2
 gold_value = 2
-first_wave = 6
+first_wave = 10
 intro_tip = "SPLITTER: breaks into two"
 face_player = false
 spin_speed = 1.0
@@ -57,3 +57,9 @@ polygon = PackedVector2Array(-3, 0, -4.46, 3.54, -8, 5, -11.54, 3.54, -13, 0, -1
 [node name="EyeR" type="Polygon2D" parent="Visual"]
 color = Color(0.35, 1, 0.65, 1)
 polygon = PackedVector2Array(13, 0, 11.54, 3.54, 8, 5, 4.46, 3.54, 3, 0, 4.46, -3.54, 8, -5, 11.54, -3.54)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(37, 0, 35.74, 9.58, 32.04, 18.5, 26.16, 26.16, 18.5, 32.04, 9.58, 35.74, 0, 37, -9.58, 35.74, -18.5, 32.04, -26.16, 26.16, -32.04, 18.5, -35.74, 9.58, -37, 0, -35.74, -9.58, -32.04, -18.5, -26.16, -26.16, -18.5, -32.04, -9.58, -35.74, 0, -37, 9.58, -35.74, 18.5, -32.04, 26.16, -26.16, 32.04, -18.5, 35.74, -9.58, 37, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

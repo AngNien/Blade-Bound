@@ -1,0 +1,88 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/overlord.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mini.tscn" id="2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 58.0
+
+[node name="Overlord" type="Area2D"]
+script = ExtResource("1")
+minion_scene = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(1, 0.1, 0.4, 1)
+max_hp = 14
+speed = 52.0
+points = 300
+xp_value = 12
+gold_value = 30
+is_boss = true
+display_name = "THE OVERLORD"
+intro_tip = "Everything you have learned"
+pushable = false
+poisonable = false
+spawns_on_edge = false
+first_wave = 999
+face_player = false
+spin_speed = 0.5
+dash_speed = 950.0
+windup_time = 0.7
+dash_time = 0.5
+rest_time = 0.8
+line_length = 520.0
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.1, 0.4, 0.16)
+polygon = PackedVector2Array(87, 0, 70.38, 51.14, 26.88, 82.74, -26.88, 82.74, -70.38, 51.14, -87, 0, -70.38, -51.14, -26.88, -82.74, 26.88, -82.74, 70.38, -51.14)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.1, 0.4, 0.35)
+polygon = PackedVector2Array(58, 0, 46.92, 34.09, 17.92, 55.16, -17.92, 55.16, -46.92, 34.09, -58, 0, -46.92, -34.09, -17.92, -55.16, 17.92, -55.16, 46.92, -34.09)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(58, 0, 46.92, 34.09, 17.92, 55.16, -17.92, 55.16, -46.92, 34.09, -58, 0, -46.92, -34.09, -17.92, -55.16, 17.92, -55.16, 46.92, -34.09, 58, 0)
+width = 3.0
+default_color = Color(1, 0.1, 0.4, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(63, 0, 60.85, 16.31, 54.56, 31.5, 44.55, 44.55, 31.5, 54.56, 16.31, 60.85, 0, 63, -16.31, 60.85, -31.5, 54.56, -44.55, 44.55, -54.56, 31.5, -60.85, 16.31, -63, 0, -60.85, -16.31, -54.56, -31.5, -44.55, -44.55, -31.5, -54.56, -16.31, -60.85, 0, -63, 16.31, -60.85, 31.5, -54.56, 44.55, -44.55, 54.56, -31.5, 60.85, -16.31, 63, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="InnerFill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.85, 0.3, 0.35)
+polygon = PackedVector2Array(-34.8, 0, 17.4, -30.14, 17.4, 30.14)
+
+[node name="InnerOutline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(-34.8, 0, 17.4, -30.14, 17.4, 30.14, -34.8, 0)
+width = 3.0
+default_color = Color(1, 0.85, 0.3, 1)
+antialiased = true
+
+[node name="AimLine" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 150, 0)
+width = 14.0
+default_color = Color(1, 0.1, 0.4, 1)
+antialiased = true
+visible = false
+
+[node name="HpLabel" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -106.0
+offset_right = 80.0
+offset_bottom = -76.0
+text = "HP"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)

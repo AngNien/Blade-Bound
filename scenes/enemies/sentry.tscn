@@ -18,7 +18,7 @@ speed = 0.0
 points = 35
 xp_value = 3
 gold_value = 3
-first_wave = 7
+first_wave = 15
 intro_tip = "SENTRY: strike side or back"
 face_player = false
 pushable = false
@@ -62,3 +62,9 @@ points = PackedVector2Array(0, 0, 34, 0)
 width = 5.0
 default_color = Color(1, 0.25, 0.35, 1)
 antialiased = true
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(37, 0, 35.74, 9.58, 32.04, 18.5, 26.16, 26.16, 18.5, 32.04, 9.58, 35.74, 0, 37, -9.58, 35.74, -18.5, 32.04, -26.16, 26.16, -32.04, 18.5, -35.74, 9.58, -37, 0, -35.74, -9.58, -32.04, -18.5, -26.16, -26.16, -18.5, -32.04, -9.58, -35.74, 0, -37, 9.58, -35.74, 18.5, -32.04, 26.16, -26.16, 32.04, -18.5, 35.74, -9.58, 37, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

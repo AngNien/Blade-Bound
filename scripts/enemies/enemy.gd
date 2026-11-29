@@ -34,6 +34,8 @@ var slow_time := 0.0
 var cooldown := 2.0
 var charge := 0.0
 var age := 0.0
+## Bosses on a second cycle act faster (movement, timers and attacks).
+var rage := 1.0
 
 
 # Called right after instantiating, before the node enters the tree.
@@ -46,7 +48,8 @@ func setup(_game) -> void:
 
 
 func scale_boss(wave: int, cycle: int) -> void:
-	hp = max_hp + 3 * cycle
+	hp = roundi(max_hp * (1.0 + 0.6 * cycle))
+	rage = 1.0 + 0.2 * mini(cycle, 4)
 	points = 300 + 20 * wave
 	xp_value = 12 + wave
 	gold_value = 30 + 4 * wave
@@ -62,7 +65,7 @@ func tick(game, dt: float, speed_up: float) -> void:
 	if stun > 0.0:
 		stun -= dt
 	else:
-		think(game, own_dt, speed_up)
+		think(game, own_dt * rage, speed_up)
 	_update_look(game, own_dt)
 
 
@@ -76,6 +79,8 @@ func _update_look(game, dt: float) -> void:
 	get_node("FrostRing").visible = slow_time > 0.0
 	if has_node("Visual/Armor"):
 		get_node("Visual/Armor").visible = hp > 1
+	if has_node("BuffRing"):
+		get_node("BuffRing").visible = hp > max_hp
 	if has_node("HpLabel"):
 		get_node("HpLabel").text = "HP %d" % hp
 

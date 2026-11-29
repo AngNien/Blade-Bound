@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2"]
@@ -31,6 +31,25 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/perk_screen.tscn" id="29"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/weaver.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shotgunner.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/orbiter.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/phantom.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/blinker.tscn" id="36"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mortar.tscn" id="37"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spinner.tscn" id="38"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/guardian.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/leech.tscn" id="40"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/summoner.tscn" id="41"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mender.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/laser.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/juggernaut.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/titan.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/void_weaver.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/overlord.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://scenes/ui/talents.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://scenes/ui/achievements.tscn" id="49"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="50"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -72,8 +91,8 @@ visible = false
 
 [node name="WaveDirector" type="Node" parent="."]
 script = ExtResource("21")
-roster = [ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")]
-bosses = [ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20")]
+roster = [ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44")]
+bosses = [ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("45"), ExtResource("46"), ExtResource("47")]
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("22")
@@ -103,6 +122,12 @@ visible = false
 [node name="Settings" parent="UI" instance=ExtResource("28")]
 visible = false
 
+[node name="Talents" parent="UI" instance=ExtResource("48")]
+visible = false
+
+[node name="Achievements" parent="UI" instance=ExtResource("49")]
+visible = false
+
 [node name="PerkScreen" parent="UI" instance=ExtResource("29")]
 visible = false
 
@@ -110,4 +135,7 @@ visible = false
 visible = false
 
 [node name="GameOver" parent="UI" instance=ExtResource("31")]
+visible = false
+
+[node name="Toast" parent="UI" instance=ExtResource("50")]
 visible = false

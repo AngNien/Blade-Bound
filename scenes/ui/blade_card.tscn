@@ -5,6 +5,7 @@
 [node name="BladeCard" type="Panel"]
 script = ExtResource("1")
 custom_minimum_size = Vector2(620, 180)
+mouse_filter = 1
 
 [node name="Title" type="Label" parent="."]
 offset_left = 0.0

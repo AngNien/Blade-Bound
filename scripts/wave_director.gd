@@ -7,7 +7,11 @@ const MarkerScene = preload("res://scenes/projectiles/spawn_marker.tscn")
 @export var roster: Array = []
 ## One boss per boss wave, in this order, then repeating.
 @export var bosses: Array = []
-@export var boss_every := 5
+@export var first_boss_wave := 5
+## After the first boss, one every this many waves.
+@export var boss_every := 15
+## From this wave, some normal enemies are elites with +1 health.
+@export var elite_from_wave := 40
 @export var max_per_wave := 18
 
 var markers: Array = []
@@ -21,6 +25,10 @@ func _ready() -> void:
 		info.append({"scene": scene, "first": sample.first_wave, "tip": sample.intro_tip,
 			"limited": sample.limited_per_wave})
 		sample.free()
+	# Keep the filler first and the rest in the order they unlock.
+	var filler: Dictionary = info.pop_front()
+	info.sort_custom(func(a, b): return a["first"] < b["first"])
+	info.push_front(filler)
 
 
 func reset() -> void:
@@ -40,8 +48,11 @@ func update_spawns(game, dt: float) -> void:
 		if marker.time_left <= 0.0:
 			var e = game.add_enemy(marker.enemy_scene, marker.position)
 			if e.is_boss:
-				var cycle: int = maxi((game.wave / boss_every - 1) / maxi(bosses.size(), 1), 0)
+				var cycle: int = _boss_number(game.wave) / maxi(bosses.size(), 1)
 				e.scale_boss(game.wave, cycle)
+			elif marker.elite and e.max_hp == 1:
+				e.hp += 1
+				e.gold_value *= 2
 			game.effects.burst(marker.position, game.PINK, 8, 180.0)
 			marker.queue_free()
 			markers.remove_at(i)
@@ -58,6 +69,8 @@ func update_waves(game, dt: float) -> void:
 	game.wave += 1
 	delay_left = 0.7
 	var wave: int = game.wave
+	game._stat_max("best_wave", wave)
+	game._check_achievements()
 	game.audio.set_intensity(clampf((wave - 1) / 10.0, 0.0, 1.0))
 	game.banner = "WAVE %d" % wave
 	game.banner_tip = ""
@@ -69,15 +82,15 @@ func update_waves(game, dt: float) -> void:
 			_queue(game, game.sandbox_enemy, i * 0.4)
 		return
 
-	if wave % boss_every == 0 and not bosses.is_empty():
-		var scene: PackedScene = bosses[(wave / boss_every - 1) % bosses.size()]
+	if is_boss_wave(wave) and not bosses.is_empty():
+		var scene: PackedScene = bosses[_boss_number(wave) % bosses.size()]
 		var sample = scene.instantiate()
 		game.banner = sample.display_name
 		game.banner_tip = sample.intro_tip
 		sample.free()
 		game.banner_time = 3.0
 		_queue(game, scene, 0.3)
-		for i in mini(wave / boss_every, 4):
+		for i in mini(_boss_number(wave) + 1, 4):
 			_queue(game, roster[0], 1.2 + i * 0.5)
 		return
 
@@ -89,7 +102,7 @@ func update_waves(game, dt: float) -> void:
 		if first <= wave:
 			unlocked.append(entry)
 		# A type first due on a boss wave is introduced on the next wave.
-		if first == wave or (first == wave - 1 and first % boss_every == 0):
+		if (first == wave) or (first == wave - 1 and is_boss_wave(first)):
 			newcomer = entry
 	if newcomer != null:
 		game.banner_tip = newcomer["tip"]
@@ -103,12 +116,24 @@ func update_waves(game, dt: float) -> void:
 			pick = newcomer
 		elif not unlocked.is_empty() and randf() < minf(0.65, 0.2 + wave * 0.025):
 			pick = unlocked[randi() % unlocked.size()]
+			# Lean toward recently introduced types.
+			if unlocked.size() > 4 and randf() < 0.35:
+				pick = unlocked[unlocked.size() - 1 - randi() % 3]
 		if pick["limited"]:
 			limited += 1
 			if limited > 1 + wave / 12:
 				pick = info[0]
 		var delay: float = i * 0.15 + (2.8 if i > count / 2 else 0.0)
 		_queue(game, pick["scene"], delay)
+
+
+func is_boss_wave(wave: int) -> bool:
+	return wave >= first_boss_wave and (wave - first_boss_wave) % boss_every == 0
+
+
+# 0 for the first boss, 1 for the second, and so on.
+func _boss_number(wave: int) -> int:
+	return maxi((wave - first_boss_wave) / boss_every, 0)
 
 
 func _queue(game, scene: PackedScene, delay: float) -> void:
@@ -130,4 +155,7 @@ func _queue(game, scene: PackedScene, delay: float) -> void:
 	var marker = MarkerScene.instantiate()
 	game.get_node("World/Spawns").add_child(marker)
 	marker.setup(scene, pos, 0.8 + delay)
+	var wave: int = game.wave
+	if wave >= elite_from_wave:
+		marker.elite = randf() < minf(0.25, 0.05 + 0.004 * (wave - elite_from_wave))
 	markers.append(marker)

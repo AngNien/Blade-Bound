@@ -18,7 +18,7 @@ speed = 52.0
 points = 40
 xp_value = 3
 gold_value = 4
-first_wave = 8
+first_wave = 21
 intro_tip = "BRUTE: needs two hits"
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
@@ -67,3 +67,9 @@ text = "HP"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(42, 0, 40.57, 10.87, 36.37, 21, 29.7, 29.7, 21, 36.37, 10.87, 40.57, 0, 42, -10.87, 40.57, -21, 36.37, -29.7, 29.7, -36.37, 21, -40.57, 10.87, -42, 0, -40.57, -10.87, -36.37, -21, -29.7, -29.7, -21, -36.37, -10.87, -40.57, 0, -42, 10.87, -40.57, 21, -36.37, 29.7, -29.7, 36.37, -21, 40.57, -10.87, 42, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

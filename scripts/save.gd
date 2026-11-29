@@ -12,6 +12,10 @@ var owned: Array = ["aether"]
 var upgrades := {}
 var sfx := true
 var music := false
+var lifetime_xp := 0
+var talents := {}
+var stats := {}
+var unlocked: Array = []
 
 
 func level_of(id: String) -> int:
@@ -32,11 +36,86 @@ func buy_upgrade(id: String) -> bool:
 	return true
 
 
+# ---- XP ranks: all XP from every run counts. Each rank gives 1 talent point.
+
+func rank_cost(index: int) -> int:
+	return 60 + 30 * index
+
+
+func rank() -> int:
+	var left := lifetime_xp
+	var result := 0
+	while left >= rank_cost(result):
+		left -= rank_cost(result)
+		result += 1
+	return result
+
+
+# XP collected toward the next rank.
+func rank_progress() -> int:
+	var left := lifetime_xp
+	var result := 0
+	while left >= rank_cost(result):
+		left -= rank_cost(result)
+		result += 1
+	return left
+
+
+func talent(id: String) -> int:
+	return int(talents.get(id, 0))
+
+
+func points_free() -> int:
+	var spent := 0
+	for id in Data.TALENT_ORDER:
+		spent += talent(id) * int(Data.TALENTS[id]["cost"])
+	return rank() - spent
+
+
+func buy_talent(id: String) -> bool:
+	var info: Dictionary = Data.TALENTS[id]
+	if talent(id) >= int(info["max"]) or points_free() < int(info["cost"]):
+		return false
+	talents[id] = talent(id) + 1
+	write()
+	return true
+
+
+# ---- achievements
+
+func stat(id: String) -> int:
+	return int(stats.get(id, 0))
+
+
+func stat_add(id: String, amount: int) -> void:
+	stats[id] = stat(id) + amount
+
+
+func stat_max(id: String, value: int) -> void:
+	stats[id] = maxi(stat(id), value)
+
+
+# Unlocks everything whose goal is met, pays the gold and returns the new ones.
+func collect_achievements() -> Array:
+	stat_max("rank", rank())
+	stat_max("blades_owned", owned.size())
+	stat_max("best_wave", best_wave)
+	var fresh: Array = []
+	for entry in Data.ACHIEVEMENTS:
+		if not unlocked.has(entry["id"]) and stat(entry["stat"]) >= int(entry["goal"]):
+			unlocked.append(entry["id"])
+			gold += int(entry["gold"])
+			fresh.append(entry)
+	if not fresh.is_empty():
+		write()
+	return fresh
+
+
 # Buys the blade if needed, then equips it.
 func choose_blade(id: String) -> bool:
 	if not owned.has(id):
 		var cost: int = Data.BLADES[id]["cost"]
-		if gold < cost:
+		if gold < cost or rank() < int(Data.BLADES[id].get("rank", 0)):
 			return false
 		gold -= cost
 		owned.append(id)
@@ -66,10 +145,15 @@ func read() -> void:
 	upgrades = parsed.get("upgrades", {})
 	sfx = bool(parsed.get("sfx", true))
 	music = bool(parsed.get("music", false))
+	lifetime_xp = int(parsed.get("lifetime_xp", 0))
+	talents = parsed.get("talents", {})
+	stats = parsed.get("stats", {})
+	unlocked = parsed.get("unlocked", [])
 
 
 func write() -> void:
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({"gold": gold, "best": best, "best_wave": best_wave,
-			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music}))
+			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
+			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked}))

@@ -18,7 +18,7 @@ speed = 65.0
 points = 45
 xp_value = 4
 gold_value = 4
-first_wave = 11
+first_wave = 30
 intro_tip = "INTERCEPTOR: bait its laser first"
 limited_per_wave = true
 face_player = false
@@ -54,3 +54,9 @@ points = PackedVector2Array(170, 0, 168.55, 22.19, 164.21, 44, 157.06, 65.06, 14
 width = 2.0
 default_color = Color(0.9, 0.95, 1, 0.28)
 antialiased = true
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(32, 0, 30.91, 8.28, 27.71, 16, 22.63, 22.63, 16, 27.71, 8.28, 30.91, 0, 32, -8.28, 30.91, -16, 27.71, -22.63, 22.63, -27.71, 16, -30.91, 8.28, -32, 0, -30.91, -8.28, -27.71, -16, -22.63, -22.63, -16, -27.71, -8.28, -30.91, 0, -32, 8.28, -30.91, 16, -27.71, 22.63, -22.63, 27.71, -16, 30.91, -8.28, 32, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

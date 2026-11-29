@@ -4,7 +4,7 @@ signal chosen(id: String)
 
 const Data = preload("res://scripts/data.gd")
 
-@export_enum("aether", "viper", "phantom", "sunburst", "executioner") var blade_id := "aether"
+@export_enum("aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var blade_id := "aether"
 
 
 func refresh(save) -> void:
@@ -17,8 +17,12 @@ func refresh(save) -> void:
 		label = "EQUIPPED"
 	elif save.owned.has(blade_id):
 		label = "EQUIP"
+	var needed: int = info.get("rank", 0)
+	var locked: bool = not save.owned.has(blade_id) and save.rank() < needed
+	if locked:
+		label = "RANK %d  •  %d" % [needed, info["cost"]]
 	$Button.text = label
-	var usable: bool = save.owned.has(blade_id) or save.gold >= info["cost"]
+	var usable: bool = save.owned.has(blade_id) or (save.gold >= info["cost"] and not locked)
 	$Button.modulate = Color.WHITE if usable else Color(0.55, 0.55, 0.6)
 
 

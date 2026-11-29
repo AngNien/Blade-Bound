@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/void_weaver.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 48.0
+
+[node name="VoidWeaver" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(0.6, 0.3, 1, 1)
+max_hp = 9
+speed = 26.0
+points = 300
+xp_value = 12
+gold_value = 30
+is_boss = true
+display_name = "VOID WEAVER"
+intro_tip = "Move with the beams, not through them"
+pushable = false
+poisonable = false
+spawns_on_edge = false
+first_wave = 999
+face_player = false
+spin_speed = -0.7
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(0.6, 0.3, 1, 0.16)
+polygon = PackedVector2Array(72, 0, 58.25, 42.32, 22.25, 68.48, -22.25, 68.48, -58.25, 42.32, -72, 0, -58.25, -42.32, -22.25, -68.48, 22.25, -68.48, 58.25, -42.32)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(0.6, 0.3, 1, 0.35)
+polygon = PackedVector2Array(48, 0, 14.83, 45.65, -38.83, 28.21, -38.83, -28.21, 14.83, -45.65)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(48, 0, 14.83, 45.65, -38.83, 28.21, -38.83, -28.21, 14.83, -45.65, 48, 0)
+width = 3.0
+default_color = Color(0.6, 0.3, 1, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(53, 0, 51.19, 13.72, 45.9, 26.5, 37.48, 37.48, 26.5, 45.9, 13.72, 51.19, 0, 53, -13.72, 51.19, -26.5, 45.9, -37.48, 37.48, -45.9, 26.5, -51.19, 13.72, -53, 0, -51.19, -13.72, -45.9, -26.5, -37.48, -37.48, -26.5, -45.9, -13.72, -51.19, 0, -53, 13.72, -51.19, 26.5, -45.9, 37.48, -37.48, 45.9, -26.5, 51.19, -13.72, 53, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="Beams" type="Node2D" parent="."]
+visible = false
+
+[node name="Beam0" type="Line2D" parent="Beams"]
+points = PackedVector2Array(0, 0, 1400, 0)
+width = 2.0
+default_color = Color(0.6, 0.3, 1, 0.8)
+antialiased = true
+
+[node name="Beam1" type="Line2D" parent="Beams"]
+points = PackedVector2Array(0, 0, 0, 1400)
+width = 2.0
+default_color = Color(0.6, 0.3, 1, 0.8)
+antialiased = true
+
+[node name="Beam2" type="Line2D" parent="Beams"]
+points = PackedVector2Array(0, 0, -1400, 0)
+width = 2.0
+default_color = Color(0.6, 0.3, 1, 0.8)
+antialiased = true
+
+[node name="Beam3" type="Line2D" parent="Beams"]
+points = PackedVector2Array(0, 0, 0, -1400)
+width = 2.0
+default_color = Color(0.6, 0.3, 1, 0.8)
+antialiased = true
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(24, 0, 0, 24, -24, 0, 0, -24)
+
+[node name="HpLabel" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -96.0
+offset_right = 80.0
+offset_bottom = -66.0
+text = "HP"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)

@@ -52,7 +52,7 @@ const GOLD := Color(1.0, 0.85, 0.3)
 ## Drag an enemy or boss scene here to fight only that.
 @export var sandbox_enemy: PackedScene
 @export_range(1, 20) var sandbox_count := 3
-@export_enum("saved", "aether", "viper", "phantom", "sunburst", "executioner") var test_blade := "saved"
+@export_enum("saved", "aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var test_blade := "saved"
 ## Example: add key "orbit" (String) with value 5 (int). Keys are in data.gd.
 @export var test_perk_levels: Dictionary = {}
 
@@ -123,6 +123,14 @@ var level := 1
 var pending_levels := 0
 var perks := {}
 var choices: Array = []
+var run_xp := 0.0
+var ranks_gained := 0
+var rank_gold := 0
+var rerolls := 0
+var revives := 0
+var landings := 0
+var meteor_timer := 0.0
+var barrier_timer := 0.0
 
 var shake := 0.0
 var hitstop := 0.0
@@ -136,6 +144,8 @@ func _ready() -> void:
 	randomize()
 	save = Save.new()
 	save.read()
+	# Pays any achievements your existing save already earned.
+	save.collect_achievements()
 	audio.sfx_on = save.sfx
 	audio.set_music(save.music)
 	ui.command.connect(_on_command)
@@ -158,7 +168,7 @@ func _set_state(next: String) -> void:
 	state_time = 0.0
 	aiming = false
 	queued = Vector2.ZERO
-	if next in ["title", "armory", "upgrades", "settings"]:
+	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements"]:
 		_clear_world()
 	ui.show_state(self)
 
@@ -184,7 +194,17 @@ func _on_command(action: String, arg: String) -> void:
 				_take_perk(arg)
 		"blade":
 			audio.play("level" if save.choose_blade(arg) else "block")
+			_check_achievements()
 			ui.show_state(self)
+		"talent":
+			audio.play("level" if save.buy_talent(arg) else "block", 1.2)
+			_check_achievements()
+			ui.show_state(self)
+		"reroll":
+			if state == "perk" and rerolls > 0:
+				rerolls -= 1
+				_roll_choices()
+				_set_state("perk")
 		"buy":
 			audio.play("level" if save.buy_upgrade(arg) else "block", 1.4)
 			ui.show_state(self)
@@ -215,7 +235,15 @@ func _start_run() -> void:
 	player.set_tint(blade_color())
 	iframes = 1.0
 	cooldown = 0.0
-	shields = 1 if perk("aegis") > 0 else 0
+	shields = (1 if perk("aegis") > 0 else 0) + save.talent("ward")
+	run_xp = 0.0
+	ranks_gained = 0
+	rank_gold = 0
+	rerolls = save.talent("reroll")
+	revives = save.talent("revive")
+	landings = 0
+	meteor_timer = 5.0
+	barrier_timer = 20.0
 	vamp_kills = 0
 	nova_kills = 0
 	max_hp = 1 + save.level_of("vitality") / 5
@@ -238,7 +266,7 @@ func _start_run() -> void:
 	xp = 0
 	xp_fraction = 0.0
 	level = 1
-	pending_levels = 0
+	pending_levels = save.talent("headstart")
 	shake = 0.0
 	hitstop = 0.0
 	flash = 0.0
@@ -270,7 +298,30 @@ func _bank_run() -> void:
 	save.gold += int(run_gold)
 	save.best = maxi(save.best, score)
 	save.best_wave = maxi(save.best_wave, wave)
+	# XP is permanent: it raises your rank.
+	var old_rank: int = save.rank()
+	save.lifetime_xp += int(run_xp)
+	ranks_gained = save.rank() - old_rank
+	for i in ranks_gained:
+		rank_gold += 40 + 10 * (old_rank + i)
+	save.gold += rank_gold
+	save.stat_add("runs", 1)
+	save.stat_add("gold_earned", int(run_gold))
+	_check_achievements()
 	save.write()
+
+
+func _check_achievements() -> void:
+	if debug_run:
+		return
+	for entry in save.collect_achievements():
+		ui.notify("ACHIEVEMENT: %s" % entry["name"], "+%d gold" % entry["gold"])
+		audio.play("level", 1.5)
+
+
+func _stat_max(id: String, value: int) -> void:
+	if not debug_run:
+		save.stat_max(id, value)
 
 
 # ---------------------------------------------------------------- stats
@@ -288,7 +339,7 @@ func multiplier() -> int:
 
 
 func combo_time() -> float:
-	return base_combo_time + 0.15 * perk("flow")
+	return base_combo_time + 0.15 * perk("flow") + 0.2 * save.talent("chain")
 
 
 func xp_needed() -> int:
@@ -306,7 +357,7 @@ func blade_color() -> Color:
 
 
 func blade_width() -> float:
-	return blade_radius + 1.6 * perk("edge")
+	return blade_radius + 1.6 * perk("edge") + (16.0 if blade_id() == "reaper" else 0.0)
 
 
 func shock_radius() -> float:
@@ -315,7 +366,13 @@ func shock_radius() -> float:
 
 func blade_speed() -> float:
 	var value := base_blade_speed * (1.0 + 0.02 * upgrade("speed")) + 90.0 * perk("swift")
-	return value * (1.3 if boost > 0.0 else 1.0)
+	if blade_id() == "reaper":
+		value *= 0.85
+	return value * (1.3 if boost > 0.0 else 1.0) * _momentum()
+
+
+func _momentum() -> float:
+	return 1.0 + 0.0015 * perk("momentum") * mini(combo, 15)
 
 
 func bounces() -> int:
@@ -386,7 +443,9 @@ func _release(at: Vector2) -> void:
 
 func _max_range() -> float:
 	var value := (base_max_range + 18.0 * perk("swift") + 14.0 * perk("bounce")) * (1.0 + 0.02 * upgrade("reach"))
-	return value * (1.15 if boost > 0.0 else 1.0)
+	if blade_id() == "reaper":
+		value *= 0.75
+	return value * (1.15 if boost > 0.0 else 1.0) * _momentum()
 
 
 func _range_for(drag: Vector2) -> float:
@@ -445,6 +504,25 @@ func _throw(drag: Vector2) -> void:
 	throw_kills = 0
 	phase_left = 2 if blade_id() == "phantom" else 0
 	audio.play("throw", randf_range(0.92, 1.1))
+	if blade_id() == "twin":
+		for angle in [-0.32, 0.32]:
+			_side_cut(drag.rotated(angle), _range_for(drag) * 0.7)
+
+
+# Twin Fangs: an instant straight cut. Front shields stop it from killing.
+func _side_cut(dir: Vector2, reach: float) -> void:
+	var line := _build_path(player.position, dir, reach, 0)
+	if line.size() < 2:
+		return
+	var from: Vector2 = line[0]
+	var to: Vector2 = line[1]
+	effects.slash(from, to, blade_color(), 6.0, 0.25)
+	for e in enemies:
+		if e.dead or e.hit_id == throw_id or e.blocks_attack(-dir.normalized()):
+			continue
+		var near := Geometry2D.get_closest_point_to_segment(e.position, from, to)
+		if near.distance_to(e.position) <= e.radius + blade_width() * 0.7:
+			damage(e, throw_id)
 
 
 # ---------------------------------------------------------------- main loop
@@ -504,6 +582,7 @@ func _simulate(dt: float, real: float) -> void:
 			regen_timer = 0.0
 			hp += 1
 			effects.text(player.position + Vector2(0, -50), "+1 HEALTH", PINK, 26)
+	_update_timed_perks(dt)
 	if flying:
 		# The blade ignores slow motion so every throw stays snappy.
 		_update_blade(real)
@@ -519,6 +598,25 @@ func _simulate(dt: float, real: float) -> void:
 	_update_bullets(dt)
 	_cleanup()
 	waves.update_waves(self, dt)
+
+
+func _update_timed_perks(dt: float) -> void:
+	if perk("meteor") > 0:
+		meteor_timer -= dt
+		if meteor_timer <= 0.0 and not enemies.is_empty():
+			meteor_timer = 12.0 - 0.8 * perk("meteor")
+			var victim = enemies[randi() % enemies.size()]
+			var at: Vector2 = victim.position
+			effects.slash(at + Vector2(90, -260), at, GOLD, 8.0, 0.3)
+			effects.ring(at, 70.0, GOLD, 0.3)
+			attack_id += 1
+			_strike(at, 70.0, attack_id, false)
+	if perk("barrier") > 0 and shields < 1:
+		barrier_timer -= dt
+		if barrier_timer <= 0.0:
+			barrier_timer = 50.0 - 3.0 * perk("barrier")
+			shields = 1
+			effects.text(player.position + Vector2(0, -50), "BARRIER", GOLD, 24)
 
 
 # ---------------------------------------------------------------- blade
@@ -547,10 +645,14 @@ func _update_blade(dt: float) -> void:
 # Cuts everything between two points. Returns true if something stopped the blade.
 func _sweep_blade(from: Vector2, to: Vector2) -> bool:
 	effects.slash(from, to, blade_color(), 9.0, 0.22)
-	if blade_id() == "viper":
+	if blade_id() == "viper" or perk("venom") > 0:
 		var trail = TrailScene.instantiate()
 		trail_layer.add_child(trail)
 		trail.setup(from, to)
+		if blade_id() != "viper":
+			trail.life = 0.4 + 0.15 * perk("venom")
+		elif perk("venom") > 0:
+			trail.life += 0.15 * perk("venom")
 		trails.append(trail)
 	for guard in enemies:
 		if not guard.dead:
@@ -608,8 +710,36 @@ func _land(at: Vector2) -> void:
 	shake = maxf(shake, 4.0)
 
 	var radius := shock_radius()
+	if origin.distance_to(at) > 450.0:
+		radius *= 1.0 + 0.08 * perk("longshot")
+	if blade_id() == "gravity":
+		for e in enemies:
+			if not e.dead and e.pushable and e.position.distance_to(at) < 230.0:
+				e.position = e.position.move_toward(at, 100.0)
+		effects.ring(at, 230.0, blade_color(), 0.35)
 	_strike(at, radius, throw_id, true)
 	effects.ring(at, radius, blade_color(), 0.25)
+	landings += 1
+	if blade_id() == "detonator" and landings % 3 == 0:
+		effects.ring(at, 180.0, ORANGE, 0.4)
+		effects.burst(at, ORANGE, 40, 600.0)
+		audio.play("boom")
+		shake = maxf(shake, 14.0)
+		_strike(at, 180.0, throw_id, false)
+	if blade_id() == "frost":
+		effects.ring(at, radius + 130.0, blade_color(), 0.3)
+		for e in enemies:
+			if e.position.distance_to(at) < radius + 130.0:
+				if e.is_boss:
+					e.slow_time = maxf(e.slow_time, 1.0)
+				else:
+					e.stun = maxf(e.stun, 1.1)
+	if perk("ward") > 0:
+		for shot in bullets:
+			if shot.position.distance_to(at) < radius + 18.0 * perk("ward"):
+				shot.dead = true
+	if randf() < 0.05 * perk("echo"):
+		add_bomb(at, 0.35, radius, true)
 
 	if blade_id() == "sunburst":
 		var flare := radius + 150.0
@@ -632,7 +762,8 @@ func _land(at: Vector2) -> void:
 		miss_streak = 0
 		cooldown = throw_cooldown
 		if throw_kills > 0:
-			iframes = maxf(iframes, iframe_kill)
+			iframes = maxf(iframes, iframe_kill + 0.025 * perk("ghost"))
+		_stat_max("best_multi", throw_kills)
 	else:
 		miss_streak += 1
 		cooldown = _miss_time()
@@ -677,6 +808,9 @@ func damage(e, id: int) -> void:
 		audio.play("block", 0.8)
 		return
 	e.hp -= 1
+	if e.hp > 0 and randf() < 0.05 * perk("critical"):
+		e.hp -= 1
+		effects.text(e.position + Vector2(0, -105), "CRITICAL", GOLD, 28)
 	if e.hp > 0:
 		hitstop = 0.07
 		shake = maxf(shake, 11.0)
@@ -701,8 +835,21 @@ func damage(e, id: int) -> void:
 	var gained: int = e.points * multiplier()
 	score += gained
 	effects.text(e.position, "+%d" % gained, Color.WHITE, 24)
-	gain_gold(float(e.gold_value))
-	focus = minf(1.0, focus + focus_per_kill)
+	var reward := float(e.gold_value)
+	if e.is_boss:
+		reward *= 1.0 + 0.1 * save.talent("bounty")
+	gain_gold(reward)
+	focus = minf(1.0, focus + focus_per_kill * (1.0 + 0.12 * perk("siphon")))
+	if not debug_run:
+		save.stat_add("kills", 1)
+		if e.is_boss:
+			save.stat_add("boss_kills", 1)
+	_stat_max("best_combo", combo)
+	_check_achievements()
+	if blade_id() == "storm" and id == throw_id and randf() < 0.5:
+		_zap(e.position)
+	if randf() < 0.03 * perk("volatile"):
+		add_bomb(e.position, 0.25, 60.0 + 3.0 * perk("volatile"), true)
 	hitstop = maxf(hitstop, 0.035)
 	shake = maxf(shake, 7.0)
 	effects.burst(e.position, e.burst_color, 18, 420.0)
@@ -757,7 +904,9 @@ func gain_gold(amount: float) -> void:
 
 
 func _gain_xp(amount: float) -> void:
-	xp_fraction += amount * (1.0 + 0.03 * upgrade("xp") + 0.05 * perk("scholar"))
+	var gained: float = amount * (1.0 + 0.03 * upgrade("xp") + 0.05 * perk("scholar") + 0.04 * save.talent("wisdom"))
+	run_xp += gained
+	xp_fraction += gained
 	var whole := int(xp_fraction)
 	xp_fraction -= whole
 	xp += whole
@@ -765,20 +914,28 @@ func _gain_xp(amount: float) -> void:
 		xp -= xp_needed()
 		level += 1
 		pending_levels += 1
+		_stat_max("best_level", level)
 
 
 func _open_perks() -> void:
+	_roll_choices()
+	if choices.is_empty():
+		# Everything is maxed: extra levels turn into gold.
+		gain_gold(25.0 * pending_levels)
+		effects.text(player.position + Vector2(0, -60), "MAX POWER: BONUS GOLD", GOLD, 28)
+		pending_levels = 0
+		return
+	_set_state("perk")
+	audio.play("level")
+
+
+func _roll_choices() -> void:
 	var pool: Array = []
 	for id in Data.PERK_ORDER:
 		if perk(id) < Data.MAX_PERK:
 			pool.append(id)
-	if pool.is_empty():
-		pending_levels = 0
-		return
 	pool.shuffle()
-	choices = pool.slice(0, 3)
-	_set_state("perk")
-	audio.play("level")
+	choices = pool.slice(0, 3 + save.talent("choice"))
 
 
 func _take_perk(id: String) -> void:
@@ -786,6 +943,12 @@ func _take_perk(id: String) -> void:
 	if id == "aegis" and perks[id] == 1:
 		shields += 1
 	pending_levels -= 1
+	var maxed := 0
+	for key in perks:
+		if perks[key] >= Data.MAX_PERK:
+			maxed += 1
+	_stat_max("best_maxed", maxed)
+	_check_achievements()
 	_set_state("play")
 	iframes = maxf(iframes, 1.0)
 	focus = 1.0
@@ -822,6 +985,13 @@ func ring_shot(from: Vector2, count: int, offset: float, speed: float) -> void:
 	for i in count:
 		shoot(from, Vector2.from_angle(offset + TAU * i / count) * speed)
 	audio.play("shoot", 0.7)
+
+
+# A beam that hurts the player if they stand on it.
+func beam_hit(from: Vector2, to: Vector2, width: float) -> void:
+	var near := Geometry2D.get_closest_point_to_segment(player.position, from, to)
+	if iframes <= 0.0 and near.distance_to(player.position) < width + PLAYER_R * 0.6:
+		hurt()
 
 
 func add_bomb(at: Vector2, time: float, radius: float, friendly: bool) -> void:
@@ -948,6 +1118,18 @@ func hurt() -> void:
 		effects.ring(player.position, 200.0, GOLD, 0.4)
 		effects.text(player.position + Vector2(0, -50), lost, GOLD, 28)
 		audio.play("block", 0.5)
+		return
+	if revives > 0:
+		revives -= 1
+		hp = max_hp
+		iframes = 2.5
+		flash = 0.8
+		shake = 20.0
+		for shot in bullets:
+			shot.dead = true
+		effects.ring(player.position, 320.0, ORANGE, 0.6)
+		effects.text(player.position + Vector2(0, -60), "PHOENIX!", ORANGE, 44)
+		audio.play("level", 0.7)
 		return
 	hp = 0
 	flying = false

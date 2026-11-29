@@ -2,6 +2,7 @@ extends Node2D
 
 var enemy_scene: PackedScene
 var time_left := 1.0
+var elite := false
 
 
 func setup(scene: PackedScene, at: Vector2, delay: float) -> void:

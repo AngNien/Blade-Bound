@@ -4,13 +4,18 @@ extends CanvasLayer
 signal command(action: String, arg: String)
 
 @onready var screens := {"title": $MainMenu, "armory": $Armory, "upgrades": $Upgrades,
-	"settings": $Settings, "perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver}
+	"settings": $Settings, "talents": $Talents, "achievements": $Achievements,
+	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver}
 
 
 func _ready() -> void:
 	for child in get_children():
 		if child.has_signal("command"):
 			child.command.connect(_forward)
+
+
+func notify(title: String, detail: String) -> void:
+	$Toast.push(title, detail)
 
 
 func _forward(action: String, arg: String) -> void:

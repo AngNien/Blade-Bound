@@ -4,13 +4,13 @@ signal command(action: String, arg: String)
 
 
 func _ready() -> void:
-	for card in $Cards.get_children():
+	for card in $Scroll/Cards.get_children():
 		card.chosen.connect(_on_chosen)
 
 
 func refresh(game) -> void:
 	$Gold.text = "GOLD  %d" % game.save.gold
-	for card in $Cards.get_children():
+	for card in $Scroll/Cards.get_children():
 		card.refresh(game.save)
 
 

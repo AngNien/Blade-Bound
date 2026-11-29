@@ -72,6 +72,17 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 40
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 
+[node name="Xp" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 742.0
+offset_right = 720.0
+offset_bottom = 784.0
+text = "+0 XP"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
+
 [node name="RetryButton" type="Button" parent="."]
 offset_left = 150.0
 offset_top = 800.0

@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mortar.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 24.0
+
+[node name="Mortar" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(1, 0.75, 0.2, 1)
+max_hp = 1
+speed = 45.0
+points = 50
+xp_value = 4
+gold_value = 5
+first_wave = 66
+intro_tip = "MORTAR: keep moving"
+limited_per_wave = true
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.75, 0.2, 0.16)
+polygon = PackedVector2Array(36, 0, 29.12, 21.16, 11.12, 34.24, -11.12, 34.24, -29.12, 21.16, -36, 0, -29.12, -21.16, -11.12, -34.24, 11.12, -34.24, 29.12, -21.16)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.75, 0.2, 0.35)
+polygon = PackedVector2Array(24, 0, 12, 20.78, -12, 20.78, -24, 0, -12, -20.78, 12, -20.78)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(24, 0, 12, 20.78, -12, 20.78, -24, 0, -12, -20.78, 12, -20.78, 24, 0)
+width = 3.0
+default_color = Color(1, 0.75, 0.2, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(29, 0, 28.01, 7.51, 25.11, 14.5, 20.51, 20.51, 14.5, 25.11, 7.51, 28.01, 0, 29, -7.51, 28.01, -14.5, 25.11, -20.51, 20.51, -25.11, 14.5, -28.01, 7.51, -29, 0, -28.01, -7.51, -25.11, -14.5, -20.51, -20.51, -14.5, -25.11, -7.51, -28.01, 0, -29, 7.51, -28.01, 14.5, -25.11, 20.51, -20.51, 25.11, -14.5, 28.01, -7.51, 29, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+color = Color(1, 0.75, 0.2, 1)
+polygon = PackedVector2Array(7.2, 0, 6.24, 3.6, 3.6, 6.24, 0, 7.2, -3.6, 6.24, -6.24, 3.6, -7.2, 0, -6.24, -3.6, -3.6, -6.24, 0, -7.2, 3.6, -6.24, 6.24, -3.6)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(35, 0, 33.81, 9.06, 30.31, 17.5, 24.75, 24.75, 17.5, 30.31, 9.06, 33.81, 0, 35, -9.06, 33.81, -17.5, 30.31, -24.75, 24.75, -30.31, 17.5, -33.81, 9.06, -35, 0, -33.81, -9.06, -30.31, -17.5, -24.75, -24.75, -17.5, -30.31, -9.06, -33.81, 0, -35, 9.06, -33.81, 17.5, -30.31, 24.75, -24.75, 30.31, -17.5, 33.81, -9.06, 35, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)
