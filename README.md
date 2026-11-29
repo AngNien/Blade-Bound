@@ -14,4 +14,4 @@ Open project.godot in Godot 4.4 and press F5.
  >- audio/ music and sound effects
 
 ## License
-MIT
+Personal, non-commercial use only. See the LICENSE file.
