@@ -2,8 +2,6 @@ extends Button
 
 signal picked(id: String)
 
-const Data = preload("res://scripts/data.gd")
-
 var perk_id := ""
 
 

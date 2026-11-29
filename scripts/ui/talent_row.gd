@@ -2,8 +2,6 @@ extends Panel
 
 signal bought(id: String)
 
-const Data = preload("res://scripts/data.gd")
-
 @export_enum("reroll", "headstart", "choice", "revive", "ward", "bounty", "wisdom", "chain") var talent_id := "reroll"
 
 

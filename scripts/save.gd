@@ -1,6 +1,4 @@
 extends RefCounted
-
-const Data = preload("res://scripts/data.gd")
 const PATH := "user://save.json"
 const OLD_PATH := "user://best.save"
 

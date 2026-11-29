@@ -1,12 +1,10 @@
 # Game rules. Visuals live in the scenes; select a node to edit how it looks.
 extends Node2D
-
-const Data = preload("res://scripts/data.gd")
-const Save = preload("res://scripts/save.gd")
-const BulletScene = preload("res://scenes/projectiles/bullet.tscn")
-const MineScene = preload("res://scenes/projectiles/mine.tscn")
-const BombScene = preload("res://scenes/projectiles/bomb.tscn")
-const TrailScene = preload("res://scenes/projectiles/poison_trail.tscn")
+const Save = preload("uid://dbg5bdnsmxvnm")
+const BulletScene = preload("uid://dv2c27w70oftb")
+const MineScene = preload("uid://dkv0qady4j14s")
+const BombScene = preload("uid://wvmjv4lytqkp")
+const TrailScene = preload("uid://72cimrkdx725")
 
 const ARENA := Rect2(24, 130, 672, 1120)
 const PLAYER_R := 18.0
@@ -17,9 +15,7 @@ const ORANGE := Color(1.0, 0.55, 0.15)
 const VIOLET := Color(0.65, 0.35, 1.0)
 const GOLD := Color(1.0, 0.85, 0.3)
 
-# Editable in the Inspector (select Main). Also editable while the game runs,
-# through the Remote scene tree.
-@export_group("Feel - throwing")
+@export_group("Throwing")
 @export var blade_radius := 14.0
 @export var min_drag := 24.0
 @export var max_drag := 240.0
@@ -27,19 +23,19 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @export var base_max_range := 700.0
 @export var base_blade_speed := 2400.0
 @export var throw_cooldown := 0.12
-@export_group("Feel - safety and miss penalty")
+@export_group("Safety and miss penalty")
 @export var iframe_kill := 0.50
 @export var iframe_miss := 0.12
 @export var miss_recharge := 1.1
 @export var miss_stack := 0.35
 @export var max_miss_stack := 3
-@export_group("Feel - focus and combo")
+@export_group("Focus and combo")
 @export var slowmo := 0.30
 @export var focus_drain := 0.60
 @export var focus_regen := 0.25
 @export var focus_per_kill := 0.14
 @export var base_combo_time := 2.4
-@export_group("Feel - blasts")
+@export_group("Blasts")
 @export var base_shock_radius := 55.0
 @export var bomb_radius := 135.0
 @export var bomb_fuse := 0.9

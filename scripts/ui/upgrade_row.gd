@@ -2,8 +2,6 @@ extends Panel
 
 signal bought(id: String)
 
-const Data = preload("res://scripts/data.gd")
-
 @export_enum("focus", "slow", "vitality", "regen", "recharge", "speed", "reach", "recover", "gold", "xp") var upgrade_id := "focus"
 
 

@@ -2,8 +2,6 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const Data = preload("res://scripts/data.gd")
-
 
 func refresh(game) -> void:
 	$Version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")

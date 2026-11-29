@@ -1,7 +1,7 @@
 # Decides what spawns. Edit the Roster and Bosses lists in the Inspector.
 extends Node
 
-const MarkerScene = preload("res://scenes/projectiles/spawn_marker.tscn")
+const MarkerScene = preload("uid://i2hvu8f344sa")
 
 ## Normal enemies. The first entry is the basic filler enemy.
 @export var roster: Array = []

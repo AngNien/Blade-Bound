@@ -1,7 +1,5 @@
 extends Panel
 
-const Data = preload("res://scripts/data.gd")
-
 ## Must match an "id" in Data.ACHIEVEMENTS.
 @export var achievement_id := "kill1"
 

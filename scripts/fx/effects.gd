@@ -1,10 +1,10 @@
 # Spawns the small effect scenes in scenes/fx. Open them to change the look.
 extends Node2D
 
-const BurstScene = preload("res://scenes/fx/burst.tscn")
-const SlashScene = preload("res://scenes/fx/slash.tscn")
-const RingScene = preload("res://scenes/fx/ring.tscn")
-const TextScene = preload("res://scenes/fx/float_text.tscn")
+const BurstScene = preload("uid://dr7we7rsdsmio")
+const SlashScene = preload("uid://bkqkgfmhskkxu")
+const RingScene = preload("uid://cndh3npldp1uk")
+const TextScene = preload("uid://16te5qdvpcgu")
 const MAX_EFFECTS := 160
 
 

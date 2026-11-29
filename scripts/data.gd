@@ -1,5 +1,6 @@
 # All the content and prices live here, so balancing is easy.
-extends RefCounted
+extends Node
+
 
 const MAX_PERK := 10
 

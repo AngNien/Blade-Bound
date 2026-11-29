@@ -2,8 +2,6 @@ extends Panel
 
 signal chosen(id: String)
 
-const Data = preload("res://scripts/data.gd")
-
 @export_enum("aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var blade_id := "aether"
 
 
