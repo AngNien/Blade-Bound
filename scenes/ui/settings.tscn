@@ -1,6 +1,36 @@
-[gd_scene load_steps=2 format=3 uid="uid://c72m6amu73kgk"]
+[gd_scene load_steps=6 format=3 uid="uid://c72m6amu73kgk"]
 
 [ext_resource type="Script" uid="uid://bosteqpy2hohk" path="res://scripts/ui/settings.gd" id="1"]
+
+[sub_resource type="Gradient" id="knob_colors"]
+offsets = PackedFloat32Array(0, 0.82, 0.9)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="knob"]
+gradient = SubResource("knob_colors")
+width = 40
+height = 40
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.65, 0.35, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="Settings" type="Control"]
 script = ExtResource("1")
@@ -19,46 +49,330 @@ color = Color(0.02, 0, 0.06, 0.88)
 
 [node name="Title" type="Label" parent="."]
 offset_left = 0.0
-offset_top = 34.0
+offset_top = 30.0
 offset_right = 720.0
-offset_bottom = 98.0
+offset_bottom = 100.0
+mouse_filter = 2
 text = "SETTINGS"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 50
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
-[node name="SoundButton" type="Button" parent="."]
-offset_left = 110.0
-offset_top = 350.0
-offset_right = 610.0
-offset_bottom = 460.0
-focus_mode = 0
-text = "SOUND FX: ON"
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
-
-[node name="MusicButton" type="Button" parent="."]
-offset_left = 110.0
-offset_top = 500.0
-offset_right = 610.0
-offset_bottom = 610.0
-focus_mode = 0
-text = "MUSIC: OFF"
-theme_override_font_sizes/font_size = 34
+[node name="AudioHeading" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 120.0
+offset_right = 670.0
+offset_bottom = 164.0
+mouse_filter = 2
+text = "AUDIO"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
 
+[node name="MusicLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 168.0
+offset_right = 280.0
+offset_bottom = 232.0
+mouse_filter = 2
+text = "Music"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="MusicSlider" type="HSlider" parent="."]
+offset_left = 270.0
+offset_top = 168.0
+offset_right = 515.0
+offset_bottom = 232.0
+focus_mode = 0
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+theme_override_icons/grabber = SubResource("knob")
+theme_override_icons/grabber_highlight = SubResource("knob")
+theme_override_styles/slider = SubResource("track")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("fill")
+
+[node name="MusicButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 172.0
+offset_right = 670.0
+offset_bottom = 228.0
+focus_mode = 0
+text = "OFF"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="SfxLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 240.0
+offset_right = 280.0
+offset_bottom = 304.0
+mouse_filter = 2
+text = "Sound effects"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="SfxSlider" type="HSlider" parent="."]
+offset_left = 270.0
+offset_top = 240.0
+offset_right = 515.0
+offset_bottom = 304.0
+focus_mode = 0
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+theme_override_icons/grabber = SubResource("knob")
+theme_override_icons/grabber_highlight = SubResource("knob")
+theme_override_styles/slider = SubResource("track")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("fill")
+
+[node name="SoundButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 244.0
+offset_right = 670.0
+offset_bottom = 300.0
+focus_mode = 0
+text = "ON"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
 [node name="Note" type="Label" parent="."]
-offset_left = 0.0
-offset_top = 650.0
-offset_right = 720.0
-offset_bottom = 730.0
-text = "If the game ever closes by itself,
-turn music off here."
+offset_left = 50.0
+offset_top = 308.0
+offset_right = 670.0
+offset_bottom = 348.0
+mouse_filter = 2
+text = "If the game ever closes by itself, turn music off."
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
+[node name="LookHeading" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 370.0
+offset_right = 670.0
+offset_bottom = 414.0
+mouse_filter = 2
+text = "SCREEN"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
+
+[node name="ShakeLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 418.0
+offset_right = 280.0
+offset_bottom = 482.0
+mouse_filter = 2
+text = "Screen shake"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="ShakeSlider" type="HSlider" parent="."]
+offset_left = 270.0
+offset_top = 418.0
+offset_right = 515.0
+offset_bottom = 482.0
+focus_mode = 0
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+theme_override_icons/grabber = SubResource("knob")
+theme_override_icons/grabber_highlight = SubResource("knob")
+theme_override_styles/slider = SubResource("track")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("fill")
+
+[node name="ShakeValue" type="Label" parent="."]
+offset_left = 540.0
+offset_top = 418.0
+offset_right = 670.0
+offset_bottom = 482.0
+mouse_filter = 2
+text = "100%"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="FlashLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 490.0
+offset_right = 280.0
+offset_bottom = 554.0
+mouse_filter = 2
+text = "Screen flashes"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="FlashButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 494.0
+offset_right = 670.0
+offset_bottom = 550.0
+focus_mode = 0
+text = "ON"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="ScoreLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 562.0
+offset_right = 280.0
+offset_bottom = 626.0
+mouse_filter = 2
+text = "Score pop-ups"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="ScoreButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 566.0
+offset_right = 670.0
+offset_bottom = 622.0
+focus_mode = 0
+text = "ON"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="FpsLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 634.0
+offset_right = 280.0
+offset_bottom = 698.0
+mouse_filter = 2
+text = "Show FPS"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="FpsButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 638.0
+offset_right = 670.0
+offset_bottom = 694.0
+focus_mode = 0
+text = "OFF"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="ControlsHeading" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 722.0
+offset_right = 670.0
+offset_bottom = 766.0
+mouse_filter = 2
+text = "CONTROLS"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
+
+[node name="AimLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 770.0
+offset_right = 280.0
+offset_bottom = 834.0
+mouse_filter = 2
+text = "Throw sensitivity"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="AimSlider" type="HSlider" parent="."]
+offset_left = 280.0
+offset_top = 770.0
+offset_right = 515.0
+offset_bottom = 834.0
+focus_mode = 0
+min_value = 0.6
+max_value = 1.6
+step = 0.05
+value = 1.0
+theme_override_icons/grabber = SubResource("knob")
+theme_override_icons/grabber_highlight = SubResource("knob")
+theme_override_styles/slider = SubResource("track")
+theme_override_styles/grabber_area = SubResource("fill")
+theme_override_styles/grabber_area_highlight = SubResource("fill")
+
+[node name="AimValue" type="Label" parent="."]
+offset_left = 540.0
+offset_top = 770.0
+offset_right = 670.0
+offset_bottom = 834.0
+mouse_filter = 2
+text = "100%"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="AimNote" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 836.0
+offset_right = 670.0
+offset_bottom = 906.0
+mouse_filter = 2
+text = "Higher means a shorter drag reaches full range."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
+[node name="VibrationLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 912.0
+offset_right = 280.0
+offset_bottom = 976.0
+mouse_filter = 2
+text = "Vibration (phone)"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="VibrationButton" type="Button" parent="."]
+offset_left = 540.0
+offset_top = 916.0
+offset_right = 670.0
+offset_bottom = 972.0
+focus_mode = 0
+text = "ON"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="ResetButton" type="Button" parent="."]
+offset_left = 180.0
+offset_top = 1040.0
+offset_right = 540.0
+offset_bottom = 1116.0
+focus_mode = 0
+text = "RESET SETTINGS"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
 
 [node name="BackButton" type="Button" parent="."]
 offset_left = 210.0
@@ -70,6 +384,16 @@ text = "BACK"
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
-[connection signal="pressed" from="SoundButton" to="." method="_on_sound_pressed"]
-[connection signal="pressed" from="MusicButton" to="." method="_on_music_pressed"]
+[connection signal="pressed" from="MusicButton" to="." method="_on_toggle_pressed" binds= ["music"]]
+[connection signal="pressed" from="SoundButton" to="." method="_on_toggle_pressed" binds= ["sfx"]]
+[connection signal="pressed" from="FlashButton" to="." method="_on_toggle_pressed" binds= ["flashes"]]
+[connection signal="pressed" from="ScoreButton" to="." method="_on_toggle_pressed" binds= ["score_numbers"]]
+[connection signal="pressed" from="FpsButton" to="." method="_on_toggle_pressed" binds= ["show_fps"]]
+[connection signal="pressed" from="VibrationButton" to="." method="_on_toggle_pressed" binds= ["vibration"]]
+[connection signal="value_changed" from="MusicSlider" to="." method="_on_slider_changed" binds= ["music_volume"]]
+[connection signal="value_changed" from="SfxSlider" to="." method="_on_slider_changed" binds= ["sfx_volume"]]
+[connection signal="value_changed" from="ShakeSlider" to="." method="_on_slider_changed" binds= ["shake_amount"]]
+[connection signal="value_changed" from="AimSlider" to="." method="_on_slider_changed" binds= ["aim_sensitivity"]]
+[connection signal="drag_ended" from="SfxSlider" to="." method="_on_sfx_drag_ended"]
+[connection signal="pressed" from="ResetButton" to="." method="_on_reset_pressed"]
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]

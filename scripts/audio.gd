@@ -6,12 +6,34 @@ var sfx_on := true
 var music_on := true
 var intensity := 0.0
 var boss_mode := false
+# Player settings, from 0 to 1. They scale the volumes set in the scene.
+var sfx_volume := 1.0
+var music_volume := 1.0
+var _scene_volumes := {}
 
 
 func _ready() -> void:
+	for child in get_children():
+		_scene_volumes[child.name] = child.volume_db
 	# No WAV loop points: each music pass plays once and is then restarted.
 	$MusicTheme.finished.connect(_restart_music, CONNECT_DEFERRED)
 	$MusicBoss.finished.connect(_restart_music, CONNECT_DEFERRED)
+
+
+func set_volumes(sfx: float, music: float) -> void:
+	sfx_volume = sfx
+	music_volume = music
+	for child in get_children():
+		if not child.name.begins_with("Music"):
+			child.volume_db = _scene_volumes[child.name] + _gain(sfx_volume)
+	$MusicTheme.volume_db = _scene_volumes[&"MusicTheme"] + _gain(music_volume)
+	$MusicBoss.volume_db = _scene_volumes[&"MusicBoss"] + _gain(music_volume)
+	_apply_intensity()
+
+
+# Decibels to add for a 0 to 1 slider. Zero is silent.
+func _gain(amount: float) -> float:
+	return linear_to_db(amount) if amount > 0.001 else -80.0
 
 
 # "kill" plays the child named "Kill", and so on.
@@ -65,4 +87,5 @@ func _restart_music() -> void:
 
 
 func _apply_intensity() -> void:
-	$MusicIntensity.volume_db = -60.0 if intensity <= 0.05 else lerpf(-20.0, -11.0, intensity)
+	var level := -60.0 if intensity <= 0.05 else lerpf(-20.0, -11.0, intensity)
+	$MusicIntensity.volume_db = level + _gain(music_volume)

@@ -16,6 +16,7 @@ func refresh(game) -> void:
 	var shown: float = game.boss_warning_duration - game.boss_warning_time
 	# Fade in quickly, fade out at the end, and blink the headline.
 	modulate.a = minf(1.0, minf(shown * 6.0, game.boss_warning_time * 2.5))
-	$Headline.modulate.a = 1.0 if fmod(shown, 0.5) < 0.34 else 0.35
+	var steady: bool = not game.save.flashes or fmod(shown, 0.5) < 0.34
+	$Headline.modulate.a = 1.0 if steady else 0.35
 	$TopStripes.position.x = fmod(shown * 90.0, 60.0) - 60.0
 	$BottomStripes.position.x = -fmod(shown * 90.0, 60.0)

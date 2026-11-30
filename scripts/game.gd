@@ -178,7 +178,7 @@ func _ready() -> void:
 	save.read()
 	# Pays any achievements your existing save already earned.
 	save.collect_achievements()
-	audio.sfx_on = save.sfx
+	_apply_audio_settings()
 	audio.set_music(save.music)
 	ui.command.connect(_on_command)
 	online.score_failed.connect(_on_score_failed)
@@ -283,14 +283,29 @@ func _on_command(action: String, arg: String) -> void:
 		"buy":
 			audio.play("level" if save.buy_upgrade(arg) else "block", 1.4)
 			ui.show_state(self)
-		"sfx":
-			save.sfx = not save.sfx
-			audio.sfx_on = save.sfx
+		"toggle":
+			save.set(arg, not save.get(arg))
+			if arg == "music":
+				audio.set_music(save.music)
+			elif arg == "sfx":
+				audio.sfx_on = save.sfx
+			elif arg == "vibration":
+				_vibrate(80)  # lets you feel that it is on
 			save.write()
 			ui.show_state(self)
-		"music":
-			save.music = not save.music
-			audio.set_music(save.music)
+		"slider":
+			# "arg" looks like "music_volume:0.8".
+			var parts := arg.split(":")
+			save.set(parts[0], float(parts[1]))
+			audio.set_volumes(save.sfx_volume, save.music_volume)
+			save.write()
+			ui.show_state(self)
+		"preview_sound":
+			audio.play("level")
+		"reset_settings":
+			for key in Save.SETTING_DEFAULTS:
+				save.set(key, Save.SETTING_DEFAULTS[key])
+			_apply_audio_settings()
 			save.write()
 			ui.show_state(self)
 
@@ -302,6 +317,22 @@ func _remember_back(next: String) -> void:
 		account_back = state
 	elif next == "friends" and state in ["account", "leaderboard"]:
 		friends_back = state
+
+
+# ---------------------------------------------------------------- settings
+
+func _apply_audio_settings() -> void:
+	audio.sfx_on = save.sfx
+	audio.set_volumes(save.sfx_volume, save.music_volume)
+	# Restarts the music only when it was switched on or off.
+	if audio.music_on != save.music:
+		audio.set_music(save.music)
+
+
+# Only phones vibrate; this does nothing on a computer.
+func _vibrate(milliseconds: int) -> void:
+	if save.vibration:
+		Input.vibrate_handheld(milliseconds)
 
 
 # ---------------------------------------------------------------- modes and story
@@ -681,7 +712,9 @@ func _max_range() -> float:
 
 
 func _range_for(drag: Vector2) -> float:
-	var power := clampf((drag.length() - min_drag) / (max_drag - min_drag), 0.0, 1.0)
+	# Higher sensitivity: a shorter drag reaches full range.
+	var full_drag: float = max_drag / save.aim_sensitivity
+	var power := clampf((drag.length() - min_drag) / (full_drag - min_drag), 0.0, 1.0)
 	return lerpf(min_range, _max_range(), power)
 
 
@@ -785,7 +818,7 @@ func _process(delta: float) -> void:
 		if state == "play" and pending_levels > 0 and not flying and bombs.is_empty() and not mode.finished:
 			_open_perks()
 
-	world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake
+	world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake * save.shake_amount
 	_update_visuals()
 	ui.refresh(self)
 
@@ -1097,7 +1130,8 @@ func damage(e, id: int) -> void:
 	combo_timer = combo_time()
 	var gained: int = e.points * multiplier()
 	score += gained
-	effects.text(e.position, "+%d" % gained, Color.WHITE, 24)
+	if save.score_numbers:
+		effects.text(e.position, "+%d" % gained, Color.WHITE, 24)
 	var reward := float(e.gold_value)
 	if e.is_boss:
 		reward *= 1.0 + 0.1 * talent("bounty")
@@ -1132,6 +1166,7 @@ func damage(e, id: int) -> void:
 
 	e.on_death(self, id)
 	if e.is_boss:
+		_vibrate(150)
 		hitstop = 0.25
 		shake = 24.0
 		flash = 0.6
@@ -1387,6 +1422,7 @@ func _update_bullets(dt: float) -> void:
 func hurt() -> void:
 	if state != "play" or mode.finished or (invincible and OS.is_debug_build()):
 		return
+	_vibrate(120)
 	if shields > 0 or hp > 1:
 		var lost := "SHIELD BROKEN"
 		if shields > 0:

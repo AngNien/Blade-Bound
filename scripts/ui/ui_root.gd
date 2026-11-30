@@ -36,7 +36,10 @@ func show_state(game) -> void:
 
 
 func refresh(game) -> void:
-	$Flash.color.a = game.flash * 0.4
+	$Flash.color.a = game.flash * 0.4 if game.save.flashes else 0.0
+	$Fps.visible = game.save.show_fps
+	if $Fps.visible:
+		$Fps.text = "%d FPS" % Engine.get_frames_per_second()
 	if $HUD.visible:
 		$HUD.refresh(game)
 	$BossWarning.refresh(game)

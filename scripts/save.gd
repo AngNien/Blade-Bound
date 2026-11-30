@@ -10,6 +10,18 @@ var owned: Array = ["aether"]
 var upgrades := {}
 var sfx := true
 var music := false
+# Other settings. Amounts are multipliers: 1.0 is 100%.
+const SETTING_DEFAULTS := {"sfx": true, "music": false, "sfx_volume": 1.0, "music_volume": 1.0,
+	"shake_amount": 1.0, "flashes": true, "score_numbers": true, "vibration": true,
+	"aim_sensitivity": 1.0, "show_fps": false}
+var sfx_volume := 1.0
+var music_volume := 1.0
+var shake_amount := 1.0
+var flashes := true
+var score_numbers := true
+var vibration := true
+var aim_sensitivity := 1.0
+var show_fps := false
 var lifetime_xp := 0
 var talents := {}
 var stats := {}
@@ -165,6 +177,14 @@ func read() -> void:
 	upgrades = parsed.get("upgrades", {})
 	sfx = bool(parsed.get("sfx", true))
 	music = bool(parsed.get("music", false))
+	sfx_volume = clampf(float(parsed.get("sfx_volume", 1.0)), 0.0, 1.0)
+	music_volume = clampf(float(parsed.get("music_volume", 1.0)), 0.0, 1.0)
+	shake_amount = clampf(float(parsed.get("shake_amount", 1.0)), 0.0, 1.0)
+	flashes = bool(parsed.get("flashes", true))
+	score_numbers = bool(parsed.get("score_numbers", true))
+	vibration = bool(parsed.get("vibration", true))
+	aim_sensitivity = clampf(float(parsed.get("aim_sensitivity", 1.0)), 0.6, 1.6)
+	show_fps = bool(parsed.get("show_fps", false))
 	lifetime_xp = int(parsed.get("lifetime_xp", 0))
 	talents = parsed.get("talents", {})
 	stats = parsed.get("stats", {})
@@ -184,6 +204,9 @@ func write() -> void:
 	if file:
 		file.store_string(JSON.stringify({"gold": gold, "best": best, "best_wave": best_wave,
 			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
+			"sfx_volume": sfx_volume, "music_volume": music_volume, "shake_amount": shake_amount,
+			"flashes": flashes, "score_numbers": score_numbers, "vibration": vibration,
+			"aim_sensitivity": aim_sensitivity, "show_fps": show_fps,
 			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
 			"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
 			"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
