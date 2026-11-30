@@ -13,15 +13,15 @@ input_pickable = false
 monitoring = false
 monitorable = false
 burst_color = Color(0.6, 0.3, 1, 1)
-max_hp = 9
+max_hp = 5
 speed = 26.0
 points = 300
 xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "VOID WEAVER"
-boss_description = "Sweeps four rotating beams. Thin lines warn you, thick beams hurt. A ring of shots follows."
-intro_tip = "Move with the beams, not through them"
+boss_description = "Open only while its beams fire. Land between them to survive. Each hit makes the next sweep faster."
+intro_tip = "Strike while the beams burn"
 pushable = false
 poisonable = false
 spawns_on_edge = false
@@ -84,6 +84,20 @@ antialiased = true
 [node name="Core" type="Polygon2D" parent="Visual"]
 color = Color(1, 1, 1, 1)
 polygon = PackedVector2Array(24, 0, 0, 24, -24, 0, 0, -24)
+
+[node name="GuardRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(60.0, 0.0, 59.62, 6.72, 58.5, 13.35, 56.63, 19.82, 54.06, 26.03, 50.8, 31.92, 46.91, 37.41, 42.43, 42.43, 37.41, 46.91, 31.92, 50.8, 26.03, 54.06, 19.82, 56.63, 13.35, 58.5, 6.72, 59.62, 0.0, 60.0, -6.72, 59.62, -13.35, 58.5, -19.82, 56.63, -26.03, 54.06, -31.92, 50.8, -37.41, 46.91, -42.43, 42.43, -46.91, 37.41, -50.8, 31.92, -54.06, 26.03, -56.63, 19.82, -58.5, 13.35, -59.62, 6.72, -60.0, 0.0, -59.62, -6.72, -58.5, -13.35, -56.63, -19.82, -54.06, -26.03, -50.8, -31.92, -46.91, -37.41, -42.43, -42.43, -37.41, -46.91, -31.92, -50.8, -26.03, -54.06, -19.82, -56.63, -13.35, -58.5, -6.72, -59.62, -0.0, -60.0, 6.72, -59.62, 13.35, -58.5, 19.82, -56.63, 26.03, -54.06, 31.92, -50.8, 37.41, -46.91, 42.43, -42.43, 46.91, -37.41, 50.8, -31.92, 54.06, -26.03, 56.63, -19.82, 58.5, -13.35, 59.62, -6.72, 60.0, -0.0)
+width = 4.0
+default_color = Color(1, 1, 1, 0.6)
+antialiased = true
+
+[node name="OpenRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(60.0, 0.0, 59.62, 6.72, 58.5, 13.35, 56.63, 19.82, 54.06, 26.03, 50.8, 31.92, 46.91, 37.41, 42.43, 42.43, 37.41, 46.91, 31.92, 50.8, 26.03, 54.06, 19.82, 56.63, 13.35, 58.5, 6.72, 59.62, 0.0, 60.0, -6.72, 59.62, -13.35, 58.5, -19.82, 56.63, -26.03, 54.06, -31.92, 50.8, -37.41, 46.91, -42.43, 42.43, -46.91, 37.41, -50.8, 31.92, -54.06, 26.03, -56.63, 19.82, -58.5, 13.35, -59.62, 6.72, -60.0, 0.0, -59.62, -6.72, -58.5, -13.35, -56.63, -19.82, -54.06, -26.03, -50.8, -31.92, -46.91, -37.41, -42.43, -42.43, -37.41, -46.91, -31.92, -50.8, -26.03, -54.06, -19.82, -56.63, -13.35, -58.5, -6.72, -59.62, -0.0, -60.0, 6.72, -59.62, 13.35, -58.5, 19.82, -56.63, 26.03, -54.06, 31.92, -50.8, 37.41, -46.91, 42.43, -42.43, 46.91, -37.41, 50.8, -31.92, 54.06, -26.03, 56.63, -19.82, 58.5, -13.35, 59.62, -6.72, 60.0, -0.0)
+width = 5.0
+default_color = Color(1, 0.85, 0.3, 1)
+antialiased = true
 
 [node name="HpLabel" type="Label" parent="."]
 offset_left = -80.0

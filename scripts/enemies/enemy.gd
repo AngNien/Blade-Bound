@@ -39,6 +39,10 @@ var charge := 0.0
 var age := 0.0
 ## Bosses on a second cycle act faster (movement, timers and attacks).
 var rage := 1.0
+## Bosses: seconds they can't be hurt after taking a hit.
+var guard := 0.0
+## Bosses: seconds left in the current opening.
+var open_left := 0.0
 
 
 # Called right after instantiating, before the node enters the tree.
@@ -65,6 +69,9 @@ func tick(game, dt: float, speed_up: float) -> void:
 	if slow_time > 0.0:
 		slow_time -= dt
 		own_dt = dt * 0.5
+	# Not affected by rage, so later cycles don't shorten your openings.
+	guard = maxf(0.0, guard - own_dt)
+	open_left = maxf(0.0, open_left - own_dt)
 	if stun > 0.0:
 		stun -= dt
 	else:
@@ -118,6 +125,37 @@ func blocks_attack(_toward_attacker: Vector2) -> bool:
 # Returns the point where the blade gets shot down, or null.
 func intercept(_from: Vector2, _to: Vector2):
 	return null
+
+
+# ---- boss rules ----
+
+# True for things that only your thrown blade and its landing can hurt.
+# Bombs, poison, lightning and orbiting daggers pass them by.
+func only_blade() -> bool:
+	return is_boss
+
+
+# Called when your blade touches an "only_blade" target, before any damage.
+# "counter": the hit did something useful instead of damage.
+# "stop": nothing more should happen. "": carry on as a normal hit.
+func blade_contact(_game) -> String:
+	return ""
+
+
+# One of the enemy blasts went off on top of this boss.
+func on_enemy_blast(_game) -> void:
+	pass
+
+
+# True while touching this enemy is safe.
+func is_harmless() -> bool:
+	return false
+
+
+# White ring: guarded. Gold ring: open.
+func show_rings(open: bool) -> void:
+	get_node("GuardRing").visible = not open
+	get_node("OpenRing").visible = open
 
 
 # ---- shared movement ----

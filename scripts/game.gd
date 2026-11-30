@@ -33,6 +33,8 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @export var miss_recharge := 1.1
 @export var miss_stack := 0.35
 @export var max_miss_stack := 3
+## While a boss is alive, blinking is how you dodge, so a miss costs only this.
+@export var boss_dodge_recharge := 0.3
 @export_group("Focus and combo")
 @export var slowmo := 0.30
 @export var focus_drain := 0.60
@@ -609,6 +611,13 @@ func _focus_duration_bonus() -> float:
 	return (1.0 + 0.05 * upgrade("focus")) * (1.0 + 0.08 * perk("focus"))
 
 
+func _boss_alive() -> bool:
+	for e in enemies + newborn:
+		if e.is_boss and not e.dead:
+			return true
+	return false
+
+
 func _miss_time() -> float:
 	var time := miss_recharge + miss_stack * mini(miss_streak - 1, max_miss_stack)
 	if mode.has_mod("heavy"):
@@ -900,7 +909,7 @@ func _sweep_blade(from: Vector2, to: Vector2) -> bool:
 	for hit in hits:
 		var target = hit.e
 		if target.blocks_attack(-blade_dir):
-			if phase_left > 0:
+			if phase_left > 0 and not target.only_blade():
 				phase_left -= 1
 			else:
 				var stop: Vector2 = inside(target.position - blade_dir * (target.radius + PLAYER_R + 14.0))
@@ -955,7 +964,7 @@ func _land(at: Vector2) -> void:
 		effects.ring(at, radius + 130.0, blade_color(), 0.3)
 		for e in enemies:
 			if e.position.distance_to(at) < radius + 130.0:
-				if e.is_boss:
+				if e.only_blade():
 					e.slow_time = maxf(e.slow_time, 1.0)
 				else:
 					e.stun = maxf(e.stun, 1.1)
@@ -973,7 +982,7 @@ func _land(at: Vector2) -> void:
 			if shot.position.distance_to(at) < flare:
 				shot.dead = true
 		for e in enemies:
-			if not e.is_boss and e.position.distance_to(at) < flare:
+			if not e.only_blade() and e.position.distance_to(at) < flare:
 				e.stun = maxf(e.stun, 0.6)
 	if perk("frost") > 0:
 		for e in enemies:
@@ -989,6 +998,11 @@ func _land(at: Vector2) -> void:
 		if throw_kills > 0:
 			iframes = maxf(iframes, iframe_kill + 0.025 * perk("ghost"))
 		_stat_max("best_multi", throw_kills)
+	elif _boss_alive():
+		# A dodge: short recharge, no penalty stack, not counted as a miss.
+		miss_streak = 0
+		cooldown = boss_dodge_recharge * (1.8 if mode.has_mod("heavy") else 1.0)
+		iframes = maxf(iframes, iframe_miss)
 	else:
 		miss_streak += 1
 		run_misses += 1
@@ -1016,7 +1030,7 @@ func _strike(at: Vector2, radius: float, id: int, respect_shields: bool) -> void
 			continue
 		if e.position.distance_to(at) > radius + e.radius:
 			continue
-		if respect_shields and e.blocks_attack((at - e.position).normalized()):
+		if (respect_shields or e.only_blade()) and e.blocks_attack((at - e.position).normalized()):
 			continue
 		damage(e, id)
 	for shot in bullets:
@@ -1029,14 +1043,25 @@ func _strike(at: Vector2, radius: float, id: int, respect_shields: bool) -> void
 func damage(e, id: int) -> void:
 	if e.dead:
 		return
+	if e.only_blade() and id != throw_id:
+		return
 	e.hit_id = id
+	if e.only_blade():
+		var outcome: String = e.blade_contact(self)
+		if outcome == "counter":
+			throw_kills += 1  # counts as a hit
+			hitstop = 0.1
+			shake = maxf(shake, 9.0)
+		if outcome != "":
+			return
 	if e.is_armored(self):
 		effects.text(e.position + Vector2(0, -80), "ARMORED", Color.WHITE, 24)
 		effects.burst(e.position, Color.WHITE, 6, 200.0)
 		audio.play("block", 0.8)
 		return
 	e.hp -= 1
-	if e.hp > 0 and randf() < 0.05 * perk("critical"):
+	# Bosses lose exactly one health per opening.
+	if e.hp > 0 and not e.is_boss and randf() < 0.05 * perk("critical"):
 		e.hp -= 1
 		effects.text(e.position + Vector2(0, -105), "CRITICAL", GOLD, 28)
 	if e.hp > 0:
@@ -1120,7 +1145,7 @@ func _zap(from: Vector2) -> void:
 	var target = null
 	var closest := 260.0
 	for e in enemies:
-		if not e.dead and not e.is_boss and e.position.distance_to(from) < closest:
+		if not e.dead and not e.only_blade() and e.position.distance_to(from) < closest:
 			closest = e.position.distance_to(from)
 			target = e
 	if target != null:
@@ -1263,7 +1288,7 @@ func _update_enemies(dt: float) -> void:
 		var box := ARENA.grow(-e.radius)
 		e.position = e.position.clamp(box.position, box.end)
 		# No safety while the blade flies: only invincibility frames protect you.
-		if iframes <= 0.0 and e.age > 0.35 and e.position.distance_to(player.position) < e.radius + PLAYER_R * 0.7:
+		if iframes <= 0.0 and e.age > 0.35 and not e.is_harmless() and e.position.distance_to(player.position) < e.radius + PLAYER_R * 0.7:
 			hurt()
 	# Push enemies apart so they never hide inside each other.
 	for i in enemies.size():
@@ -1290,7 +1315,7 @@ func _update_orbit(dt: float) -> void:
 			continue
 		var at: Vector2 = player.position + orbit_offset(i)
 		for e in enemies:
-			if not e.dead and not e.is_boss and e.hp == 1 and e.position.distance_to(at) < e.radius + 10.0:
+			if not e.dead and not e.only_blade() and e.hp == 1 and e.position.distance_to(at) < e.radius + 10.0:
 				attack_id += 1
 				damage(e, attack_id)
 				orbit_ready[i] = 7.0 - 0.4 * perk("orbit")
@@ -1326,6 +1351,10 @@ func _update_bombs(dt: float) -> void:
 		effects.ring(bomb.position, bomb.radius, color, 0.35)
 		attack_id += 1
 		_strike(bomb.position, bomb.radius, attack_id, false)
+		if not bomb.friendly:
+			for e in enemies:
+				if not e.dead and e.position.distance_to(bomb.position) < bomb.radius + e.radius * 0.5:
+					e.on_enemy_blast(self)
 		if not bomb.friendly and iframes <= 0.0 and player.position.distance_to(bomb.position) < bomb.radius:
 			hurt()
 		bomb.queue_free()

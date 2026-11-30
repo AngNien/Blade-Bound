@@ -1,27 +1,30 @@
-[gd_scene load_steps=3 format=3 uid="uid://cfr2svw2jxff8"]
+[gd_scene load_steps=4 format=3 uid="uid://cfr2svw2jxff8"]
 
 [ext_resource type="Script" uid="uid://daheanv4815nl" path="res://scripts/enemies/prism.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/bosses/prism_decoy.tscn" id="2"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 46.0
 
 [node name="Prism" type="Area2D"]
 script = ExtResource("1")
+decoy_scene = ExtResource("2")
 collision_layer = 0
 collision_mask = 0
 input_pickable = false
 monitoring = false
 monitorable = false
 burst_color = Color(0.5, 0.8, 1, 1)
-max_hp = 7
+max_hp = 5
 speed = 0.0
 points = 300
 xp_value = 12
 gold_value = 30
 is_boss = true
 display_name = "THE PRISM"
-boss_description = "Sprays spiraling shots. It teleports on a timer and every time you hit it."
-intro_tip = "It flees when hit. Weave the spiral"
+boss_description = "It hides among illusions, and only the real one shoots. Striking a fake bursts it into bullets."
+intro_tip = "Follow the bullets to the real one"
 pushable = false
 poisonable = false
 spawns_on_edge = false
@@ -58,6 +61,13 @@ default_color = Color(0.6, 0.85, 1, 0.7)
 points = PackedVector2Array(-46, 0, 23, -39.84, 23, 39.84, -46, 0)
 width = 3.0
 default_color = Color(1, 1, 1, 1)
+antialiased = true
+
+[node name="GuardRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(58.0, 0.0, 57.64, 6.49, 56.55, 12.91, 54.75, 19.16, 52.26, 25.17, 49.11, 30.86, 45.35, 36.16, 41.01, 41.01, 36.16, 45.35, 30.86, 49.11, 25.17, 52.26, 19.16, 54.75, 12.91, 56.55, 6.49, 57.64, 0.0, 58.0, -6.49, 57.64, -12.91, 56.55, -19.16, 54.75, -25.17, 52.26, -30.86, 49.11, -36.16, 45.35, -41.01, 41.01, -45.35, 36.16, -49.11, 30.86, -52.26, 25.17, -54.75, 19.16, -56.55, 12.91, -57.64, 6.49, -58.0, 0.0, -57.64, -6.49, -56.55, -12.91, -54.75, -19.16, -52.26, -25.17, -49.11, -30.86, -45.35, -36.16, -41.01, -41.01, -36.16, -45.35, -30.86, -49.11, -25.17, -52.26, -19.16, -54.75, -12.91, -56.55, -6.49, -57.64, -0.0, -58.0, 6.49, -57.64, 12.91, -56.55, 19.16, -54.75, 25.17, -52.26, 30.86, -49.11, 36.16, -45.35, 41.01, -41.01, 45.35, -36.16, 49.11, -30.86, 52.26, -25.17, 54.75, -19.16, 56.55, -12.91, 57.64, -6.49, 58.0, -0.0)
+width = 4.0
+default_color = Color(1, 1, 1, 0.6)
 antialiased = true
 
 [node name="HpLabel" type="Label" parent="."]
