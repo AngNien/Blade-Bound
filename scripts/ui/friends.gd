@@ -6,12 +6,14 @@ const Row = preload("res://scenes/ui/friend_row.tscn")
 
 var online
 var busy := false
+var back_to := "account"
 var request := 0
 
 
 func refresh(game) -> void:
 	if online == null:
 		online = game.online
+	back_to = game.friends_back
 	$Message.text = ""
 	_load()
 
@@ -97,4 +99,4 @@ func _on_refresh_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	command.emit("go", "leaderboard")
+	command.emit("go", back_to)

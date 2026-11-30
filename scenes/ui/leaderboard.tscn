@@ -21,51 +21,21 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 50
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 
-[node name="EndlessTab" type="Button" parent="."]
-offset_left = 30.0
-offset_top = 130.0
-offset_right = 240.0
-offset_bottom = 200.0
-focus_mode = 0
-text = "ENDLESS"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-
-[node name="DailyTab" type="Button" parent="."]
-offset_left = 255.0
-offset_top = 130.0
-offset_right = 465.0
-offset_bottom = 200.0
-focus_mode = 0
-text = "DAILY"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-
-[node name="TimedTab" type="Button" parent="."]
-offset_left = 480.0
-offset_top = 130.0
-offset_right = 690.0
-offset_bottom = 200.0
-focus_mode = 0
-text = "TIME"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-
 [node name="FriendsTab" type="Button" parent="."]
-offset_left = 90.0
-offset_top = 215.0
-offset_right = 350.0
-offset_bottom = 279.0
+offset_left = 370.0
+offset_top = 150.0
+offset_right = 630.0
+offset_bottom = 220.0
 focus_mode = 0
 text = "FRIENDS"
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [node name="GlobalTab" type="Button" parent="."]
-offset_left = 370.0
-offset_top = 215.0
-offset_right = 630.0
-offset_bottom = 279.0
+offset_left = 90.0
+offset_top = 150.0
+offset_right = 350.0
+offset_bottom = 220.0
 focus_mode = 0
 text = "GLOBAL"
 theme_override_font_sizes/font_size = 26
@@ -73,9 +43,9 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [node name="Info" type="Label" parent="."]
 offset_left = 30.0
-offset_top = 290.0
+offset_top = 235.0
 offset_right = 690.0
-offset_bottom = 350.0
+offset_bottom = 305.0
 mouse_filter = 2
 text = ""
 horizontal_alignment = 1
@@ -86,7 +56,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.65)
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 offset_left = 30.0
-offset_top = 360.0
+offset_top = 320.0
 offset_right = 690.0
 offset_bottom = 1000.0
 horizontal_scroll_mode = 0
@@ -136,9 +106,6 @@ text = "BACK"
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
-[connection signal="pressed" from="EndlessTab" to="." method="_on_mode_pressed" binds= ["endless"]]
-[connection signal="pressed" from="DailyTab" to="." method="_on_mode_pressed" binds= ["daily"]]
-[connection signal="pressed" from="TimedTab" to="." method="_on_mode_pressed" binds= ["timed"]]
 [connection signal="pressed" from="FriendsTab" to="." method="_on_scope_pressed" binds= [true]]
 [connection signal="pressed" from="GlobalTab" to="." method="_on_scope_pressed" binds= [false]]
 [connection signal="pressed" from="RefreshButton" to="." method="_on_refresh_pressed"]

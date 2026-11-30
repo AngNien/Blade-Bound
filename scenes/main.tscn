@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3 uid="uid://b200fv47nxacb"]
+[gd_scene load_steps=62 format=3 uid="uid://b200fv47nxacb"]
 
 [ext_resource type="Script" uid="uid://brfbygoky254w" path="res://scripts/game.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c7de3dm0p1thm" path="res://scenes/arena.tscn" id="2"]
@@ -59,6 +59,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/account.tscn" id="57"]
 [ext_resource type="PackedScene" path="res://scenes/ui/leaderboard.tscn" id="58"]
 [ext_resource type="PackedScene" path="res://scenes/ui/friends.tscn" id="59"]
+[ext_resource type="PackedScene" path="res://scenes/ui/more.tscn" id="60"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits.tscn" id="61"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -200,6 +202,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Friends" parent="UI" instance=ExtResource("59")]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="More" parent="UI" instance=ExtResource("60")]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Credits" parent="UI" instance=ExtResource("61")]
 visible = false
 grow_horizontal = 2
 grow_vertical = 2

@@ -28,7 +28,7 @@ func _on_story_pressed() -> void:
 
 
 func _on_endless_pressed() -> void:
-	command.emit("start", "endless")
+	command.emit("brief", "endless")
 
 
 func _on_daily_pressed() -> void:

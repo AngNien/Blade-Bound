@@ -82,6 +82,9 @@ var debug_run := false
 var mode = EndlessMode.new()
 # Which mode the info screen is showing: "daily" or "timed".
 var brief_id := "daily"
+# Where BACK leads from the account and friend screens.
+var account_back := "title"
+var friends_back := "account"
 # Story map selection and the dialogue being shown.
 var map_chapter := 0
 var map_level := "1-1"
@@ -192,7 +195,8 @@ func _set_state(next: String) -> void:
 	aiming = false
 	queued = Vector2.ZERO
 	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements",
-			"modes", "story", "brief", "dialog", "account", "leaderboard", "friends"]:
+			"modes", "story", "brief", "dialog", "account", "leaderboard", "friends",
+			"more", "credits"]:
 		_clear_world()
 	ui.show_state(self)
 
@@ -237,6 +241,7 @@ func _on_command(action: String, arg: String) -> void:
 			if arg == "story":
 				_open_story_map()
 			else:
+				_remember_back(arg)
 				_set_state(arg)
 		"pause":
 			_set_state("pause")
@@ -281,6 +286,15 @@ func _on_command(action: String, arg: String) -> void:
 			audio.set_music(save.music)
 			save.write()
 			ui.show_state(self)
+
+
+# Account and friends open from several places. Going back to one of them from
+# the other must not replace where it first came from.
+func _remember_back(next: String) -> void:
+	if next == "account" and state in ["title", "leaderboard"]:
+		account_back = state
+	elif next == "friends" and state in ["account", "leaderboard"]:
+		friends_back = state
 
 
 # ---------------------------------------------------------------- modes and story

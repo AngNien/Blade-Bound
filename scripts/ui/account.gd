@@ -4,12 +4,14 @@ signal command(action: String, arg: String)
 
 var online
 var busy := false
+var back_to := "title"
 
 
 func refresh(game) -> void:
 	if online == null:
 		online = game.online
 		online.account_changed.connect(_update)
+	back_to = game.account_back
 	$Message.text = ""
 	_clear_passwords()
 	_update()
@@ -84,4 +86,8 @@ func _on_delete_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	command.emit("go", "leaderboard")
+	command.emit("go", back_to)
+
+
+func _on_friends_pressed() -> void:
+	command.emit("go", "friends")

@@ -42,11 +42,13 @@ Project Settings > Plugins.
   With very short or common names, the search may miss them.
 
 ## Test checklist
-1. Open RANKINGS > ACCOUNT, create an account, sign out and sign in again.
+1. Tap the account icon (top left of the main menu), create an account, sign out and sign in again.
 2. Close and reopen the game: you should still be signed in.
-3. Finish one Endless, one Daily and one Time Attack run, then check each Global tab.
+3. Finish one Endless, one Daily and one Time Attack run. On each mode's page, check the world top 3
+   and the leaderboard button at the top right.
 4. Beat your Daily score: your line should update, not appear twice.
-5. With a second account: send a request, accept it, check the Friends tab, then remove it.
+5. With a second account: open the account icon > FRIENDS, send a request, accept it,
+   check a leaderboard's Friends view, then remove the friend.
 6. Try Decline and Cancel too.
 7. Turn off the internet: the screens should show a message, and the game should still play.
 

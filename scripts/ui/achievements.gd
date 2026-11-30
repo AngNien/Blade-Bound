@@ -10,4 +10,4 @@ func refresh(game) -> void:
 
 
 func _on_back_pressed() -> void:
-	command.emit("go", "title")
+	command.emit("go", "more")

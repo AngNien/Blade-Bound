@@ -18,17 +18,6 @@ offset_bottom = 1280.0
 mouse_filter = 2
 color = Color(0.02, 0, 0.06, 0.88)
 
-[node name="Title" type="Label" parent="."]
-offset_left = 0.0
-offset_top = 34.0
-offset_right = 720.0
-offset_bottom = 98.0
-text = "UPGRADES"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 50
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
-
 [node name="Gold" type="Label" parent="."]
 offset_left = 0.0
 offset_top = 106.0
@@ -51,18 +40,12 @@ theme_override_constants/separation = 9
 layout_mode = 2
 upgrade_id = "focus"
 
-[node name="Title" parent="Rows/FocusRow"]
-text = "Deep Focus   0/20"
-
 [node name="Description" parent="Rows/FocusRow"]
 text = "+5% focus duration"
 
 [node name="SlowRow" parent="Rows" instance=ExtResource("2")]
 layout_mode = 2
 upgrade_id = "slow"
-
-[node name="Title" parent="Rows/SlowRow"]
-text = "Stillness   0/10"
 
 [node name="Description" parent="Rows/SlowRow"]
 text = "+5% stronger slow motion"
@@ -71,18 +54,12 @@ text = "+5% stronger slow motion"
 layout_mode = 2
 upgrade_id = "vitality"
 
-[node name="Title" parent="Rows/VitalityRow"]
-text = "Vitality   0/15"
-
 [node name="Description" parent="Rows/VitalityRow"]
 text = "5 more for +1 max health"
 
 [node name="RegenRow" parent="Rows" instance=ExtResource("2")]
 layout_mode = 2
 upgrade_id = "regen"
-
-[node name="Title" parent="Rows/RegenRow"]
-text = "Regeneration   0/10"
 
 [node name="Description" parent="Rows/RegenRow"]
 text = "Heals over time; faster per level"
@@ -91,18 +68,12 @@ text = "Heals over time; faster per level"
 layout_mode = 2
 upgrade_id = "recharge"
 
-[node name="Title" parent="Rows/RechargeRow"]
-text = "Meditation   0/20"
-
 [node name="Description" parent="Rows/RechargeRow"]
 text = "+5% focus refill"
 
 [node name="SpeedRow" parent="Rows" instance=ExtResource("2")]
 layout_mode = 2
 upgrade_id = "speed"
-
-[node name="Title" parent="Rows/SpeedRow"]
-text = "Honed Steel   0/15"
 
 [node name="Description" parent="Rows/SpeedRow"]
 text = "+2% blade speed"
@@ -111,18 +82,12 @@ text = "+2% blade speed"
 layout_mode = 2
 upgrade_id = "reach"
 
-[node name="Title" parent="Rows/ReachRow"]
-text = "Long Arm   0/10"
-
 [node name="Description" parent="Rows/ReachRow"]
 text = "+2% throw range"
 
 [node name="RecoverRow" parent="Rows" instance=ExtResource("2")]
 layout_mode = 2
 upgrade_id = "recover"
-
-[node name="Title" parent="Rows/RecoverRow"]
-text = "Second Wind   0/15"
 
 [node name="Description" parent="Rows/RecoverRow"]
 text = "-2% miss recharge time"
@@ -131,18 +96,12 @@ text = "-2% miss recharge time"
 layout_mode = 2
 upgrade_id = "gold"
 
-[node name="Title" parent="Rows/GoldRow"]
-text = "Treasure Sense   0/20"
-
 [node name="Description" parent="Rows/GoldRow"]
 text = "+5% gold"
 
 [node name="XpRow" parent="Rows" instance=ExtResource("2")]
 layout_mode = 2
 upgrade_id = "xp"
-
-[node name="Title" parent="Rows/XpRow"]
-text = "Insight   0/15"
 
 [node name="Description" parent="Rows/XpRow"]
 text = "+3% XP"
@@ -157,4 +116,26 @@ text = "BACK"
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
+[node name="UpgradesTab" type="Button" parent="."]
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 355.0
+offset_bottom = 100.0
+focus_mode = 0
+text = "UPGRADES"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="TalentsTab" type="Button" parent="."]
+offset_left = 365.0
+offset_top = 28.0
+offset_right = 680.0
+offset_bottom = 100.0
+focus_mode = 0
+text = "TALENTS"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+modulate = Color(1, 1, 1, 0.45)
+
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="TalentsTab" to="." method="_on_tab_pressed"]

@@ -1,4 +1,4 @@
-# The page shown before a Daily Challenge or a Time Attack run.
+# The page shown before an Endless, Daily Challenge or Time Attack run.
 extends Control
 
 signal command(action: String, arg: String)
@@ -7,14 +7,72 @@ const DailyMode = preload("uid://oo7fagafqdks")
 const TimedMode = preload("uid://br2u1sp28cryh")
 
 var shown := "daily"
+var online
+# Counts requests, so a slow old answer can't replace a newer one.
+var request := 0
 
 
 func refresh(game) -> void:
 	shown = game.brief_id
-	if shown == "daily":
-		_show_daily(game)
-	else:
-		_show_timed(game)
+	if online == null:
+		online = game.online
+		online.account_changed.connect(_on_account_changed)
+	match shown:
+		"daily":
+			_show_daily(game)
+		"timed":
+			_show_timed(game)
+		_:
+			_show_endless(game)
+	_load_top()
+
+
+func _on_account_changed() -> void:
+	if visible:
+		_load_top()
+
+
+# The three best scores of all players. For the daily, today's only.
+func _load_top() -> void:
+	request += 1
+	var number := request
+	var slots: Array = [$Top/Row1, $Top/Row2, $Top/Row3]
+	for slot in slots:
+		slot.hide()
+	$Top/Heading.text = "TODAY'S WORLD TOP 3" if shown == "daily" else "WORLD TOP 3"
+	$Top/Info.text = "Loading..."
+	var result: Dictionary = await online.global_ranking(shown, Time.get_date_string_from_system(), false)
+	if number != request:
+		return
+	if result["error"] != "":
+		$Top/Info.text = result["error"]
+		return
+	var rows: Array = result["rows"]
+	$Top/Info.text = "No scores yet. Be the first!" if rows.is_empty() else ""
+	var colors: Array = [Color(1.0, 0.85, 0.3), Color(0.8, 0.85, 0.95), Color(0.9, 0.6, 0.35)]
+	for i in mini(rows.size(), slots.size()):
+		var data: Dictionary = rows[i]
+		var slot = slots[i]
+		slot.get_node("Rank").text = str(data["rank"])
+		slot.get_node("Rank").add_theme_color_override("font_color", colors[i])
+		slot.get_node("Name").text = data["name"]
+		slot.get_node("Score").text = str(data["score"])
+		slot.self_modulate = Color(2.2, 1.8, 0.8) if data["mine"] else Color.WHITE
+		slot.show()
+
+
+func _show_endless(game) -> void:
+	var save = game.save
+	$Title.text = "ENDLESS"
+	$Title.add_theme_color_override("font_color", game.CYAN)
+	$Subtitle.text = "The original game"
+	$Description.text = "Survive as many waves as you can. Your permanent upgrades and talents are on."
+	var blade: Dictionary = Data.BLADES[save.equipped]
+	$Box/Rules.text = "\n\n".join([
+		"The waves keep getting harder",
+		"Pick power-ups as you level up",
+		"Your blade: %s" % blade["name"]])
+	$Record.text = "BEST  %d\nBest wave: %d" % [save.best, save.best_wave]
 
 
 func _show_daily(game) -> void:
@@ -57,6 +115,10 @@ func _show_timed(game) -> void:
 		"Getting hit costs %d seconds" % int(TimedMode.HIT_PENALTY),
 		"Your blade: %s" % blade["name"]])
 	$Record.text = "BEST  %d\nMost kills: %d" % [save.timed_best, save.timed_best_kills]
+
+
+func _on_leaderboard_pressed() -> void:
+	command.emit("go", "leaderboard")
 
 
 func _on_start_pressed() -> void:

@@ -135,7 +135,7 @@ func _row(rank: int, player_name: String, score: int, mine: bool) -> Dictionary:
 
 
 # Returns {"error": String, "rows": Array}. A score of -1 means no score yet.
-func global_ranking(mode_id: String, day: String) -> Dictionary:
+func global_ranking(mode_id: String, day: String, include_own := true) -> Dictionary:
 	if not is_configured():
 		return {"error": "Online isn't set up yet", "rows": []}
 	var my_id: String = Talo.current_player.id if is_signed_in() else ""
@@ -150,7 +150,7 @@ func global_ranking(mode_id: String, day: String) -> Dictionary:
 		found_me = found_me or mine
 		rows.append(_row(i + 1, entry.player_alias.identifier, int(entry.score), mine))
 	# Show your own line even when it is below the first page.
-	if my_id != "" and not found_me:
+	if include_own and my_id != "" and not found_me:
 		var options = _options(mode_id, day)
 		options.player_id = my_id
 		var own = await Talo.leaderboards.get_entries(BOARDS[mode_id], options)

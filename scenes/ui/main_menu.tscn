@@ -73,20 +73,20 @@ theme_override_styles/background = SubResource("StyleBoxFlat_1")
 theme_override_styles/fill = SubResource("StyleBoxFlat_2")
 
 [node name="PlayButton" type="Button" parent="."]
-offset_left = 150.0
-offset_top = 510.0
-offset_right = 570.0
-offset_bottom = 640.0
+offset_left = 110.0
+offset_top = 545.0
+offset_right = 610.0
+offset_bottom = 715.0
 focus_mode = 0
 text = "PLAY"
 theme_override_font_sizes/font_size = 54
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
 [node name="ArmoryButton" type="Button" parent="."]
-offset_left = 100.0
-offset_top = 670.0
+offset_left = 110.0
+offset_top = 750.0
 offset_right = 350.0
-offset_bottom = 770.0
+offset_bottom = 870.0
 focus_mode = 0
 text = "ARMORY"
 theme_override_font_sizes/font_size = 30
@@ -94,53 +94,13 @@ theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
 
 [node name="UpgradesButton" type="Button" parent="."]
 offset_left = 370.0
-offset_top = 670.0
-offset_right = 620.0
-offset_bottom = 770.0
+offset_top = 750.0
+offset_right = 610.0
+offset_bottom = 870.0
 focus_mode = 0
 text = "UPGRADES"
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-
-[node name="TalentsButton" type="Button" parent="."]
-offset_left = 100.0
-offset_top = 790.0
-offset_right = 350.0
-offset_bottom = 890.0
-focus_mode = 0
-text = "TALENTS"
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
-
-[node name="AchievementsButton" type="Button" parent="."]
-offset_left = 370.0
-offset_top = 790.0
-offset_right = 620.0
-offset_bottom = 890.0
-focus_mode = 0
-text = "AWARDS"
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.55, 0.15, 1)
-
-[node name="LeaderboardButton" type="Button" parent="."]
-offset_left = 100.0
-offset_top = 910.0
-offset_right = 350.0
-offset_bottom = 1000.0
-focus_mode = 0
-text = "RANKINGS"
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-
-[node name="SettingsButton" type="Button" parent="."]
-offset_left = 370.0
-offset_top = 910.0
-offset_right = 620.0
-offset_bottom = 1000.0
-focus_mode = 0
-text = "SETTINGS"
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [node name="Equipped" type="Label" parent="."]
 offset_left = 0.0
@@ -174,10 +134,48 @@ horizontal_alignment = 2
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 0.45)
 
+[node name="MoreButton" type="Button" parent="."]
+offset_left = 210.0
+offset_top = 905.0
+offset_right = 510.0
+offset_bottom = 995.0
+focus_mode = 0
+text = "MORE"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="AccountButton" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 112.0
+offset_bottom = 112.0
+focus_mode = 0
+text = ""
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Head" type="Polygon2D" parent="AccountButton"]
+color = Color(0.2, 0.9, 1, 1)
+polygon = PackedVector2Array(57.0, 31.0, 56.0, 36.0, 53.2, 40.2, 49.0, 43.0, 44.0, 44.0, 39.0, 43.0, 34.8, 40.2, 32.0, 36.0, 31.0, 31.0, 32.0, 26.0, 34.8, 21.8, 39.0, 19.0, 44.0, 18.0, 49.0, 19.0, 53.2, 21.8, 56.0, 26.0)
+
+[node name="Body" type="Polygon2D" parent="AccountButton"]
+color = Color(0.2, 0.9, 1, 1)
+polygon = PackedVector2Array(20, 72, 23, 59, 31, 51, 39, 48, 49, 48, 57, 51, 65, 59, 68, 72)
+
+[node name="AccountName" type="Label" parent="."]
+offset_left = 124.0
+offset_top = 24.0
+offset_right = 544.0
+offset_bottom = 112.0
+mouse_filter = 2
+text = "Sign in"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
 [connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="ArmoryButton" to="." method="_on_armory_pressed"]
 [connection signal="pressed" from="UpgradesButton" to="." method="_on_upgrades_pressed"]
-[connection signal="pressed" from="TalentsButton" to="." method="_on_talents_pressed"]
-[connection signal="pressed" from="AchievementsButton" to="." method="_on_achievements_pressed"]
-[connection signal="pressed" from="LeaderboardButton" to="." method="_on_leaderboard_pressed"]
-[connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MoreButton" to="." method="_on_more_pressed"]
+[connection signal="pressed" from="AccountButton" to="." method="_on_account_pressed"]

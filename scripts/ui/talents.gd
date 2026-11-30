@@ -18,5 +18,9 @@ func _on_bought(id: String) -> void:
 	command.emit("talent", id)
 
 
+func _on_tab_pressed() -> void:
+	command.emit("go", "upgrades")
+
+
 func _on_back_pressed() -> void:
 	command.emit("go", "title")
