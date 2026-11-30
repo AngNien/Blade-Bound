@@ -33,8 +33,11 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @export var miss_recharge := 1.1
 @export var miss_stack := 0.35
 @export var max_miss_stack := 3
-## While a boss is alive, blinking is how you dodge, so a miss costs only this.
+## While a boss is alive, blinking is how you dodge: the first throws that hit
+## nothing cost only this.
 @export var boss_dodge_recharge := 0.3
+## How many throws in a row can hit nothing before they count as misses.
+@export var boss_free_dodges := 3
 @export_group("Focus and combo")
 @export var slowmo := 0.30
 @export var focus_drain := 0.60
@@ -108,6 +111,8 @@ var hp := 1
 var max_hp := 1
 var regen_timer := 0.0
 var miss_streak := 0
+# Throws in a row that hit nothing during a boss fight.
+var boss_dodges := 0
 var boost := 0.0
 var phase_left := 0
 var focus := 1.0
@@ -447,6 +452,7 @@ func _start_run() -> void:
 	hp = max_hp
 	regen_timer = 0.0
 	miss_streak = 0
+	boss_dodges = 0
 	boost = 0.0
 	run_gold = 0.0
 	banked = false
@@ -994,12 +1000,15 @@ func _land(at: Vector2) -> void:
 	# A throw that hits nothing costs a long recharge and gives almost no safety.
 	if throw_kills > 0 or (enemies.is_empty() and bombs.is_empty()):
 		miss_streak = 0
+		boss_dodges = 0
 		cooldown = throw_cooldown
 		if throw_kills > 0:
 			iframes = maxf(iframes, iframe_kill + 0.025 * perk("ghost"))
 		_stat_max("best_multi", throw_kills)
-	elif _boss_alive():
-		# A dodge: short recharge, no penalty stack, not counted as a miss.
+	elif _boss_alive() and boss_dodges < boss_free_dodges:
+		# A free dodge: short recharge, not counted as a miss. After these,
+		# the normal miss rules below apply until you hit something.
+		boss_dodges += 1
 		miss_streak = 0
 		cooldown = boss_dodge_recharge * (1.8 if mode.has_mod("heavy") else 1.0)
 		iframes = maxf(iframes, iframe_miss)
