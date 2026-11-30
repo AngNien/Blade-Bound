@@ -222,10 +222,9 @@ offset_left = 12.0
 offset_top = 1244.0
 offset_right = 172.0
 offset_bottom = 1274.0
-mouse_filter = 2
-text = "60 FPS"
-theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 20
+text = "60 FPS"
 
 [node name="Toast" parent="UI" instance=ExtResource("50")]
 visible = false
