@@ -45,12 +45,12 @@ func think(game, dt: float, _speed_up: float) -> void:
 
 
 func _draw_shield() -> void:
-	var points := PackedVector2Array()
+	var _points := PackedVector2Array()
 	for i in 33:
 		var angle := lerpf(-shield_half, shield_half, i / 32.0)
-		points.append(Vector2.from_angle(angle) * (radius + 22.0))
+		_points.append(Vector2.from_angle(angle) * (radius + 22.0))
 	var shield: Line2D = get_node("Shield")
-	shield.points = points
+	shield.points = _points
 	shield.rotation = facing.angle()
 
 
