@@ -9,7 +9,7 @@ var orbit_speed := 0.9
 
 
 func think(game, dt: float, _speed_up: float) -> void:
-	if not is_instance_valid(hive) or hive.dead:
+	if is_gone(hive):
 		dead = true
 		return
 	orbit_angle += orbit_speed * dt

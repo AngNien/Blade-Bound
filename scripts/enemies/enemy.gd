@@ -1,5 +1,12 @@
 # Base for every enemy and boss. Stats are edited per scene in the Inspector.
 # The hitbox size is the CircleShape2D of the "Hitbox" child.
+#
+# How enemies are put together:
+#   Parent classes say what an enemy is:
+#     Ennemy -> Chaser (walks at you), Kiter (keeps its distance), Boss.
+#   Components are abilities it has, added as child nodes in its scene
+#   (scripts/enemies/components): DashAttack, FrontShield.
+#   Squad is a helper object for enemies that look after other enemies.
 extends Area2D
 class_name Ennemy
 
@@ -37,12 +44,6 @@ var slow_time := 0.0
 var cooldown := 2.0
 var charge := 0.0
 var age := 0.0
-## Bosses on a second cycle act faster (movement, timers and attacks).
-var rage := 1.0
-## Bosses: seconds they can't be hurt after taking a hit.
-var guard := 0.0
-## Bosses: seconds left in the current opening.
-var open_left := 0.0
 ## Seconds until a Deep Cut wound takes 1 more health. 0 means no wound.
 var deep_cut := 0.0
 
@@ -56,14 +57,6 @@ func setup(_game) -> void:
 	cooldown = randf_range(1.4, 2.4)
 
 
-func scale_boss(wave: int, cycle: int) -> void:
-	hp = roundi(max_hp * (1.0 + 0.6 * cycle))
-	rage = 1.0 + 0.2 * mini(cycle, 4)
-	points = 300 + 20 * wave
-	xp_value = 12 + wave
-	gold_value = 30 + 4 * wave
-
-
 func tick(game, dt: float, speed_up: float) -> void:
 	age += dt
 	charge = maxf(0.0, charge - dt)
@@ -71,13 +64,11 @@ func tick(game, dt: float, speed_up: float) -> void:
 	if slow_time > 0.0:
 		slow_time -= dt
 		own_dt = dt * 0.5
-	# Not affected by rage, so later cycles don't shorten your openings.
-	guard = maxf(0.0, guard - own_dt)
-	open_left = maxf(0.0, open_left - own_dt)
+	_tick_timers(own_dt)
 	if stun > 0.0:
 		stun -= dt
 	else:
-		think(game, own_dt * rage, speed_up)
+		think(game, own_dt * think_rate(), speed_up)
 	_update_look(game, own_dt)
 
 
@@ -97,7 +88,16 @@ func _update_look(game, dt: float) -> void:
 		get_node("HpLabel").text = "HP %d" % hp
 
 
+# Extra countdowns that keep running while stunned.
+func _tick_timers(_dt: float) -> void:
+	pass
+
+
 # ---- override these in each enemy script ----
+
+## How fast this enemy's own clock runs.
+func think_rate() -> float:
+	return 1.0
 
 func think(_game, _dt: float, _speed_up: float) -> void:
 	pass
@@ -129,7 +129,7 @@ func intercept(_from: Vector2, _to: Vector2):
 	return null
 
 
-# ---- boss rules ----
+# ---- special hit rules ----
 
 # True for things that only your thrown blade and its landing can hurt.
 # Bombs, poison, lightning and orbiting daggers pass them by.
@@ -154,24 +154,31 @@ func is_harmless() -> bool:
 	return false
 
 
-# White ring: guarded. Gold ring: open.
-func show_rings(open: bool) -> void:
-	get_node("GuardRing").visible = not open
-	get_node("OpenRing").visible = open
-
-
 # ---- shared movement ----
 
+func direction_to_player(game) -> Vector2:
+	return (game.player.position - position).normalized()
+
+
 func chase(game, dt: float, amount: float) -> void:
-	position += (game.player.position - position).normalized() * amount * dt
+	position += direction_to_player(game) * amount * dt
 
 
-func keep_distance(game, nearest: float, farthest: float, step: float) -> void:
-	var offset: Vector2 = game.player.position - position
-	if offset.length() > farthest:
-		position += offset.normalized() * step
-	elif offset.length() < nearest:
-		position -= offset.normalized() * step * 0.7
+# ---- shared attacks ----
+
+# Counts the attack cooldown down. When it runs out it restarts at "interval"
+# and this returns true: attack now.
+func count_down(dt: float, interval: float) -> bool:
+	cooldown -= dt
+	if cooldown > 0.0:
+		return false
+	cooldown = interval
+	return true
+
+
+# A ring of bullets turned to a random angle.
+func spray(game, count: int, bullet_speed_used: float) -> void:
+	game.ring_shot(position, count, randf() * TAU, bullet_speed_used)
 
 
 # Telegraph line from this enemy, in a direction.
@@ -180,3 +187,39 @@ func show_line(direction: Vector2, length: float, alpha: float) -> void:
 	line.visible = alpha > 0.0
 	line.points = PackedVector2Array([Vector2.ZERO, direction * length])
 	line.modulate.a = alpha
+
+
+# ---- shared helpers ----
+
+# One new enemy on each side of this one.
+func spawn_pair(game, scene: PackedScene, side_offset: float, drop := 0.0) -> Array:
+	var pair: Array = []
+	for side in [-1.0, 1.0]:
+		pair.append(game.add_enemy(scene, game.inside(position + Vector2(side * side_offset, drop))))
+	return pair
+
+
+# Where the flying blade passes closest to this enemy, if that is nearer than
+# "reach". Otherwise null.
+func blade_passes_within(from: Vector2, to: Vector2, reach: float):
+	var closest := Geometry2D.get_closest_point_to_segment(position, from, to)
+	if closest.distance_to(position) < reach:
+		return closest
+	return null
+
+
+# ---- buffs ----
+
+func can_be_buffed() -> bool:
+	return not is_boss and hp <= max_hp and has_node("BuffRing") and not get_node("BuffRing").visible
+
+
+# One extra health, shown by the BuffRing.
+func buff() -> void:
+	hp = max_hp + 1
+	get_node("BuffRing").visible = true
+
+
+# True if another enemy is dead or already freed.
+static func is_gone(other) -> bool:
+	return not is_instance_valid(other) or other.dead

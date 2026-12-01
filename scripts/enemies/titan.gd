@@ -1,12 +1,11 @@
 # Boss: his armor only cracks under his own blasts. Stay close until he fires at
 # you, blink away so the blast hits him, then strike while he is cracked.
-extends Ennemy
+extends Boss
 
 @export var volley_interval := 2.8
 @export var blast_radius := 95.0
 ## How long the armor stays cracked.
 @export var open_time := 3.5
-@export var guard_time := 1.5
 
 var volleys := 0
 var cracked := false
@@ -19,9 +18,7 @@ func think(game, dt: float, _speed_up: float) -> void:
 			cooldown = 1.0
 	else:
 		chase(game, dt, speed)
-		cooldown -= dt
-		if cooldown <= 0.0:
-			cooldown = volley_interval
+		if count_down(dt, volley_interval):
 			_volley(game)
 	_show_state()
 
@@ -33,7 +30,7 @@ func _volley(game) -> void:
 		var offset := Vector2.from_angle(randf() * TAU) * randf_range(170.0, 320.0)
 		game.add_bomb(game.inside(game.player.position + offset), 1.5 + 0.2 * i, blast_radius, false)
 	if volleys % 3 == 0:
-		game.ring_shot(position, 14, randf() * TAU, 210.0)
+		spray(game, 14, 210.0)
 
 
 func _show_state() -> void:
@@ -51,8 +48,8 @@ func on_enemy_blast(game) -> void:
 	_show_state()
 
 
-func is_armored(_game) -> bool:
-	return not cracked or guard > 0.0
+func is_open() -> bool:
+	return cracked
 
 
 func is_harmless() -> bool:
@@ -64,5 +61,5 @@ func on_damaged(game) -> void:
 	open_left = 0.0
 	guard = guard_time
 	cooldown = guard_time
-	game.ring_shot(position, 14, randf() * TAU, 210.0)
+	spray(game, 14, 210.0)
 	_show_state()

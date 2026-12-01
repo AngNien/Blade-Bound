@@ -23,6 +23,8 @@ gold_value = 6
 first_wave = 85
 intro_tip = "SUMMONER: kill it first"
 limited_per_wave = true
+nearest = 300.0
+farthest = 460.0
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

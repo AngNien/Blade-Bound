@@ -1,13 +1,11 @@
-extends Ennemy
+extends Kiter
 
 @export var bullet_speed := 320.0
-@export var nearest := 250.0
-@export var farthest := 380.0
 
 
 func think(game, dt: float, speed_up: float) -> void:
-	keep_distance(game, nearest, farthest, speed * speed_up * dt)
-	var dir: Vector2 = (game.player.position - position).normalized()
+	hold_distance(game, speed * speed_up * dt)
+	var dir := direction_to_player(game)
 	cooldown -= dt
 	if cooldown <= 0.0:
 		cooldown = randf_range(2.2, 3.0)

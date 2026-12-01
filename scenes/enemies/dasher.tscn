@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://blikeissn7e5w"]
+[gd_scene load_steps=4 format=3 uid="uid://blikeissn7e5w"]
 
 [ext_resource type="Script" uid="uid://dybfdx0a8jdiv" path="res://scripts/enemies/dasher.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/components/dash_attack.gd" id="dash"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 19.0
@@ -58,3 +59,6 @@ visible = false
 points = PackedVector2Array(30, 0, 28.98, 7.76, 25.98, 15, 21.21, 21.21, 15, 25.98, 7.76, 28.98, 0, 30, -7.76, 28.98, -15, 25.98, -21.21, 21.21, -25.98, 15, -28.98, 7.76, -30, 0, -28.98, -7.76, -25.98, -15, -21.21, -21.21, -15, -25.98, -7.76, -28.98, 0, -30, 7.76, -28.98, 15, -25.98, 21.21, -21.21, 25.98, -15, 28.98, -7.76, 30, 0)
 width = 3.0
 default_color = Color(0.4, 1, 0.5, 0.9)
+
+[node name="DashAttack" type="Node" parent="."]
+script = ExtResource("dash")

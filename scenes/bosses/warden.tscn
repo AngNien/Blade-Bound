@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://b4rwvnxje75p5"]
+[gd_scene load_steps=4 format=3 uid="uid://b4rwvnxje75p5"]
 
 [ext_resource type="Script" uid="uid://c8pl7mltifk24" path="res://scripts/enemies/warden.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/components/front_shield.gd" id="shield"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 56.0
@@ -28,6 +29,7 @@ spawns_on_edge = false
 first_wave = 999
 face_player = false
 spin_speed = 0.8
+guard_time = 2.0
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
@@ -100,3 +102,7 @@ text = "HP"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
+
+[node name="FrontShield" type="Node" parent="."]
+script = ExtResource("shield")
+turn_speed = 1.0

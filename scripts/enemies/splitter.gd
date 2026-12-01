@@ -4,7 +4,6 @@ extends Chaser
 
 
 func on_death(game, attack: int) -> void:
-	for side in [-1.0, 1.0]:
-		var child = game.add_enemy(child_scene, game.inside(position + Vector2(side * 34.0, 0.0)))
+	for child in spawn_pair(game, child_scene, 34.0):
 		# The attack that split us must not also kill the children.
 		child.hit_id = attack

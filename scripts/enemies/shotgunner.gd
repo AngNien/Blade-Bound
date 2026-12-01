@@ -1,15 +1,13 @@
-extends Ennemy
+extends Kiter
 
 @export var reload := 3.0
 @export var spread := 0.28
 
 
 func think(game, dt: float, speed_up: float) -> void:
-	keep_distance(game, 200.0, 300.0, speed * speed_up * dt)
-	var dir: Vector2 = (game.player.position - position).normalized()
-	cooldown -= dt
-	if cooldown <= 0.0:
-		cooldown = reload
+	hold_distance(game, speed * speed_up * dt)
+	var dir := direction_to_player(game)
+	if count_down(dt, reload):
 		for i in [-1, 0, 1]:
 			game.shoot(position, dir.rotated(spread * i) * 270.0)
 		game.audio.play("shoot", 0.75)

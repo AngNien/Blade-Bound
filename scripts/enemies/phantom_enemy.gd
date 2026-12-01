@@ -1,5 +1,5 @@
 # Fades in and out. It can't be hurt while faded.
-extends Ennemy
+extends Chaser
 
 @export var solid_time := 2.2
 @export var faded_time := 1.4
@@ -10,7 +10,7 @@ func _faded() -> bool:
 
 
 func think(game, dt: float, speed_up: float) -> void:
-	chase(game, dt, speed * speed_up)
+	super(game, dt, speed_up)
 	modulate.a = 0.25 if _faded() else 1.0
 
 

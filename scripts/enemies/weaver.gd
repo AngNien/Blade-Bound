@@ -5,5 +5,5 @@ extends Ennemy
 
 
 func think(game, dt: float, speed_up: float) -> void:
-	var dir: Vector2 = (game.player.position - position).normalized()
+	var dir := direction_to_player(game)
 	position += (dir * speed * speed_up + dir.orthogonal() * sin(age * 5.0) * weave_speed) * dt

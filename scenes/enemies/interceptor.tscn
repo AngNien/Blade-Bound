@@ -23,6 +23,8 @@ intro_tip = "INTERCEPTOR: bait its laser first"
 limited_per_wave = true
 face_player = false
 spin_speed = 3.0
+nearest = 230.0
+farthest = 330.0
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

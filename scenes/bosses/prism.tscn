@@ -31,6 +31,7 @@ spawns_on_edge = false
 first_wave = 999
 face_player = false
 spin_speed = 1.1
+guard_time = 1.2
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

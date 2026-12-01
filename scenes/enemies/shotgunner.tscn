@@ -20,6 +20,8 @@ xp_value = 3
 gold_value = 4
 first_wave = 45
 intro_tip = "SHOTGUNNER: fires a spread"
+nearest = 200.0
+farthest = 300.0
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

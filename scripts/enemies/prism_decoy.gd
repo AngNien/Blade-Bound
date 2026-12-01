@@ -8,7 +8,7 @@ var source = null
 
 
 func think(_game, _dt: float, _speed_up: float) -> void:
-	if not is_instance_valid(source) or source.dead:
+	if is_gone(source):
 		dead = true
 		return
 	# Copy everything that could give it away.

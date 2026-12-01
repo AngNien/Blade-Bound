@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://bhwkoynbm7jmh"]
+[gd_scene load_steps=6 format=3 uid="uid://bhwkoynbm7jmh"]
 
 [ext_resource type="Script" uid="uid://1mlv8p6nbgql" path="res://scripts/enemies/overlord.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mini.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/enemies/components/dash_attack.gd" id="dash"]
+[ext_resource type="Script" path="res://scripts/enemies/components/front_shield.gd" id="shield"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 58.0
@@ -30,11 +32,7 @@ spawns_on_edge = false
 first_wave = 999
 face_player = false
 spin_speed = 0.5
-dash_speed = 950.0
-windup_time = 0.7
-dash_time = 0.5
-rest_time = 0.8
-line_length = 520.0
+guard_time = 1.5
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
@@ -107,3 +105,16 @@ text = "HP"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1, 0.2, 0.55, 1)
+
+[node name="DashAttack" type="Node" parent="."]
+script = ExtResource("dash")
+dash_speed = 950.0
+windup_time = 0.7
+dash_time = 0.5
+rest_time = 0.8
+line_length = 520.0
+
+[node name="FrontShield" type="Node" parent="."]
+script = ExtResource("shield")
+half_angle = 1.6
+turn_speed = 1.3

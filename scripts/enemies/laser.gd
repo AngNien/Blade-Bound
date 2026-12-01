@@ -1,5 +1,5 @@
 # Aims a beam, locks it, then fires along the whole line.
-extends Ennemy
+extends Kiter
 
 @export var aim_time := 1.3
 @export var lock_time := 0.5
@@ -14,10 +14,10 @@ func think(game, dt: float, speed_up: float) -> void:
 	if not started:
 		started = true
 		timer = aim_time + lock_time + 0.8
-	keep_distance(game, 300.0, 520.0, speed * speed_up * dt)
+	hold_distance(game, speed * speed_up * dt)
 	timer -= dt
 	if timer > lock_time:
-		aim_dir = (game.player.position - position).normalized()
+		aim_dir = direction_to_player(game)
 	if timer <= 0.0:
 		var end: Vector2 = position + aim_dir * 1400.0
 		game.beam_hit(position, end, beam_width)

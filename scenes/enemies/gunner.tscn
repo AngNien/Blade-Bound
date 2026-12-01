@@ -20,6 +20,8 @@ xp_value = 2
 gold_value = 2
 first_wave = 2
 intro_tip = "GUNNER: shoots from range"
+nearest = 250.0
+farthest = 380.0
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

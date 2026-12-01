@@ -1,4 +1,4 @@
-extends Ennemy
+extends Kiter
 
 @export var bullet_speed := 980.0
 @export var reload := 3.4
@@ -7,11 +7,11 @@ var aim_dir := Vector2.DOWN
 
 
 func think(game, dt: float, _speed_up: float) -> void:
-	keep_distance(game, 380.0, 560.0, speed * dt)
+	hold_distance(game, speed * dt)
 	cooldown -= dt
 	# The aim locks shortly before the shot, so a late blink dodges it.
 	if cooldown > 0.35:
-		aim_dir = (game.player.position - position).normalized()
+		aim_dir = direction_to_player(game)
 	if cooldown <= 0.0:
 		cooldown = reload
 		game.shoot(position, aim_dir * bullet_speed)
