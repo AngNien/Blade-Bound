@@ -192,6 +192,10 @@ func _ready() -> void:
 	audio.set_music(save.music)
 	ui.command.connect(_on_command)
 	online.score_failed.connect(_on_score_failed)
+	if save.recovery == "restored":
+		ui.notify("SAVE RESTORED", "Your save was damaged. A backup was loaded.")
+	elif save.recovery == "lost":
+		ui.notify("SAVE DAMAGED", "It could not be read, so a new one was started.")
 	blade.hide()
 	aim_preview.hide()
 	_set_state("title")

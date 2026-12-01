@@ -1,12 +1,39 @@
 extends Control
 
+const UpdateCheck := preload("res://scripts/online/update_check.gd")
+
 signal command(action: String, arg: String)
 
 var online
+var version_status := ""  # filled in once GitHub answers
+
+
+func _ready() -> void:
+	$UpdateCheck.checked.connect(_on_version_checked)
+	_show_version()
+
+
+func _show_version() -> void:
+	$Version.text = "v%s%s" % [UpdateCheck.current(), version_status]
+
+
+func _on_version_checked(status: String, version: String) -> void:
+	if status == "update":
+		$UpdateButton.text = "UPDATE AVAILABLE  •  v%s" % version
+		$UpdateButton.show()
+	else:
+		version_status = "  •  latest"
+		_show_version()
+
+
+# Opens the download page. The address is fixed in the game, never taken from
+# the reply.
+func _on_update_pressed() -> void:
+	OS.shell_open(UpdateCheck.RELEASES_PAGE)
 
 
 func refresh(game) -> void:
-	$Version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
+	_show_version()
 	var rank: int = game.save.rank()
 	var have: int = game.save.rank_progress()
 	var need: int = game.save.rank_cost(rank)

@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://digc26huhppb5"]
+[gd_scene load_steps=5 format=3 uid="uid://digc26huhppb5"]
 
 [ext_resource type="Script" uid="uid://cg12qtlif6tfl" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/online/update_check.gd" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
 bg_color = Color(1, 1, 1, 0.12)
@@ -125,11 +126,11 @@ theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 1, 1, 0.65)
 
 [node name="Version" type="Label" parent="."]
-offset_left = 500.0
+offset_left = 340.0
 offset_top = 1230.0
 offset_right = 700.0
 offset_bottom = 1264.0
-text = "v1.1"
+text = "v1.4.0"
 horizontal_alignment = 2
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 0.45)
@@ -143,6 +144,20 @@ focus_mode = 0
 text = "MORE"
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="UpdateButton" type="Button" parent="."]
+visible = false
+offset_left = 150.0
+offset_top = 1012.0
+offset_right = 570.0
+offset_bottom = 1068.0
+focus_mode = 0
+text = "UPDATE AVAILABLE"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.4, 1, 0.35, 1)
+
+[node name="UpdateCheck" type="HTTPRequest" parent="."]
+script = ExtResource("2")
 
 [node name="AccountButton" type="Button" parent="."]
 offset_left = 24.0
@@ -174,6 +189,7 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 0.65)
 
+[connection signal="pressed" from="UpdateButton" to="." method="_on_update_pressed"]
 [connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="ArmoryButton" to="." method="_on_armory_pressed"]
 [connection signal="pressed" from="UpgradesButton" to="." method="_on_upgrades_pressed"]

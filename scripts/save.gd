@@ -1,7 +1,14 @@
 extends RefCounted
 const PATH := "user://save.json"
 const OLD_PATH := "user://best.save"
+# Save protection: new data goes to TEMP_PATH first, and the save before it is
+# kept at BACKUP_PATH. A save that can't be read is set aside, not deleted.
+const TEMP_PATH := "user://save.json.tmp"
+const BACKUP_PATH := "user://save.backup.json"
+const DAMAGED_PATH := "user://save.damaged.json"
 
+# What read() had to do: "", "restored" or "lost". game.gd tells the player.
+var recovery := ""
 var gold := 0
 var best := 0
 var best_wave := 0
@@ -158,16 +165,51 @@ func choose_blade(id: String) -> bool:
 	return true
 
 
+# The contents of a save file, or an empty Dictionary if it can't be used.
+func _load_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	if typeof(json.data) != TYPE_DICTIONARY or not json.data.has("gold"):
+		return {}
+	return json.data
+
+
+# Finds the newest usable copy and puts it back in place if needed.
+func _load_newest() -> Dictionary:
+	var data := _load_file(PATH)
+	if not data.is_empty():
+		return data
+	var damaged := FileAccess.file_exists(PATH)
+	if damaged:
+		DirAccess.copy_absolute(PATH, DAMAGED_PATH)
+	# A complete temp file is newer than the backup: saving stopped just
+	# before it could take the main file's place.
+	data = _load_file(TEMP_PATH)
+	if not data.is_empty():
+		DirAccess.rename_absolute(TEMP_PATH, PATH)
+		recovery = "restored"
+		return data
+	data = _load_file(BACKUP_PATH)
+	if not data.is_empty():
+		DirAccess.copy_absolute(BACKUP_PATH, PATH)
+		recovery = "restored"
+		return data
+	if damaged:
+		recovery = "lost"
+	return {}
+
+
 func read() -> void:
-	if not FileAccess.file_exists(PATH):
+	var parsed := _load_newest()
+	if parsed.is_empty():
 		# Keep the best score from the first prototype.
-		if FileAccess.file_exists(OLD_PATH):
+		if not FileAccess.file_exists(PATH) and FileAccess.file_exists(OLD_PATH):
 			var old := FileAccess.open(OLD_PATH, FileAccess.READ)
 			if old:
 				best = old.get_32()
-		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	gold = int(parsed.get("gold", 0))
 	best = int(parsed.get("best", 0))
@@ -202,17 +244,35 @@ func read() -> void:
 	timed_best_kills = int(parsed.get("timed_best_kills", 0))
 
 
+# Never writes over the only good copy: if the game is closed at any moment,
+# at least one complete save is left on disk.
 func write() -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify({"gold": gold, "best": best, "best_wave": best_wave,
-			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
-			"sfx_volume": sfx_volume, "music_volume": music_volume, "shake_amount": shake_amount,
-			"flashes": flashes, "score_numbers": score_numbers,
-			"aim_sensitivity": aim_sensitivity, "aim_rotation": aim_rotation, "show_fps": show_fps,
-			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
-			"discovered_perks": discovered_perks,
-			"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
-			"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
-			"daily_streak": daily_streak, "timed_best": timed_best,
-			"timed_best_kills": timed_best_kills}))
+	var data := {"gold": gold, "best": best, "best_wave": best_wave,
+		"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
+		"sfx_volume": sfx_volume, "music_volume": music_volume, "shake_amount": shake_amount,
+		"flashes": flashes, "score_numbers": score_numbers,
+		"aim_sensitivity": aim_sensitivity, "aim_rotation": aim_rotation, "show_fps": show_fps,
+		"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
+		"discovered_perks": discovered_perks,
+		"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
+		"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
+		"daily_streak": daily_streak, "timed_best": timed_best,
+		"timed_best_kills": timed_best_kills}
+	var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("Could not save: %s" % error_string(FileAccess.get_open_error()))
+		return
+	file.store_string(JSON.stringify(data))
+	file.flush()
+	var error := file.get_error()
+	file.close()
+	# Reads it back before trusting it.
+	if error != OK or _load_file(TEMP_PATH).is_empty():
+		push_warning("Could not save: the new file is incomplete")
+		return
+	# A damaged main file must never replace a good backup.
+	if not _load_file(PATH).is_empty():
+		DirAccess.rename_absolute(PATH, BACKUP_PATH)
+	var renamed := DirAccess.rename_absolute(TEMP_PATH, PATH)
+	if renamed != OK:
+		push_warning("Could not save: %s" % error_string(renamed))
