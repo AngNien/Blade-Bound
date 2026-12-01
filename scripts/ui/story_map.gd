@@ -61,7 +61,7 @@ func _show_detail(game) -> void:
 	$Detail/LevelName.text = "%s  %s" % [selected, level["name"].to_upper()]
 	$Detail/Goal.text = Story.goal_text(level) if open else "Clear the stage before this one"
 	var picks: int = level["picks"]
-	$Detail/Picks.text = "Free power-ups: %d" % picks if picks > 0 else ""
+	$Detail/Picks.text = "Free power-ups: at least %d" % picks if picks > 0 else ""
 	var bonus: Array = level["bonus"]
 	for i in 2:
 		var label: Label = get_node("Detail/Bonus%d" % i)

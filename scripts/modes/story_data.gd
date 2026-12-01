@@ -6,7 +6,8 @@
 #            "hunt"    get "kills" kills from "pool" before "seconds" run out
 #            "boss"    beat "waves" (can be empty), then the boss in "boss"
 #   tier     difficulty, works like a wave number (enemy speed, boss rewards)
-#   picks    free power-ups chosen when the level starts
+#   picks    fewest free power-ups chosen when the level starts; Head Start
+#            counts toward it and is never added on top
 #   waves    each wave is text like "crawler:4 gunner:2" (names of files in scenes/enemies)
 #   pool     same format; the numbers are how often each one appears
 #   alive    most enemies at once (survive and hunt)

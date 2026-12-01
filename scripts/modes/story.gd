@@ -29,7 +29,9 @@ func _init(level_id: String = "1-1") -> void:
 
 func setup(game) -> void:
 	game.wave = level["tier"]
-	game.pending_levels += int(level["picks"])
+	# The level's picks are a minimum, not a bonus: it only tops up what the
+	# player already starts with (the Head Start talent).
+	game.pending_levels = maxi(game.pending_levels, int(level["picks"]))
 	time_left = float(level.get("seconds", 0))
 	game.banner = level["name"].to_upper()
 	game.banner_tip = Story.goal_text(level)
