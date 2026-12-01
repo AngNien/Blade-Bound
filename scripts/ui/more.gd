@@ -7,6 +7,10 @@ func refresh(_game) -> void:
 	pass
 
 
+func _on_perks_pressed() -> void:
+	command.emit("go", "perks")
+
+
 func _on_achievements_pressed() -> void:
 	command.emit("go", "achievements")
 

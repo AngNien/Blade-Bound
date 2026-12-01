@@ -4,6 +4,13 @@ extends Node
 
 const MAX_PERK := 10
 
+
+# Icons are in Assets/icons, named like "perk_shock.svg". "kind" is "perk",
+# "upgrade", "talent" or "blade".
+func icon(kind: String, id: String) -> Texture2D:
+	return load("res://Assets/icons/%s_%s.svg" % [kind, id])
+
+
 const BLADE_ORDER := ["aether", "viper", "phantom", "sunburst", "executioner",
 	"storm", "frost", "gravity", "twin", "reaper", "detonator"]
 const BLADES := {
@@ -52,7 +59,7 @@ const PERKS := {
 	"greed": {"name": "GREED", "desc": "+6% gold this run"},
 	"scholar": {"name": "SCHOLAR", "desc": "+5% XP this run"},
 	"momentum": {"name": "MOMENTUM", "desc": "Combo adds blade speed and range"},
-	"critical": {"name": "CRITICAL EDGE", "desc": "+5% double damage on tough foes"},
+	"critical": {"name": "DEEP CUT", "desc": "Wounded tough foes soon lose 1 more health. Faster each level"},
 	"longshot": {"name": "LONG SHOT", "desc": "Long blinks make a bigger shockwave"},
 	"ward": {"name": "WARDING PULSE", "desc": "Landing erases shots further away"},
 	"ghost": {"name": "GHOST STEP", "desc": "Longer invincibility after a hit"},

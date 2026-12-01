@@ -7,6 +7,7 @@ signal bought(id: String)
 
 func refresh(save) -> void:
 	var info: Dictionary = Data.TALENTS[talent_id]
+	$Icon.texture = Data.icon("talent", talent_id)
 	var owned: int = save.talent(talent_id)
 	$Title.text = "%s   %d/%d" % [info["name"], owned, info["max"]]
 	$Description.text = info["desc"]

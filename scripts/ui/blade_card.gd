@@ -7,6 +7,7 @@ signal chosen(id: String)
 
 func refresh(save) -> void:
 	var info: Dictionary = Data.BLADES[blade_id]
+	$Icon.texture = Data.icon("blade", blade_id)
 	$Title.text = info["name"]
 	$Title.add_theme_color_override("font_color", info["color"])
 	$Description.text = info["desc"]

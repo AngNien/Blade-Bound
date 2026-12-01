@@ -43,6 +43,8 @@ var rage := 1.0
 var guard := 0.0
 ## Bosses: seconds left in the current opening.
 var open_left := 0.0
+## Seconds until a Deep Cut wound takes 1 more health. 0 means no wound.
+var deep_cut := 0.0
 
 
 # Called right after instantiating, before the node enters the tree.

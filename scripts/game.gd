@@ -23,6 +23,9 @@ const GOLD := Color(1.0, 0.85, 0.3)
 @export var blade_radius := 14.0
 @export var min_drag := 24.0
 @export var max_drag := 240.0
+# A drag shorter than this always aims exactly where it points. Rotation
+# sensitivity applies to how much you turn once you have dragged this far.
+@export var aim_lock_drag := 60.0
 @export var min_range := 160.0
 @export var base_max_range := 700.0
 @export var base_blade_speed := 2400.0
@@ -90,6 +93,8 @@ var brief_id := "daily"
 # Where BACK leads from the account and friend screens.
 var account_back := "title"
 var friends_back := "account"
+# "more" or "pause": settings can be opened in the middle of a run.
+var settings_back := "more"
 # Story map selection and the dialogue being shown.
 var map_chapter := 0
 var map_level := "1-1"
@@ -120,6 +125,10 @@ var focus := 1.0
 var aiming := false
 var aim_start := Vector2.ZERO
 var aim_now := Vector2.ZERO
+var aim_locked := false
+var aim_anchor := 0.0  # drag angle when the lock distance was reached
+var aim_last := 0.0
+var aim_turned := 0.0  # how far the finger has turned since then
 var queued := Vector2.ZERO
 
 var flying := false
@@ -129,6 +138,7 @@ var blade_dir := Vector2.UP
 var throw_id := 0
 var throw_kills := 0
 var attack_id := 0
+var deep_cut_attack := -1
 
 var enemies: Array = []
 var newborn: Array = []
@@ -203,8 +213,10 @@ func _set_state(next: String) -> void:
 	queued = Vector2.ZERO
 	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements",
 			"modes", "story", "brief", "dialog", "account", "leaderboard", "friends",
-			"more", "credits"]:
-		_clear_world()
+			"more", "credits", "perks"]:
+		# Settings opened from the pause menu must keep the run alive.
+		if not (next == "settings" and settings_back == "pause"):
+			_clear_world()
 	ui.show_state(self)
 
 
@@ -289,8 +301,6 @@ func _on_command(action: String, arg: String) -> void:
 				audio.set_music(save.music)
 			elif arg == "sfx":
 				audio.sfx_on = save.sfx
-			elif arg == "vibration":
-				_vibrate(80)  # lets you feel that it is on
 			save.write()
 			ui.show_state(self)
 		"slider":
@@ -317,6 +327,8 @@ func _remember_back(next: String) -> void:
 		account_back = state
 	elif next == "friends" and state in ["account", "leaderboard"]:
 		friends_back = state
+	elif next == "settings" and state in ["more", "pause"]:
+		settings_back = state
 
 
 # ---------------------------------------------------------------- settings
@@ -327,12 +339,6 @@ func _apply_audio_settings() -> void:
 	# Restarts the music only when it was switched on or off.
 	if audio.music_on != save.music:
 		audio.set_music(save.music)
-
-
-# Only phones vibrate; this does nothing on a computer.
-func _vibrate(milliseconds: int) -> void:
-	if save.vibration:
-		Input.vibrate_handheld(milliseconds)
 
 
 # ---------------------------------------------------------------- modes and story
@@ -672,6 +678,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_release(event.position)
 	elif event is InputEventMouseMotion and aiming:
 		aim_now = event.position
+		_track_aim()
 
 
 func _press(at: Vector2) -> void:
@@ -684,14 +691,16 @@ func _press(at: Vector2) -> void:
 	aiming = true
 	aim_start = at
 	aim_now = at
+	aim_locked = false
 
 
 func _release(at: Vector2) -> void:
 	if state != "play" or not aiming:
 		return
 	aim_now = at
+	_track_aim()
 	aiming = false
-	var drag := aim_start - aim_now
+	var drag := _aim_drag()
 	if drag.length() < min_drag:
 		return
 	if not flying and cooldown <= 0.0:
@@ -700,6 +709,33 @@ func _release(at: Vector2) -> void:
 		queued = drag
 	else:
 		effects.text(player.position + Vector2(0, -45), "RECHARGING", Color(1, 1, 1, 0.8), 22)
+
+
+# Counts how far the finger turns around the point where the drag started.
+func _track_aim() -> void:
+	var drag := aim_start - aim_now
+	if drag.length() < min_drag:
+		# Back at the start: the next drag aims exactly again.
+		aim_locked = false
+		return
+	var angle := drag.angle()
+	if aim_locked:
+		# Added up step by step, so full turns never make the aim jump.
+		aim_turned += angle_difference(aim_last, angle)
+		aim_last = angle
+	elif drag.length() >= aim_lock_drag:
+		aim_locked = true
+		aim_anchor = angle
+		aim_last = angle
+		aim_turned = 0.0
+
+
+# The drag with rotation sensitivity applied. Its length never changes.
+func _aim_drag() -> Vector2:
+	var drag := aim_start - aim_now
+	if not aim_locked:
+		return drag
+	return Vector2.from_angle(aim_anchor + aim_turned * save.aim_rotation) * drag.length()
 
 
 func _max_range() -> float:
@@ -827,7 +863,7 @@ func _update_visuals() -> void:
 	player.visible = state in ["play", "perk", "pause"]
 	player.refresh(self)
 	if aiming and state == "play":
-		var drag := aim_start - aim_now
+		var drag := _aim_drag()
 		var points: Array = []
 		if drag.length() >= min_drag and not flying:
 			points = _build_path(player.position, drag, _range_for(drag), bounces())
@@ -861,6 +897,7 @@ func _simulate(dt: float, real: float) -> void:
 		_throw(drag)
 	waves.update_spawns(self, dt)
 	_update_enemies(dt)
+	_update_deep_cuts(dt)
 	_update_orbit(dt)
 	_update_trails(dt)
 	_update_bombs(dt)
@@ -1102,10 +1139,6 @@ func damage(e, id: int) -> void:
 		audio.play("block", 0.8)
 		return
 	e.hp -= 1
-	# Bosses lose exactly one health per opening.
-	if e.hp > 0 and not e.is_boss and randf() < 0.05 * perk("critical"):
-		e.hp -= 1
-		effects.text(e.position + Vector2(0, -105), "CRITICAL", GOLD, 28)
 	if e.hp > 0:
 		hitstop = 0.07
 		shake = maxf(shake, 11.0)
@@ -1116,6 +1149,7 @@ func damage(e, id: int) -> void:
 		if id == throw_id:
 			throw_kills += 1  # damaging a tough enemy counts as a hit
 		e.on_damaged(self)
+		_open_deep_cut(e, id)
 		return
 
 	e.dead = true
@@ -1166,7 +1200,6 @@ func damage(e, id: int) -> void:
 
 	e.on_death(self, id)
 	if e.is_boss:
-		_vibrate(150)
 		hitstop = 0.25
 		shake = 24.0
 		flash = 0.6
@@ -1183,6 +1216,32 @@ func damage(e, id: int) -> void:
 			var reach := 150.0 + 8.0 * perk("nova")
 			effects.ring(player.position, reach, VIOLET, 0.4)
 			_strike(player.position, reach, attack_id, false)
+
+
+# Deep Cut: a tough foe that survives a hit loses 1 more health a little later.
+# Bosses are immune, and the delayed damage never opens a new cut by itself.
+func _open_deep_cut(e, id: int) -> void:
+	if perk("critical") == 0 or e.is_boss or e.only_blade() or id == deep_cut_attack or e.deep_cut > 0.0:
+		return
+	e.deep_cut = 4.3 - 0.35 * perk("critical")  # 3.95 s down to 0.8 s
+	effects.text(e.position + Vector2(0, -112), "CUT", PINK, 24)
+
+
+func _update_deep_cuts(dt: float) -> void:
+	for e in enemies:
+		if e.dead or e.deep_cut <= 0.0:
+			continue
+		e.deep_cut -= dt
+		if e.deep_cut > 0.0:
+			continue
+		if e.is_armored(self):
+			e.deep_cut = 0.1  # waits until the foe can be hurt
+			continue
+		e.deep_cut = 0.0
+		attack_id += 1
+		deep_cut_attack = attack_id
+		effects.text(e.position + Vector2(0, -112), "DEEP CUT", PINK, 28)
+		damage(e, deep_cut_attack)
 
 
 func _zap(from: Vector2) -> void:
@@ -1243,6 +1302,7 @@ func _roll_choices() -> void:
 
 func _take_perk(id: String) -> void:
 	perks[id] = perk(id) + 1
+	_discover_perk(id)
 	if id == "aegis" and perks[id] == 1:
 		shields += 1
 	pending_levels -= 1
@@ -1255,6 +1315,15 @@ func _take_perk(id: String) -> void:
 	_set_state("play")
 	iframes = maxf(iframes, 1.0)
 	focus = 1.0
+
+
+# Test runs don't count, like achievements.
+func _discover_perk(id: String) -> void:
+	if debug_run or save.discovered_perks.has(id):
+		return
+	save.discovered_perks.append(id)
+	save.write()
+	ui.notify("NEW PERK DISCOVERED", "%s is in the Perk Codex" % Data.PERKS[id]["name"])
 
 
 # ---------------------------------------------------------------- spawning helpers
@@ -1422,7 +1491,6 @@ func _update_bullets(dt: float) -> void:
 func hurt() -> void:
 	if state != "play" or mode.finished or (invincible and OS.is_debug_build()):
 		return
-	_vibrate(120)
 	if shields > 0 or hp > 1:
 		var lost := "SHIELD BROKEN"
 		if shields > 0:

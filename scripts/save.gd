@@ -12,20 +12,22 @@ var sfx := true
 var music := false
 # Other settings. Amounts are multipliers: 1.0 is 100%.
 const SETTING_DEFAULTS := {"sfx": true, "music": false, "sfx_volume": 1.0, "music_volume": 1.0,
-	"shake_amount": 1.0, "flashes": true, "score_numbers": true, "vibration": true,
-	"aim_sensitivity": 1.0, "show_fps": false}
+	"shake_amount": 1.0, "flashes": true, "score_numbers": true,
+	"aim_sensitivity": 1.0, "aim_rotation": 1.0, "show_fps": false}
 var sfx_volume := 1.0
 var music_volume := 1.0
 var shake_amount := 1.0
 var flashes := true
 var score_numbers := true
-var vibration := true
 var aim_sensitivity := 1.0
+var aim_rotation := 1.0
 var show_fps := false
 var lifetime_xp := 0
 var talents := {}
 var stats := {}
 var unlocked: Array = []
+# Perks you have picked at least once. The codex reveals their effect.
+var discovered_perks: Array = []
 # Story: level id -> star bits. See modes/story.gd.
 var story_stars := {}
 var daily_date := ""
@@ -182,13 +184,14 @@ func read() -> void:
 	shake_amount = clampf(float(parsed.get("shake_amount", 1.0)), 0.0, 1.0)
 	flashes = bool(parsed.get("flashes", true))
 	score_numbers = bool(parsed.get("score_numbers", true))
-	vibration = bool(parsed.get("vibration", true))
 	aim_sensitivity = clampf(float(parsed.get("aim_sensitivity", 1.0)), 0.6, 1.6)
+	aim_rotation = clampf(float(parsed.get("aim_rotation", 1.0)), 0.5, 2.0)
 	show_fps = bool(parsed.get("show_fps", false))
 	lifetime_xp = int(parsed.get("lifetime_xp", 0))
 	talents = parsed.get("talents", {})
 	stats = parsed.get("stats", {})
 	unlocked = parsed.get("unlocked", [])
+	discovered_perks = parsed.get("discovered_perks", [])
 	story_stars = parsed.get("story_stars", {})
 	daily_date = str(parsed.get("daily_date", ""))
 	daily_best = int(parsed.get("daily_best", 0))
@@ -205,9 +208,10 @@ func write() -> void:
 		file.store_string(JSON.stringify({"gold": gold, "best": best, "best_wave": best_wave,
 			"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,
 			"sfx_volume": sfx_volume, "music_volume": music_volume, "shake_amount": shake_amount,
-			"flashes": flashes, "score_numbers": score_numbers, "vibration": vibration,
-			"aim_sensitivity": aim_sensitivity, "show_fps": show_fps,
+			"flashes": flashes, "score_numbers": score_numbers,
+			"aim_sensitivity": aim_sensitivity, "aim_rotation": aim_rotation, "show_fps": show_fps,
 			"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
+			"discovered_perks": discovered_perks,
 			"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
 			"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
 			"daily_streak": daily_streak, "timed_best": timed_best,

@@ -21,11 +21,21 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 56
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
+[node name="PerksButton" type="Button" parent="."]
+offset_left = 110.0
+offset_top = 330.0
+offset_right = 610.0
+offset_bottom = 440.0
+focus_mode = 0
+text = "PERK CODEX"
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
 [node name="AchievementsButton" type="Button" parent="."]
 offset_left = 110.0
-offset_top = 370.0
+offset_top = 470.0
 offset_right = 610.0
-offset_bottom = 490.0
+offset_bottom = 580.0
 focus_mode = 0
 text = "ACHIEVEMENTS"
 theme_override_font_sizes/font_size = 38
@@ -33,9 +43,9 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 
 [node name="SettingsButton" type="Button" parent="."]
 offset_left = 110.0
-offset_top = 520.0
+offset_top = 610.0
 offset_right = 610.0
-offset_bottom = 640.0
+offset_bottom = 720.0
 focus_mode = 0
 text = "SETTINGS"
 theme_override_font_sizes/font_size = 38
@@ -43,9 +53,9 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 
 [node name="CreditsButton" type="Button" parent="."]
 offset_left = 110.0
-offset_top = 670.0
+offset_top = 750.0
 offset_right = 610.0
-offset_bottom = 790.0
+offset_bottom = 860.0
 focus_mode = 0
 text = "CREDITS"
 theme_override_font_sizes/font_size = 38
@@ -61,6 +71,7 @@ text = "BACK"
 theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
+[connection signal="pressed" from="PerksButton" to="." method="_on_perks_pressed"]
 [connection signal="pressed" from="AchievementsButton" to="." method="_on_achievements_pressed"]
 [connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="CreditsButton" to="." method="_on_credits_pressed"]

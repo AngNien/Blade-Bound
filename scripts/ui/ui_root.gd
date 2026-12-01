@@ -8,7 +8,7 @@ signal command(action: String, arg: String)
 	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver,
 	"modes": $ModeSelect, "brief": $ModeBrief, "story": $StoryMap, "dialog": $StoryDialog,
 	"account": $Account, "leaderboard": $Leaderboard, "friends": $Friends,
-	"more": $More, "credits": $Credits}
+	"more": $More, "credits": $Credits, "perks": $PerkCodex}
 
 
 func _ready() -> void:

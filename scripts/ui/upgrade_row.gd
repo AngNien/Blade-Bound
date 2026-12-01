@@ -7,6 +7,7 @@ signal bought(id: String)
 
 func refresh(save) -> void:
 	var info: Dictionary = Data.UPGRADES[upgrade_id]
+	$Icon.texture = Data.icon("upgrade", upgrade_id)
 	var owned: int = save.level_of(upgrade_id)
 	var maxed: bool = owned >= info["max"]
 	$Title.text = "%s   %d/%d" % [info["name"], owned, info["max"]]

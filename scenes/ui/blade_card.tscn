@@ -1,11 +1,22 @@
-[gd_scene load_steps=2 format=3 uid="uid://dwp80l4qvknjm"]
+[gd_scene load_steps=3 format=3 uid="uid://dwp80l4qvknjm"]
 
 [ext_resource type="Script" uid="uid://bvkiuxjtkvx6q" path="res://scripts/ui/blade_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/icons/blade_aether.svg" id="icon"]
 
 [node name="BladeCard" type="Panel"]
 script = ExtResource("1")
 custom_minimum_size = Vector2(620, 180)
 mouse_filter = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 46.0
+offset_top = 98.0
+offset_right = 118.0
+offset_bottom = 170.0
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="."]
 offset_left = 0.0

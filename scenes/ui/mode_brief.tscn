@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/mode_brief.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/leaderboard_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rule_row.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/blade_banner.tscn" id="4"]
 
 [node name="ModeBrief" type="Control"]
 script = ExtResource("1")
@@ -47,25 +49,29 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
-[node name="Box" type="Panel" parent="."]
+[node name="Info" type="VBoxContainer" parent="."]
 offset_left = 60.0
 offset_top = 390.0
 offset_right = 660.0
 offset_bottom = 810.0
 mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
 
-[node name="Rules" type="Label" parent="Box"]
-offset_left = 30.0
-offset_top = 20.0
-offset_right = 570.0
-offset_bottom = 400.0
-mouse_filter = 2
-text = "Rules"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+[node name="Rule1" parent="Info" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Rule2" parent="Info" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Rule3" parent="Info" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Rule4" parent="Info" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="BladeBanner" parent="Info" instance=ExtResource("4")]
+layout_mode = 2
 
 [node name="Record" type="Label" parent="."]
 offset_left = 60.0
