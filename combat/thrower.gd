@@ -157,7 +157,7 @@ static func update_blade(dt: float) -> void:
 static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 	Field.effects.slash(from, to, Stats.blade_color(), 9.0, 0.22)
 	if Stats.blade_id() == "viper" or Run.perk("venom") > 0:
-		var trail = TrailScene.instantiate()
+		var trail = Field.TrailScene.instantiate()
 		Field.trail_layer.add_child(trail)
 		trail.setup(from, to)
 		if Stats.blade_id() != "viper":
