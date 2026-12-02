@@ -1,0 +1,65 @@
+[gd_scene load_steps=4 format=3 uid="uid://bis7nkchaw617"]
+
+[ext_resource type="Script" uid="uid://dv71a5hqosmd1" path="res://enemies/splitter.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://cyglqctkr3ckv" path="res://enemies/mini.tscn" id="2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 26.0
+
+[node name="Splitter" type="Area2D"]
+script = ExtResource("1")
+child_scene = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(0.35, 1, 0.65, 1)
+max_hp = 1
+speed = 68.0
+points = 25
+xp_value = 2
+gold_value = 2
+first_wave = 10
+intro_tip = "SPLITTER: breaks into two"
+face_player = false
+spin_speed = 1.0
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(0.35, 1, 0.65, 0.16)
+polygon = PackedVector2Array(39, 0, 31.55, 22.92, 12.05, 37.09, -12.05, 37.09, -31.55, 22.92, -39, 0, -31.55, -22.92, -12.05, -37.09, 12.05, -37.09, 31.55, -22.92)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(0.35, 1, 0.65, 0.35)
+polygon = PackedVector2Array(26, 0, 13, 22.52, -13, 22.52, -26, 0, -13, -22.52, 13, -22.52)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(26, 0, 13, 22.52, -13, 22.52, -26, 0, -13, -22.52, 13, -22.52, 26, 0)
+width = 3.0
+default_color = Color(0.35, 1, 0.65, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(31, 0, 29.94, 8.02, 26.85, 15.5, 21.92, 21.92, 15.5, 26.85, 8.02, 29.94, 0, 31, -8.02, 29.94, -15.5, 26.85, -21.92, 21.92, -26.85, 15.5, -29.94, 8.02, -31, 0, -29.94, -8.02, -26.85, -15.5, -21.92, -21.92, -15.5, -26.85, -8.02, -29.94, 0, -31, 8.02, -29.94, 15.5, -26.85, 21.92, -21.92, 26.85, -15.5, 29.94, -8.02, 31, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="EyeL" type="Polygon2D" parent="Visual"]
+color = Color(0.35, 1, 0.65, 1)
+polygon = PackedVector2Array(-3, 0, -4.46, 3.54, -8, 5, -11.54, 3.54, -13, 0, -11.54, -3.54, -8, -5, -4.46, -3.54)
+
+[node name="EyeR" type="Polygon2D" parent="Visual"]
+color = Color(0.35, 1, 0.65, 1)
+polygon = PackedVector2Array(13, 0, 11.54, 3.54, 8, 5, 4.46, 3.54, 3, 0, 4.46, -3.54, 8, -5, 11.54, -3.54)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(37, 0, 35.74, 9.58, 32.04, 18.5, 26.16, 26.16, 18.5, 32.04, 9.58, 35.74, 0, 37, -9.58, 35.74, -18.5, 32.04, -26.16, 26.16, -32.04, 18.5, -35.74, 9.58, -37, 0, -35.74, -9.58, -32.04, -18.5, -26.16, -26.16, -18.5, -32.04, -9.58, -35.74, 0, -37, 9.58, -35.74, 18.5, -32.04, 26.16, -26.16, 32.04, -18.5, 35.74, -9.58, 37, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

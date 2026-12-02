@@ -1,0 +1,141 @@
+[gd_scene load_steps=3 format=3 uid="uid://cbpvclngk8and"]
+
+[ext_resource type="Script" uid="uid://j7ha2e2cgqmv" path="res://ui/upgrades/upgrades.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/upgrades/upgrade_row.tscn" id="2"]
+
+[node name="Upgrades" type="Control"]
+script = ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 2
+color = Color(0.02, 0, 0.06, 0.88)
+
+[node name="Gold" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 106.0
+offset_right = 720.0
+offset_bottom = 146.0
+text = "GOLD  0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="Rows" type="VBoxContainer" parent="."]
+offset_left = 30.0
+offset_top = 162.0
+offset_right = 690.0
+offset_bottom = 1152.0
+theme_override_constants/separation = 9
+
+[node name="FocusRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "focus"
+
+[node name="Description" parent="Rows/FocusRow"]
+text = "+5% focus duration"
+
+[node name="SlowRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "slow"
+
+[node name="Description" parent="Rows/SlowRow"]
+text = "+5% stronger slow motion"
+
+[node name="VitalityRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "vitality"
+
+[node name="Description" parent="Rows/VitalityRow"]
+text = "5 more for +1 max health"
+
+[node name="RegenRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "regen"
+
+[node name="Description" parent="Rows/RegenRow"]
+text = "Heals over time; faster per level"
+
+[node name="RechargeRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "recharge"
+
+[node name="Description" parent="Rows/RechargeRow"]
+text = "+5% focus refill"
+
+[node name="SpeedRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "speed"
+
+[node name="Description" parent="Rows/SpeedRow"]
+text = "+2% blade speed"
+
+[node name="ReachRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "reach"
+
+[node name="Description" parent="Rows/ReachRow"]
+text = "+2% throw range"
+
+[node name="RecoverRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "recover"
+
+[node name="Description" parent="Rows/RecoverRow"]
+text = "-2% miss recharge time"
+
+[node name="GoldRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "gold"
+
+[node name="Description" parent="Rows/GoldRow"]
+text = "+5% gold"
+
+[node name="XpRow" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+upgrade_id = "xp"
+
+[node name="Description" parent="Rows/XpRow"]
+text = "+3% XP"
+
+[node name="BackButton" type="Button" parent="."]
+offset_left = 210.0
+offset_top = 1175.0
+offset_right = 510.0
+offset_bottom = 1255.0
+focus_mode = 0
+text = "BACK"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="UpgradesTab" type="Button" parent="."]
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 355.0
+offset_bottom = 100.0
+focus_mode = 0
+text = "UPGRADES"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="TalentsTab" type="Button" parent="."]
+offset_left = 365.0
+offset_top = 28.0
+offset_right = 680.0
+offset_bottom = 100.0
+focus_mode = 0
+text = "TALENTS"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+modulate = Color(1, 1, 1, 0.45)
+
+[connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="TalentsTab" to="." method="_on_tab_pressed"]

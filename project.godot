@@ -13,22 +13,22 @@ config_version=5
 config/name="BladeBound: Blink & Strike"
 config/description="A one-finger arena game made in Godot. You throw a blade, teleport to where it lands, and the landing kills whatever is standing there. Survive waves, beat bosses, unlock new blades."
 config/version="1.4.0"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://main/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="uid://cxxlyhpm4i5wl"
 
 [autoload]
 
-Data="*res://scripts/data.gd"
-Story="*res://scripts/modes/story_data.gd"
+Data="*res://core/data.gd"
+Story="*res://modes/story_data.gd"
 Talo="*res://addons/talo/talo_manager.gd"
-Save="*res://scripts/save.gd"
-Audio="*res://scenes/audio.tscn"
-Online="*res://scripts/online/online.gd"
-Run="*res://scripts/core/run.gd"
-Field="*res://scripts/core/field.gd"
-Tuning="*res://scenes/tuning.tscn"
-TestOptions="*res://scenes/test_options.tscn"
+Save="*res://core/save.gd"
+Audio="*res://audio/audio.tscn"
+Online="*res://online/online.gd"
+Run="*res://core/run.gd"
+Field="*res://core/field.gd"
+Tuning="*res://core/tuning.tscn"
+TestOptions="*res://core/test_options.tscn"
 
 [debug]
 
@@ -49,7 +49,7 @@ enabled=PackedStringArray("res://addons/talo/plugin.cfg")
 
 [gui]
 
-theme/custom="res://theme.tres"
+theme/custom="res://ui/theme.tres"
 
 [rendering]
 

@@ -1,0 +1,73 @@
+[gd_scene load_steps=14 format=3 uid="uid://5qcm5wre150j"]
+
+[ext_resource type="Script" uid="uid://c5kywhmwmorrn" path="res://audio/audio.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://dsxr4m0iognwj" path="res://audio/throw.wav" id="2"]
+[ext_resource type="AudioStream" uid="uid://n8b6febmjv7g" path="res://audio/land.wav" id="3"]
+[ext_resource type="AudioStream" uid="uid://cpaog5cpi0cvs" path="res://audio/kill.wav" id="4"]
+[ext_resource type="AudioStream" uid="uid://crgm064r8u6o2" path="res://audio/boom.wav" id="5"]
+[ext_resource type="AudioStream" uid="uid://b4agedefwx4ji" path="res://audio/block.wav" id="6"]
+[ext_resource type="AudioStream" uid="uid://cxy43ephii7qf" path="res://audio/shoot.wav" id="7"]
+[ext_resource type="AudioStream" uid="uid://bomvygts5ww4w" path="res://audio/level.wav" id="8"]
+[ext_resource type="AudioStream" uid="uid://dy0ioswwe26ac" path="res://audio/die.wav" id="9"]
+[ext_resource type="AudioStream" uid="uid://j8kyj2tyeeql" path="res://audio/warning.wav" id="10"]
+[ext_resource type="AudioStream" uid="uid://c5f0gfyvu212e" path="res://audio/music_theme.wav" id="11"]
+[ext_resource type="AudioStream" uid="uid://c2lrsijhpjqiq" path="res://audio/music_intensity.wav" id="12"]
+[ext_resource type="AudioStream" uid="uid://b4yluvc6uygxq" path="res://audio/music_boss.wav" id="13"]
+
+[node name="Audio" type="Node"]
+script = ExtResource("1")
+
+[node name="Throw" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+volume_db = -4.0
+max_polyphony = 3
+
+[node name="Land" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -3.0
+max_polyphony = 3
+
+[node name="Kill" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -3.0
+max_polyphony = 6
+
+[node name="Boom" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -2.0
+max_polyphony = 4
+
+[node name="Block" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+volume_db = -5.0
+max_polyphony = 3
+
+[node name="Shoot" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+volume_db = -6.0
+max_polyphony = 4
+
+[node name="Level" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+volume_db = -4.0
+max_polyphony = 3
+
+[node name="Die" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9")
+volume_db = -1.0
+
+[node name="Warning" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10")
+volume_db = -1.0
+
+[node name="MusicTheme" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11")
+volume_db = -11.0
+
+[node name="MusicIntensity" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12")
+volume_db = -60.0
+
+[node name="MusicBoss" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13")
+volume_db = -11.0

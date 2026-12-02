@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=3 uid="uid://bch62xx0xlnoq"]
+
+[ext_resource type="Script" uid="uid://c6hsjdfdh3rny" path="res://enemies/orbiter.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 17.0
+
+[node name="Orbiter" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(0.95, 0.5, 1, 1)
+max_hp = 1
+speed = 170.0
+points = 40
+xp_value = 3
+gold_value = 4
+first_wave = 51
+intro_tip = "ORBITER: it circles you"
+face_player = false
+spin_speed = 5.0
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.5, 1, 0.16)
+polygon = PackedVector2Array(25.5, 0, 22.08, 12.75, 12.75, 22.08, 0, 25.5, -12.75, 22.08, -22.08, 12.75, -25.5, 0, -22.08, -12.75, -12.75, -22.08, 0, -25.5, 12.75, -22.08, 22.08, -12.75)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.5, 1, 0.35)
+polygon = PackedVector2Array(17, 0, 14.72, 8.5, 8.5, 14.72, 0, 17, -8.5, 14.72, -14.72, 8.5, -17, 0, -14.72, -8.5, -8.5, -14.72, 0, -17, 8.5, -14.72, 14.72, -8.5)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(17, 0, 14.72, 8.5, 8.5, 14.72, 0, 17, -8.5, 14.72, -14.72, 8.5, -17, 0, -14.72, -8.5, -8.5, -14.72, 0, -17, 8.5, -14.72, 14.72, -8.5, 17, 0)
+width = 3.0
+default_color = Color(0.95, 0.5, 1, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(22, 0, 21.25, 5.69, 19.05, 11, 15.56, 15.56, 11, 19.05, 5.69, 21.25, 0, 22, -5.69, 21.25, -11, 19.05, -15.56, 15.56, -19.05, 11, -21.25, 5.69, -22, 0, -21.25, -5.69, -19.05, -11, -15.56, -15.56, -11, -19.05, -5.69, -21.25, 0, -22, 5.69, -21.25, 11, -19.05, 15.56, -15.56, 19.05, -11, 21.25, -5.69, 22, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.5, 1, 1)
+polygon = PackedVector2Array(5.1, 0, -2.55, 4.42, -2.55, -4.42)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(28, 0, 27.05, 7.25, 24.25, 14, 19.8, 19.8, 14, 24.25, 7.25, 27.05, 0, 28, -7.25, 27.05, -14, 24.25, -19.8, 19.8, -24.25, 14, -27.05, 7.25, -28, 0, -27.05, -7.25, -24.25, -14, -19.8, -19.8, -14, -24.25, -7.25, -27.05, 0, -28, 7.25, -27.05, 14, -24.25, 19.8, -19.8, 24.25, -14, 27.05, -7.25, 28, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)

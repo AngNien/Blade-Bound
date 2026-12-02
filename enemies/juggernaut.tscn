@@ -1,0 +1,57 @@
+[gd_scene load_steps=3 format=3 uid="uid://24kv1okwqml6"]
+
+[ext_resource type="Script" uid="uid://teby2528afpq" path="res://enemies/juggernaut.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 32.0
+
+[node name="Juggernaut" type="Area2D"]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+burst_color = Color(0.9, 0.3, 0.15, 1)
+max_hp = 3
+speed = 45.0
+points = 90
+xp_value = 6
+gold_value = 10
+first_wave = 100
+intro_tip = "JUGGERNAUT: three hits"
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.3, 0.15, 0.16)
+polygon = PackedVector2Array(48, 0, 38.83, 28.21, 14.83, 45.65, -14.83, 45.65, -38.83, 28.21, -48, 0, -38.83, -28.21, -14.83, -45.65, 14.83, -45.65, 38.83, -28.21)
+
+[node name="Fill" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.3, 0.15, 0.35)
+polygon = PackedVector2Array(32, 0, 16, 27.71, -16, 27.71, -32, 0, -16, -27.71, 16, -27.71)
+
+[node name="Outline" type="Line2D" parent="Visual"]
+points = PackedVector2Array(32, 0, 16, 27.71, -16, 27.71, -32, 0, -16, -27.71, 16, -27.71, 32, 0)
+width = 3.0
+default_color = Color(0.9, 0.3, 0.15, 1)
+antialiased = true
+
+[node name="FrostRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(37, 0, 35.74, 9.58, 32.04, 18.5, 26.16, 26.16, 18.5, 32.04, 9.58, 35.74, 0, 37, -9.58, 35.74, -18.5, 32.04, -26.16, 26.16, -32.04, 18.5, -35.74, 9.58, -37, 0, -35.74, -9.58, -32.04, -18.5, -26.16, -26.16, -18.5, -32.04, -9.58, -35.74, 0, -37, 9.58, -35.74, 18.5, -32.04, 26.16, -26.16, 32.04, -18.5, 35.74, -9.58, 37, 0)
+width = 2.0
+default_color = Color(0.6, 0.85, 1, 0.7)
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.3, 0.15, 1)
+polygon = PackedVector2Array(9.6, 0, 4.8, 8.31, -4.8, 8.31, -9.6, 0, -4.8, -8.31, 4.8, -8.31)
+
+[node name="BuffRing" type="Line2D" parent="."]
+visible = false
+points = PackedVector2Array(43, 0, 41.53, 11.13, 37.24, 21.5, 30.41, 30.41, 21.5, 37.24, 11.13, 41.53, 0, 43, -11.13, 41.53, -21.5, 37.24, -30.41, 30.41, -37.24, 21.5, -41.53, 11.13, -43, 0, -41.53, -11.13, -37.24, -21.5, -30.41, -30.41, -21.5, -37.24, -11.13, -41.53, 0, -43, 11.13, -41.53, 21.5, -37.24, 30.41, -30.41, 37.24, -21.5, 41.53, -11.13, 43, 0)
+width = 3.0
+default_color = Color(0.4, 1, 0.5, 0.9)
