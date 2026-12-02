@@ -10,16 +10,16 @@ func _ready() -> void:
 		card.picked.connect(_on_picked)
 
 
-func refresh(game) -> void:
-	$RerollButton.visible = game.rerolls > 0
-	$RerollButton.text = "REROLL (%d)" % game.rerolls
+func refresh(_game) -> void:
+	$RerollButton.visible = Run.rerolls > 0
+	$RerollButton.text = "REROLL (%d)" % Run.rerolls
 	$RerollButton.disabled = true
 	var cards := $Cards.get_children()
 	for i in cards.size():
-		cards[i].visible = i < game.choices.size()
+		cards[i].visible = i < Run.choices.size()
 		if cards[i].visible:
-			var id: String = game.choices[i]
-			cards[i].refresh(id, game.perk(id))
+			var id: String = Run.choices[i]
+			cards[i].refresh(id, Run.perk(id))
 			cards[i].disabled = true
 	# A short delay stops accidental picks.
 	if delay:

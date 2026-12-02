@@ -8,10 +8,10 @@ func _ready() -> void:
 		card.chosen.connect(_on_chosen)
 
 
-func refresh(game) -> void:
-	$Gold.text = "GOLD  %d" % game.save.gold
+func refresh(_game) -> void:
+	$Gold.text = "GOLD  %d" % Save.gold
 	for card in $Scroll/Cards.get_children():
-		card.refresh(game.save)
+		card.refresh(Save)
 
 
 func _on_chosen(id: String) -> void:

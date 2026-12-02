@@ -4,6 +4,6 @@ extends Ennemy
 @export var weave_speed := 190.0
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	var dir := direction_to_player(game)
+func think(dt: float, speed_up: float) -> void:
+	var dir := direction_to_player()
 	position += (dir * speed * speed_up + dir.orthogonal() * sin(age * 5.0) * weave_speed) * dt

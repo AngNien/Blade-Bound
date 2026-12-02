@@ -7,9 +7,9 @@ extends Chaser
 var arena := Rect2()
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	arena = game.ARENA.grow(-radius)
-	super(game, dt, speed_up)
+func think(dt: float, speed_up: float) -> void:
+	arena = Arena.RECT.grow(-radius)
+	super(dt, speed_up)
 	get_node("ReadyRing").visible = charge <= 0.0
 
 

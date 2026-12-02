@@ -8,11 +8,11 @@ func _ready() -> void:
 		row.bought.connect(_on_bought)
 
 
-func refresh(game) -> void:
-	$Gold.text = "GOLD  %d" % game.save.gold
+func refresh(_game) -> void:
+	$Gold.text = "GOLD  %d" % Save.gold
 	for row in $Rows.get_children():
-		row.refresh(game.save)
-	var points: int = game.save.points_free()
+		row.refresh(Save)
+	var points: int = Save.points_free()
 	$TalentsTab.text = "TALENTS (%d)" % points if points > 0 else "TALENTS"
 
 

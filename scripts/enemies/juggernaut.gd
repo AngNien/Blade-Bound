@@ -5,5 +5,5 @@ extends Ennemy
 @export var top_speed := 165.0
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	chase(game, dt, minf(speed + age * acceleration, top_speed) * speed_up)
+func think(dt: float, speed_up: float) -> void:
+	chase(dt, minf(speed + age * acceleration, top_speed) * speed_up)

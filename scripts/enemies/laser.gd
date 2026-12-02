@@ -10,19 +10,19 @@ var timer := 0.0
 var started := false
 
 
-func think(game, dt: float, speed_up: float) -> void:
+func think(dt: float, speed_up: float) -> void:
 	if not started:
 		started = true
 		timer = aim_time + lock_time + 0.8
-	hold_distance(game, speed * speed_up * dt)
+	hold_distance(speed * speed_up * dt)
 	timer -= dt
 	if timer > lock_time:
-		aim_dir = direction_to_player(game)
+		aim_dir = direction_to_player()
 	if timer <= 0.0:
 		var end: Vector2 = position + aim_dir * 1400.0
-		game.beam_hit(position, end, beam_width)
-		game.effects.slash(position, end, burst_color, 24.0, 0.25)
-		game.audio.play("shoot", 0.45)
+		Field.beam_hit(position, end, beam_width)
+		Field.effects.slash(position, end, burst_color, 24.0, 0.25)
+		Audio.play("shoot", 0.45)
 		timer = aim_time + lock_time + 1.4
 	var alpha := 0.0
 	if timer <= aim_time + lock_time:

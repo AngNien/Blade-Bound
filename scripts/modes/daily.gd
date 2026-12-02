@@ -1,6 +1,7 @@
 # One challenge per calendar day. The date picks the blade, two rules, the free
 # power-ups, the enemies in every wave and the bosses, so retries are the same.
 extends Mode
+class_name DailyMode
 
 ## Reaching this wave clears the day: bonus gold (once a day) and streak.
 const GOAL_WAVE := 10
@@ -78,14 +79,14 @@ func forced_blade() -> String:
 	return blade
 
 
-func setup(game) -> void:
+func setup() -> void:
 	for perk_id in start_perks:
-		game.perks[perk_id] = game.perk(perk_id) + 1
+		Run.perks[perk_id] = Run.perk(perk_id) + 1
 	if start_perks.has("aegis"):
-		game.shields += 1
+		Run.shields += 1
 	if has_mod("guard"):
-		game.shields += 2
-	var count: int = game.waves.bosses.size()
+		Run.shields += 2
+	var count: int = Field.waves.bosses.size()
 	boss_order = range(count)
 	var rng := _rng("bosses")
 	# The first boss of the day is always one of the first four.
@@ -98,44 +99,44 @@ func setup(game) -> void:
 
 
 # The same day and player level always offer the same shuffled order.
-func shuffle_pool(game, pool: Array) -> void:
-	var rng := _rng("perks|%d|%d" % [game.level, game.pending_levels])
+func shuffle_pool(pool: Array) -> void:
+	var rng := _rng("perks|%d|%d" % [Run.level, Run.pending_levels])
 	_seeded_shuffle(rng, pool)
 
 
-func update(game, dt: float, _real: float) -> void:
-	if not has_mod("bombs") or game.enemies.is_empty():
+func update(dt: float, _real: float) -> void:
+	if not has_mod("bombs") or Field.enemies.is_empty():
 		return
 	bomb_timer -= dt
 	if bomb_timer <= 0.0:
 		bomb_timer = BOMB_EVERY
-		game.add_bomb(game.player.position, 1.3, game.bomb_radius, false)
+		Field.add_bomb(Field.player.position, 1.3, Tuning.bomb_radius, false)
 
 
-func update_waves(game, dt: float) -> void:
-	if not game.enemies.is_empty() or not game.newborn.is_empty() or not game.waves.markers.is_empty():
+func update_waves(dt: float) -> void:
+	if not Field.enemies.is_empty() or not Field.newborn.is_empty() or not Field.waves.markers.is_empty():
 		return
 	gap -= dt
 	if gap > 0.0:
 		return
 	gap = 0.7
 	if daily_wave > 0:
-		game.gain_gold(3.0 + daily_wave)
+		Run.gain_gold(3.0 + daily_wave)
 	daily_wave += 1
-	game.wave = daily_wave
-	game.audio.set_intensity(clampf((daily_wave - 1) / 8.0, 0.0, 1.0))
-	game.banner = "WAVE %d" % daily_wave
-	game.banner_tip = ""
-	game.banner_time = 1.6
+	Run.wave = daily_wave
+	Audio.set_intensity(clampf((daily_wave - 1) / 8.0, 0.0, 1.0))
+	Run.banner = "WAVE %d" % daily_wave
+	Run.banner_tip = ""
+	Run.banner_time = 1.6
 	if daily_wave == GOAL_WAVE + 1:
-		game.banner_tip = "Day cleared! Now push your score"
-		game.banner_time = 3.0
-	_send_wave(game)
+		Run.banner_tip = "Day cleared! Now push your score"
+		Run.banner_time = 3.0
+	_send_wave()
 
 
-func _send_wave(game) -> void:
+func _send_wave() -> void:
 	var rng := _rng("wave|%d" % daily_wave)
-	var waves = game.waves
+	var waves = Field.waves
 	var elite := 0.0
 	if has_mod("elites"):
 		elite = 0.3
@@ -145,13 +146,13 @@ func _send_wave(game) -> void:
 		var number: int = daily_wave / BOSS_EVERY - 1
 		var scene: PackedScene = waves.bosses[boss_order[number % boss_order.size()]]
 		var sample = scene.instantiate()
-		game.show_boss_warning(sample, boss_cycle(game))
+		Run.show_boss_warning(sample, boss_cycle())
 		sample.free()
-		waves.queue(game, scene, 3.0, 0.0, _rng("spawn|%d|boss" % daily_wave))
+		waves.queue(scene, 3.0, 0.0, _rng("spawn|%d|boss" % daily_wave))
 		for i in mini(number + 1, 4):
-			waves.queue(game, waves.roster[0], 4.0 + i * 0.5, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
+			waves.queue(waves.roster[0], 4.0 + i * 0.5, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
 		return
-	game.audio.set_boss_music(false)
+	Audio.set_boss_music(false)
 	# Enemy types unlock three times faster than in endless mode.
 	var open: Array = waves.unlocked_types(daily_wave * 3)
 	var count := mini(3 + daily_wave, 16)
@@ -172,28 +173,28 @@ func _send_wave(game) -> void:
 	for i in count:
 		var delay: float = i * 0.15 + (2.8 if i > count / 2 else 0.0)
 		# Each spawn has its own seed, so one retry-dependent position can't shift the rest.
-		waves.queue(game, scenes[i], delay, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
+		waves.queue(scenes[i], delay, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
 
 
-func boss_cycle(_game) -> int:
+func boss_cycle() -> int:
 	if boss_order.is_empty():
 		return 0
 	return (daily_wave / BOSS_EVERY - 1) / boss_order.size()
 
 
 # Send only "day": the daily board keeps one best score per set of props.
-func online_entry(game) -> Dictionary:
-	return {"mode": "daily", "score": game.score, "props": {"day": date}}
+func online_entry() -> Dictionary:
+	return {"mode": "daily", "score": Run.score, "props": {"day": date}}
 
 
-func bank(game) -> void:
-	var save = game.save
+func bank() -> void:
+	var save = Save
 	if save.daily_date != date:
 		save.daily_date = date
 		save.daily_best = 0
 		save.daily_best_wave = 0
-	game.new_best = game.score > save.daily_best
-	save.daily_best = maxi(save.daily_best, game.score)
+	Run.new_best = Run.score > save.daily_best
+	save.daily_best = maxi(save.daily_best, Run.score)
 	save.daily_best_wave = maxi(save.daily_best_wave, daily_wave)
 	if daily_wave > GOAL_WAVE and save.daily_cleared != date:
 		first_clear_today = true
@@ -203,23 +204,23 @@ func bank(game) -> void:
 		save.gold += reward_gold
 
 
-func hud_goal(_game) -> String:
+func hud_goal() -> String:
 	if daily_wave > GOAL_WAVE:
 		return "DAILY  •  CLEARED"
 	return "DAILY  •  BEAT WAVE %d" % GOAL_WAVE
 
 
-func results(game) -> Dictionary:
-	var info := super(game)
-	if game.debug_run:
+func results() -> Dictionary:
+	var info := super()
+	if Run.debug_run:
 		info["best"] = "TEST RUN"
-	elif game.new_best:
+	elif Run.new_best:
 		info["best"] = "NEW BEST TODAY!"
 	else:
-		info["best"] = "TODAY'S BEST  %d" % game.save.daily_best
-	info["stats"] = "Wave %d   •   %d kills   •   Level %d" % [daily_wave, game.kills, game.level]
+		info["best"] = "TODAY'S BEST  %d" % Save.daily_best
+	info["stats"] = "Wave %d   •   %d kills   •   Level %d" % [daily_wave, Run.kills, Run.level]
 	if first_clear_today:
-		info["detail"] = "DAILY CLEARED!  Streak: %d" % game.save.daily_streak
+		info["detail"] = "DAILY CLEARED!  Streak: %d" % Save.daily_streak
 	elif daily_wave <= GOAL_WAVE:
 		info["detail"] = "Beat wave %d to clear today" % GOAL_WAVE
 	return info

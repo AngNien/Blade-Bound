@@ -22,6 +22,13 @@ config/icon="uid://cxxlyhpm4i5wl"
 Data="*res://scripts/data.gd"
 Story="*res://scripts/modes/story_data.gd"
 Talo="*res://addons/talo/talo_manager.gd"
+Save="*res://scripts/save.gd"
+Audio="*res://scenes/audio.tscn"
+Online="*res://scripts/online/online.gd"
+Run="*res://scripts/core/run.gd"
+Field="*res://scripts/core/field.gd"
+Tuning="*res://scenes/tuning.tscn"
+TestOptions="*res://scenes/test_options.tscn"
 
 [debug]
 

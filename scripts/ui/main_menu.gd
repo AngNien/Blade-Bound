@@ -1,6 +1,5 @@
 extends Control
 
-const UpdateCheck := preload("res://scripts/online/update_check.gd")
 
 signal command(action: String, arg: String)
 
@@ -32,25 +31,25 @@ func _on_update_pressed() -> void:
 	OS.shell_open(UpdateCheck.RELEASES_PAGE)
 
 
-func refresh(game) -> void:
+func refresh(_game) -> void:
 	_show_version()
-	var rank: int = game.save.rank()
-	var have: int = game.save.rank_progress()
-	var need: int = game.save.rank_cost(rank)
-	var points: int = game.save.points_free()
+	var rank: int = Save.rank()
+	var have: int = Save.rank_progress()
+	var need: int = Save.rank_cost(rank)
+	var points: int = Save.points_free()
 	$Rank.text = "RANK %d   •   %d / %d XP" % [rank, have, need]
 	$RankBar.value = float(have) / need
 	# The number shows that talent points are waiting to be spent.
 	$UpgradesButton.text = "UPGRADES (%d)" % points if points > 0 else "UPGRADES"
 	if online == null:
-		online = game.online
+		online = Online
 		online.account_changed.connect(_show_account)
 	_show_account()
-	$Gold.text = "GOLD  %d" % game.save.gold
-	var blade: Dictionary = Data.BLADES[game.save.equipped]
+	$Gold.text = "GOLD  %d" % Save.gold
+	var blade: Dictionary = Data.BLADES[Save.equipped]
 	$Equipped.text = "Equipped: %s" % blade["name"]
 	$Equipped.add_theme_color_override("font_color", blade["color"])
-	$Best.text = "Best %d   •   Wave %d" % [game.save.best, game.save.best_wave]
+	$Best.text = "Best %d   •   Wave %d" % [Save.best, Save.best_wave]
 
 
 func _show_account() -> void:

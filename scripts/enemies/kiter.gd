@@ -10,8 +10,8 @@ class_name Kiter
 
 
 # "step" is how far it may move this frame. Backing away is a bit slower.
-func hold_distance(game, step: float) -> void:
-	var offset: Vector2 = game.player.position - position
+func hold_distance(step: float) -> void:
+	var offset: Vector2 = Field.player.position - position
 	if offset.length() > farthest:
 		position += offset.normalized() * step
 	elif offset.length() < nearest:

@@ -3,5 +3,5 @@ extends Ennemy
 class_name Chaser
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	chase(game, dt, speed * speed_up)
+func think(dt: float, speed_up: float) -> void:
+	chase(dt, speed * speed_up)

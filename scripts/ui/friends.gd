@@ -12,7 +12,7 @@ var request := 0
 
 func refresh(game) -> void:
 	if online == null:
-		online = game.online
+		online = Online
 	back_to = game.friends_back
 	$Message.text = ""
 	_load()

@@ -1,6 +1,7 @@
 # Asks GitHub for the newest release once, when the game starts. Offline or on
 # any error it stays quiet: the game never depends on it.
 extends HTTPRequest
+class_name UpdateCheck
 
 ## status is "update" (a newer release exists) or "latest".
 signal checked(status: String, version: String)

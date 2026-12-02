@@ -5,9 +5,9 @@ extends Kiter
 @export var recharge := 3.5
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	hold_distance(game, speed * dt)
-	position += direction_to_player(game).orthogonal() * 55.0 * dt
+func think(dt: float, _speed_up: float) -> void:
+	hold_distance(speed * dt)
+	position += direction_to_player().orthogonal() * 55.0 * dt
 	get_node("RangeRing").visible = charge <= 0.0
 
 

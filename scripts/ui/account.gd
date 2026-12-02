@@ -9,7 +9,7 @@ var back_to := "title"
 
 func refresh(game) -> void:
 	if online == null:
-		online = game.online
+		online = Online
 		online.account_changed.connect(_update)
 	back_to = game.account_back
 	$Message.text = ""

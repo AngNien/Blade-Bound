@@ -29,19 +29,19 @@ func _forward(action: String, arg: String) -> void:
 func show_state(game) -> void:
 	for key in screens:
 		var screen: Control = screens[key]
-		screen.visible = key == game.state
+		screen.visible = key == Run.state
 		if screen.visible:
 			screen.refresh(game)
-	$HUD.visible = game.state in ["play", "perk", "pause"]
+	$HUD.visible = Run.state in ["play", "perk", "pause"]
 
 
 func refresh(game) -> void:
-	$Flash.color.a = game.flash * 0.4 if game.save.flashes else 0.0
-	$Fps.visible = game.save.show_fps
+	$Flash.color.a = Run.flash * 0.4 if Save.flashes else 0.0
+	$Fps.visible = Save.show_fps
 	if $Fps.visible:
 		$Fps.text = "%d FPS" % Engine.get_frames_per_second()
 	if $HUD.visible:
 		$HUD.refresh(game)
 	$BossWarning.refresh(game)
-	if game.state == "over":
+	if Run.state == "over":
 		$GameOver.animate(game)

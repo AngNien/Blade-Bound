@@ -15,33 +15,33 @@ var hits := 0
 var exposed := false
 
 
-func on_spawn(game) -> void:
-	_grow_nodes(game)
+func on_spawn() -> void:
+	_grow_nodes()
 
 
-func _grow_nodes(game) -> void:
+func _grow_nodes() -> void:
 	nodes.forget()
 	var count := mini(node_count + hits, max_nodes)
 	for i in count:
 		var angle := TAU * i / count
-		var node = nodes.spawn(game, node_scene, game.inside(position + Vector2.from_angle(angle) * 125.0))
+		var node = nodes.spawn(node_scene, Arena.inside(position + Vector2.from_angle(angle) * 125.0))
 		node.hive = self
 		node.orbit_angle = angle
 		node.orbit_speed = 0.9 + 0.25 * hits
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	chase(game, dt, speed)
+func think(dt: float, _speed_up: float) -> void:
+	chase(dt, speed)
 	if exposed:
 		if open_left <= 0.0:
-			_seal(game)
+			_seal()
 	else:
-		if count_down(dt, minion_interval) and game.enemies.size() + game.newborn.size() < 14:
-			spawn_pair(game, minion_scene, 70.0, 40.0)
+		if count_down(dt, minion_interval) and Field.enemies.size() + Field.newborn.size() < 14:
+			spawn_pair(minion_scene, 70.0, 40.0)
 		if not nodes.any_alive():
 			exposed = true
 			open_left = open_time
-			game.effects.text(position + Vector2(0, -80), "CORE EXPOSED", game.GOLD, 32)
+			Field.effects.text(position + Vector2(0, -80), "CORE EXPOSED", Palette.GOLD, 32)
 	_show_state()
 
 
@@ -50,22 +50,22 @@ func _show_state() -> void:
 	get_node("Visual/Core").color = Color(1.0, 0.85, 0.3) if exposed else burst_color
 
 
-func _seal(game) -> void:
+func _seal() -> void:
 	exposed = false
 	open_left = 0.0
-	_grow_nodes(game)
+	_grow_nodes()
 
 
 func is_open() -> bool:
 	return exposed
 
 
-func on_damaged(game) -> void:
+func on_damaged() -> void:
 	hits += 1
 	guard = guard_time
-	_seal(game)
+	_seal()
 	_show_state()
 
 
-func on_death(_game, _attack: int) -> void:
+func on_death(_attack: int) -> void:
 	nodes.dismiss()

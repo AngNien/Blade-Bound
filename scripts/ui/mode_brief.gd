@@ -3,8 +3,6 @@ extends Control
 
 signal command(action: String, arg: String)
 
-const DailyMode = preload("uid://oo7fagafqdks")
-const TimedMode = preload("uid://br2u1sp28cryh")
 
 const GREEN := Color(0.4, 1.0, 0.35)
 
@@ -17,7 +15,7 @@ var request := 0
 func refresh(game) -> void:
 	shown = game.brief_id
 	if online == null:
-		online = game.online
+		online = Online
 		online.account_changed.connect(_on_account_changed)
 	match shown:
 		"daily":
@@ -74,25 +72,25 @@ func _load_top() -> void:
 
 
 func _show_endless(game) -> void:
-	var save = game.save
+	var save = Save
 	$Title.text = "ENDLESS"
-	$Title.add_theme_color_override("font_color", game.CYAN)
+	$Title.add_theme_color_override("font_color", Palette.CYAN)
 	$Subtitle.text = "The original game"
 	$Description.text = "Survive as many waves as you can. Your permanent upgrades and talents are on."
-	var waves = game.waves
+	var waves = Field.waves
 	_show_rules([
-		["NO END", "The waves keep getting harder", game.CYAN],
-		["BOSSES", "Wave %d, then every %d waves" % [waves.first_boss_wave, waves.boss_every], game.PINK],
-		["POWER-UPS", "Level up to pick a new one", game.GOLD]])
+		["NO END", "The waves keep getting harder", Palette.CYAN],
+		["BOSSES", "Wave %d, then every %d waves" % [waves.first_boss_wave, waves.boss_every], Palette.PINK],
+		["POWER-UPS", "Level up to pick a new one", Palette.GOLD]])
 	$Info/BladeBanner.show_blade("YOUR BLADE", save.equipped)
 	$Record.text = "BEST  %d\nBest wave: %d" % [save.best, save.best_wave]
 
 
-func _show_daily(game) -> void:
+func _show_daily(_game) -> void:
 	var today = DailyMode.new()
-	var save = game.save
+	var save = Save
 	$Title.text = "DAILY CHALLENGE"
-	$Title.add_theme_color_override("font_color", game.GOLD)
+	$Title.add_theme_color_override("font_color", Palette.GOLD)
 	$Subtitle.text = today.date
 	$Description.text = "Beat wave %d for %d gold, once a day. Retry as often as you like. Permanent upgrades and talents are off." % [today.GOAL_WAVE, today.CLEAR_GOLD]
 	var hard: Array = today.rule_text(today.rules[0])
@@ -101,9 +99,9 @@ func _show_daily(game) -> void:
 	for id in today.start_perks:
 		names.append(Data.PERKS[id]["name"])
 	_show_rules([
-		["%s  •  CHALLENGE" % hard[0], hard[1], game.PINK],
+		["%s  •  CHALLENGE" % hard[0], hard[1], Palette.PINK],
 		["%s  •  BONUS" % help[0], help[1], GREEN],
-		["FREE POWER-UPS", ", ".join(names), game.GOLD]])
+		["FREE POWER-UPS", ", ".join(names), Palette.GOLD]])
 	$Info/BladeBanner.show_blade("TODAY'S BLADE", today.blade)
 	var best := 0
 	var wave := 0
@@ -113,17 +111,17 @@ func _show_daily(game) -> void:
 	$Record.text = "TODAY'S BEST  %d  (wave %d)\nStreak: %d" % [best, wave, save.streak_for(today.date)]
 
 
-func _show_timed(game) -> void:
-	var save = game.save
+func _show_timed(_game) -> void:
+	var save = Save
 	$Title.text = "TIME ATTACK"
-	$Title.add_theme_color_override("font_color", game.PINK)
+	$Title.add_theme_color_override("font_color", Palette.PINK)
 	$Subtitle.text = "Beat the clock"
 	$Description.text = "Score as much as you can before time runs out. Permanent upgrades and talents are off."
 	_show_rules([
-		["THE CLOCK", "Start with %d seconds, hold up to %d" % [int(TimedMode.START_TIME), int(TimedMode.MAX_TIME)], game.CYAN],
+		["THE CLOCK", "Start with %d seconds, hold up to %d" % [int(TimedMode.START_TIME), int(TimedMode.MAX_TIME)], Palette.CYAN],
 		["KILLS ADD TIME", "Multi-kills add more. Bonuses shrink later", GREEN],
-		["BOSS KILL", "+%d seconds" % int(TimedMode.BOSS_TIME), game.GOLD],
-		["GETTING HIT", "Costs %d seconds" % int(TimedMode.HIT_PENALTY), game.PINK]])
+		["BOSS KILL", "+%d seconds" % int(TimedMode.BOSS_TIME), Palette.GOLD],
+		["GETTING HIT", "Costs %d seconds" % int(TimedMode.HIT_PENALTY), Palette.PINK]])
 	$Info/BladeBanner.show_blade("YOUR BLADE", save.equipped)
 	$Record.text = "BEST  %d\nMost kills: %d" % [save.timed_best, save.timed_best_kills]
 

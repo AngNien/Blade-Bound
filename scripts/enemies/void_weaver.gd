@@ -17,14 +17,14 @@ var hits := 0
 var firing := false
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	chase(game, dt, speed)
+func think(dt: float, _speed_up: float) -> void:
+	chase(dt, speed)
 	cycle_time += dt
 	if cycle_time > warn_time + fire_time + rest_time:
 		cycle_time = 0.0
 		turn_sign = -turn_sign
-		beam_angle = direction_to_player(game).angle() + PI / 4.0
-		spray(game, 10, 190.0)
+		beam_angle = direction_to_player().angle() + PI / 4.0
+		spray(10, 190.0)
 	firing = cycle_time > warn_time and cycle_time <= warn_time + fire_time
 	if firing:
 		beam_angle += turn_speed * (1.0 + speed_per_hit * hits) * turn_sign * dt
@@ -37,7 +37,7 @@ func think(game, dt: float, _speed_up: float) -> void:
 		beam.width = beam_width * 2.0 if firing else 2.0
 		if firing:
 			var end: Vector2 = position + Vector2.from_angle(beam_angle + TAU * i / 4.0) * 1400.0
-			game.beam_hit(position, end, beam_width)
+			Field.beam_hit(position, end, beam_width)
 	show_rings(is_vulnerable())
 
 
@@ -45,7 +45,7 @@ func is_open() -> bool:
 	return firing
 
 
-func on_damaged(_game) -> void:
+func on_damaged() -> void:
 	hits += 1
 	guard = guard_time
 	# Jump to the rest part of the cycle.

@@ -12,45 +12,45 @@ var reward_gold := 0
 
 
 # Called after the run has been reset, before play starts.
-func setup(_game) -> void:
+func setup() -> void:
 	pass
 
 
-func update(_game, _dt: float, _real: float) -> void:
+func update(_dt: float, _real: float) -> void:
 	pass
 
 
 # Decides what spawns next.
-func update_waves(_game, _dt: float) -> void:
+func update_waves(_dt: float) -> void:
 	pass
 
 
-func on_kill(_game, _enemy) -> void:
+func on_kill(_enemy) -> void:
 	pass
 
 
-func on_multi_kill(_game, _count: int) -> void:
+func on_multi_kill(_count: int) -> void:
 	pass
 
 
 # Return true to stop a fatal hit from ending the run.
-func on_fatal(_game) -> bool:
+func on_fatal() -> bool:
 	return false
 
 
 # Saves records for this mode. Not called for test runs.
-func bank(_game) -> void:
+func bank() -> void:
 	pass
 
 
 # The score to send to the online leaderboard. Empty means nothing is sent.
 # Keys: "mode", "score", "props".
-func online_entry(_game) -> Dictionary:
+func online_entry() -> Dictionary:
 	return {}
 
 
 # How many times the boss list has already been completed.
-func boss_cycle(_game) -> int:
+func boss_cycle() -> int:
 	return 0
 
 
@@ -63,20 +63,20 @@ func forced_blade() -> String:
 
 
 # Reorders the power-up pool before the choices are taken from it.
-func shuffle_pool(_game, pool: Array) -> void:
+func shuffle_pool(pool: Array) -> void:
 	pool.shuffle()
 
 
-func hud_wave(game) -> String:
-	return "WAVE %d" % game.wave
+func hud_wave() -> String:
+	return "WAVE %d" % Run.wave
 
 
-func hud_goal(_game) -> String:
+func hud_goal() -> String:
 	return ""
 
 
-func boss_label(game) -> String:
-	return "BOSS  •  WAVE %d" % game.wave
+func boss_label() -> String:
+	return "BOSS  •  WAVE %d" % Run.wave
 
 
 # Where "main menu" and "end run" lead.
@@ -85,9 +85,9 @@ func menu_state() -> String:
 
 
 # Text for the end screen.
-func results(game) -> Dictionary:
-	return {"title": "SHATTERED", "score": str(game.score), "best": "",
-		"stats": "Wave %d   •   %d kills   •   Level %d" % [game.wave, game.kills, game.level],
+func results() -> Dictionary:
+	return {"title": "SHATTERED", "score": str(Run.score), "best": "",
+		"stats": "Wave %d   •   %d kills   •   Level %d" % [Run.wave, Run.kills, Run.level],
 		"detail": "", "stars": -1, "retry": "RETRY", "menu": "MAIN MENU"}
 
 

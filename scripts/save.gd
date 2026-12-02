@@ -1,4 +1,6 @@
-extends RefCounted
+# The player's save: gold, upgrades, settings, stars and records. It is an autoload,
+# so anything can use Save.gold or Save.write(). It loads itself at startup.
+extends Node
 const PATH := "user://save.json"
 const OLD_PATH := "user://best.save"
 # Save protection: new data goes to TEMP_PATH first, and the save before it is
@@ -200,6 +202,12 @@ func _load_newest() -> Dictionary:
 	if damaged:
 		recovery = "lost"
 	return {}
+
+
+func _ready() -> void:
+	read()
+	# Pays any achievements your existing save already earned.
+	collect_achievements()
 
 
 func read() -> void:

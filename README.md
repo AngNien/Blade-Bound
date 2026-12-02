@@ -9,8 +9,13 @@ Open project.godot in Godot 4.4 and press F5.
 
 ## Layout
  >- scenes/ enemies, bosses, UI and the main scene
- >- scripts/game.gd the game rules
+ >- scripts/game.gd screens, menus and the main loop
+ >- scripts/core/ the shared state and numbers: Run (the run in progress), Field (what is on screen), Stats, Tuning, TestOptions
+ >- scripts/combat/ Combat (hits and kills), Thrower (aiming and the blade), Battle (what the arena does each frame)
+ >- scripts/enemies/ enemies and bosses, with reusable parts in components/
  >- scripts/data.gd blades, power-ups, upgrades and prices
+ >- scripts/save.gd the save file (an autoload, like Audio and Online)
+ >- scenes/tuning.tscn and scenes/test_options.tscn the numbers you can tune in the Inspector
  >- audio/ music and sound effects
 
 ## License

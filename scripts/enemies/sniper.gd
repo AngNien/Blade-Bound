@@ -6,16 +6,16 @@ extends Kiter
 var aim_dir := Vector2.DOWN
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	hold_distance(game, speed * dt)
+func think(dt: float, _speed_up: float) -> void:
+	hold_distance(speed * dt)
 	cooldown -= dt
 	# The aim locks shortly before the shot, so a late blink dodges it.
 	if cooldown > 0.35:
-		aim_dir = direction_to_player(game)
+		aim_dir = direction_to_player()
 	if cooldown <= 0.0:
 		cooldown = reload
-		game.shoot(position, aim_dir * bullet_speed)
-		game.audio.play("shoot", 0.8)
+		Field.shoot(position, aim_dir * bullet_speed)
+		Audio.play("shoot", 0.8)
 	var alpha := 0.0
 	if cooldown < 1.3:
 		alpha = 0.9 if cooldown <= 0.35 else 0.3

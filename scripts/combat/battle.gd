@@ -1,0 +1,123 @@
+# What the arena does every frame: enemies, orbiting daggers, poison, bombs,
+# bullets and the timed perks.
+class_name Battle
+
+
+static func update_enemies(dt: float) -> void:
+	var speed_up := 1.0 + minf(0.55, Run.wave * 0.025)
+	if Run.mode.has_mod("haste"):
+		speed_up *= 1.25
+	# Nothing here adds to or removes from "enemies"; newborns join afterwards.
+	for e in Field.enemies:
+		if e.dead:
+			continue
+		e.tick(dt, speed_up)
+		if e.dead:
+			continue
+		var box := Arena.RECT.grow(-e.radius)
+		e.position = e.position.clamp(box.position, box.end)
+		# No safety while the blade flies: only invincibility frames protect you.
+		if Run.iframes <= 0.0 and e.age > 0.35 and not e.is_harmless() and e.position.distance_to(Field.player.position) < e.radius + Arena.PLAYER_R * 0.7:
+			Combat.hurt()
+	# Push enemies apart so they never hide inside each other.
+	for i in Field.enemies.size():
+		for j in range(i + 1, Field.enemies.size()):
+			var a = Field.enemies[i]
+			var b = Field.enemies[j]
+			if not a.solid or not b.solid:
+				continue
+			var apart: Vector2 = b.position - a.position
+			var overlap: float = a.radius + b.radius - apart.length()
+			if overlap > 0.0:
+				var push := apart.normalized() * overlap * 0.5
+				if a.pushable:
+					a.position -= push
+				if b.pushable:
+					b.position += push
+
+
+# Each orbiting dagger breaks on a kill and needs time to come back.
+static func update_orbit(dt: float) -> void:
+	for i in Stats.orbit_count():
+		Run.orbit_ready[i] = maxf(0.0, Run.orbit_ready[i] - dt)
+		if Run.orbit_ready[i] > 0.0:
+			continue
+		var at: Vector2 = Field.player.position + Stats.orbit_offset(i)
+		for e in Field.enemies:
+			if not e.dead and not e.only_blade() and e.hp == 1 and e.position.distance_to(at) < e.radius + 10.0:
+				Run.attack_id += 1
+				Combat.damage(e, Run.attack_id)
+				Run.orbit_ready[i] = 7.0 - 0.4 * Run.perk("orbit")
+				break
+
+
+static func update_trails(dt: float) -> void:
+	for trail in Field.trails:
+		trail.tick(dt)
+		if trail.life <= 0.0:
+			continue
+		for e in Field.enemies:
+			if e.dead or e.is_boss or e.hp > 1 or not e.poisonable:
+				continue
+			var near := Geometry2D.get_closest_point_to_segment(e.position, trail.start, trail.finish)
+			if near.distance_to(e.position) < e.radius + 8.0:
+				Run.attack_id += 1
+				Combat.damage(e, Run.attack_id)
+
+
+static func update_bombs(dt: float) -> void:
+	var exploding: Array = []
+	for i in range(Field.bombs.size() - 1, -1, -1):
+		Field.bombs[i].time_left -= dt
+		if Field.bombs[i].time_left <= 0.0:
+			exploding.append(Field.bombs[i])
+			Field.bombs.remove_at(i)
+	for bomb in exploding:
+		Audio.play("boom", randf_range(0.9, 1.15))
+		Run.shake = maxf(Run.shake, 15.0)
+		var color: Color = Palette.CYAN if bomb.friendly else Palette.ORANGE
+		Field.effects.burst(bomb.position, color, 36, 560.0)
+		Field.effects.ring(bomb.position, bomb.radius, color, 0.35)
+		Run.attack_id += 1
+		Combat.strike(bomb.position, bomb.radius, Run.attack_id, false)
+		if not bomb.friendly:
+			for e in Field.enemies:
+				if not e.dead and e.position.distance_to(bomb.position) < bomb.radius + e.radius * 0.5:
+					e.on_enemy_blast()
+		if not bomb.friendly and Run.iframes <= 0.0 and Field.player.position.distance_to(bomb.position) < bomb.radius:
+			Combat.hurt()
+		bomb.queue_free()
+
+
+static func update_bullets(dt: float) -> void:
+	for shot in Field.bullets:
+		if shot.dead:
+			continue
+		var from: Vector2 = shot.position
+		shot.tick(dt)
+		if shot.life <= 0.0 or not Arena.RECT.has_point(shot.position):
+			shot.dead = true
+		elif Run.iframes <= 0.0 and shot.arm <= 0.0:
+			var near := Geometry2D.get_closest_point_to_segment(Field.player.position, from, shot.position)
+			if near.distance_to(Field.player.position) < Arena.PLAYER_R * 0.7 + 5.0:
+				shot.dead = true
+				Combat.hurt()
+
+
+static func update_timed_perks(dt: float) -> void:
+	if Run.perk("meteor") > 0:
+		Run.meteor_timer -= dt
+		if Run.meteor_timer <= 0.0 and not Field.enemies.is_empty():
+			Run.meteor_timer = 12.0 - 0.8 * Run.perk("meteor")
+			var victim = Field.enemies[randi() % Field.enemies.size()]
+			var at: Vector2 = victim.position
+			Field.effects.slash(at + Vector2(90, -260), at, Palette.GOLD, 8.0, 0.3)
+			Field.effects.ring(at, 70.0, Palette.GOLD, 0.3)
+			Run.attack_id += 1
+			Combat.strike(at, 70.0, Run.attack_id, false)
+	if Run.perk("barrier") > 0 and Run.shields < 1:
+		Run.barrier_timer -= dt
+		if Run.barrier_timer <= 0.0:
+			Run.barrier_timer = 50.0 - 3.0 * Run.perk("barrier")
+			Run.shields = 1
+			Field.effects.text(Field.player.position + Vector2(0, -50), "BARRIER", Palette.GOLD, 24)

@@ -49,7 +49,7 @@ var deep_cut := 0.0
 
 
 # Called right after instantiating, before the node enters the tree.
-func setup(_game) -> void:
+func setup() -> void:
 	var hitbox: CollisionShape2D = get_node("Hitbox")
 	var circle: CircleShape2D = hitbox.shape
 	radius = circle.radius
@@ -57,7 +57,7 @@ func setup(_game) -> void:
 	cooldown = randf_range(1.4, 2.4)
 
 
-func tick(game, dt: float, speed_up: float) -> void:
+func tick(dt: float, speed_up: float) -> void:
 	age += dt
 	charge = maxf(0.0, charge - dt)
 	var own_dt := dt
@@ -68,14 +68,14 @@ func tick(game, dt: float, speed_up: float) -> void:
 	if stun > 0.0:
 		stun -= dt
 	else:
-		think(game, own_dt * think_rate(), speed_up)
-	_update_look(game, own_dt)
+		think(own_dt * think_rate(), speed_up)
+	_update_look(own_dt)
 
 
-func _update_look(game, dt: float) -> void:
+func _update_look(dt: float) -> void:
 	var visual: Node2D = get_node("Visual")
 	if face_player:
-		visual.rotation = (game.player.position - position).angle()
+		visual.rotation = (Field.player.position - position).angle()
 	else:
 		visual.rotation += spin_speed * dt
 	visual.modulate = Color(3, 3, 3) if stun > 0.0 else Color.WHITE
@@ -99,23 +99,23 @@ func _tick_timers(_dt: float) -> void:
 func think_rate() -> float:
 	return 1.0
 
-func think(_game, _dt: float, _speed_up: float) -> void:
+func think(_dt: float, _speed_up: float) -> void:
 	pass
 
 
-func on_spawn(_game) -> void:
+func on_spawn() -> void:
 	pass
 
 
-func on_damaged(_game) -> void:
+func on_damaged() -> void:
 	pass
 
 
-func on_death(_game, _attack: int) -> void:
+func on_death(_attack: int) -> void:
 	pass
 
 
-func is_armored(_game) -> bool:
+func is_armored() -> bool:
 	return false
 
 
@@ -140,12 +140,12 @@ func only_blade() -> bool:
 # Called when your blade touches an "only_blade" target, before any damage.
 # "counter": the hit did something useful instead of damage.
 # "stop": nothing more should happen. "": carry on as a normal hit.
-func blade_contact(_game) -> String:
+func blade_contact() -> String:
 	return ""
 
 
 # One of the enemy blasts went off on top of this boss.
-func on_enemy_blast(_game) -> void:
+func on_enemy_blast() -> void:
 	pass
 
 
@@ -156,12 +156,12 @@ func is_harmless() -> bool:
 
 # ---- shared movement ----
 
-func direction_to_player(game) -> Vector2:
-	return (game.player.position - position).normalized()
+func direction_to_player() -> Vector2:
+	return (Field.player.position - position).normalized()
 
 
-func chase(game, dt: float, amount: float) -> void:
-	position += direction_to_player(game) * amount * dt
+func chase(dt: float, amount: float) -> void:
+	position += direction_to_player() * amount * dt
 
 
 # ---- shared attacks ----
@@ -177,8 +177,8 @@ func count_down(dt: float, interval: float) -> bool:
 
 
 # A ring of bullets turned to a random angle.
-func spray(game, count: int, bullet_speed_used: float) -> void:
-	game.ring_shot(position, count, randf() * TAU, bullet_speed_used)
+func spray(count: int, bullet_speed_used: float) -> void:
+	Field.ring_shot(position, count, randf() * TAU, bullet_speed_used)
 
 
 # Telegraph line from this enemy, in a direction.
@@ -192,10 +192,10 @@ func show_line(direction: Vector2, length: float, alpha: float) -> void:
 # ---- shared helpers ----
 
 # One new enemy on each side of this one.
-func spawn_pair(game, scene: PackedScene, side_offset: float, drop := 0.0) -> Array:
+func spawn_pair(scene: PackedScene, side_offset: float, drop := 0.0) -> Array:
 	var pair: Array = []
 	for side in [-1.0, 1.0]:
-		pair.append(game.add_enemy(scene, game.inside(position + Vector2(side * side_offset, drop))))
+		pair.append(Field.add_enemy(scene, Arena.inside(position + Vector2(side * side_offset, drop))))
 	return pair
 
 

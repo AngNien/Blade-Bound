@@ -7,7 +7,7 @@ extends Ennemy
 var source = null
 
 
-func think(_game, _dt: float, _speed_up: float) -> void:
+func think(_dt: float, _speed_up: float) -> void:
 	if is_gone(source):
 		dead = true
 		return
@@ -20,9 +20,9 @@ func only_blade() -> bool:
 	return true
 
 
-func blade_contact(game) -> String:
+func blade_contact() -> String:
 	dead = true
-	game.effects.text(position + Vector2(0, -80), "ILLUSION", Color.WHITE, 28)
-	game.effects.burst(position, burst_color, 24, 380.0)
-	game.ring_shot(position, burst_bullets, randf() * TAU, bullet_speed)
+	Field.effects.text(position + Vector2(0, -80), "ILLUSION", Color.WHITE, 28)
+	Field.effects.burst(position, burst_color, 24, 380.0)
+	Field.ring_shot(position, burst_bullets, randf() * TAU, bullet_speed)
 	return "stop"

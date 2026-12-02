@@ -11,26 +11,26 @@ var volleys := 0
 var cracked := false
 
 
-func think(game, dt: float, _speed_up: float) -> void:
+func think(dt: float, _speed_up: float) -> void:
 	if cracked:
 		if open_left <= 0.0:
 			cracked = false
 			cooldown = 1.0
 	else:
-		chase(game, dt, speed)
+		chase(dt, speed)
 		if count_down(dt, volley_interval):
-			_volley(game)
+			_volley()
 	_show_state()
 
 
-func _volley(game) -> void:
+func _volley() -> void:
 	volleys += 1
-	game.add_bomb(game.player.position, 1.3, blast_radius, false)
+	Field.add_bomb(Field.player.position, 1.3, blast_radius, false)
 	for i in 3:
 		var offset := Vector2.from_angle(randf() * TAU) * randf_range(170.0, 320.0)
-		game.add_bomb(game.inside(game.player.position + offset), 1.5 + 0.2 * i, blast_radius, false)
+		Field.add_bomb(Arena.inside(Field.player.position + offset), 1.5 + 0.2 * i, blast_radius, false)
 	if volleys % 3 == 0:
-		spray(game, 14, 210.0)
+		spray(14, 210.0)
 
 
 func _show_state() -> void:
@@ -38,13 +38,13 @@ func _show_state() -> void:
 	get_node("Visual").scale = Vector2.ONE * (0.9 if cracked else 1.0)
 
 
-func on_enemy_blast(game) -> void:
+func on_enemy_blast() -> void:
 	if cracked or guard > 0.0:
 		return
 	cracked = true
 	open_left = open_time
-	game.effects.text(position + Vector2(0, -90), "ARMOR CRACKED", game.GOLD, 32)
-	game.effects.ring(position, 120.0, game.GOLD, 0.4)
+	Field.effects.text(position + Vector2(0, -90), "ARMOR CRACKED", Palette.GOLD, 32)
+	Field.effects.ring(position, 120.0, Palette.GOLD, 0.4)
 	_show_state()
 
 
@@ -56,10 +56,10 @@ func is_harmless() -> bool:
 	return cracked
 
 
-func on_damaged(game) -> void:
+func on_damaged() -> void:
 	cracked = false
 	open_left = 0.0
 	guard = guard_time
 	cooldown = guard_time
-	spray(game, 14, 210.0)
+	spray(14, 210.0)
 	_show_state()

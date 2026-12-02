@@ -16,7 +16,7 @@ var request := 0
 
 func refresh(game) -> void:
 	if online == null:
-		online = game.online
+		online = Online
 		online.account_changed.connect(_on_account_changed)
 	mode_id = game.brief_id
 	$Title.text = TITLES[mode_id]

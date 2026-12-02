@@ -19,22 +19,22 @@ var shield: FrontShield
 var hits := 0
 
 
-func setup(game) -> void:
-	super(game)
+func setup() -> void:
+	super()
 	shield = get_node("FrontShield")
 
 
-func on_spawn(game) -> void:
+func on_spawn() -> void:
 	shield.half_angle = shield_start
-	shield.face(direction_to_player(game))
+	shield.face(direction_to_player())
 	shield.draw_arc_visual(self)
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	chase(game, dt, speed)
-	shield.turn_toward(direction_to_player(game), (shield.turn_speed + turn_growth * hits) * dt)
+func think(dt: float, _speed_up: float) -> void:
+	chase(dt, speed)
+	shield.turn_toward(direction_to_player(), (shield.turn_speed + turn_growth * hits) * dt)
 	if count_down(dt, ring_interval):
-		spray(game, ring_bullets, bullet_speed)
+		spray(ring_bullets, bullet_speed)
 	var warning: Node2D = get_node("Warning")
 	warning.visible = cooldown < 0.6
 	warning.scale = Vector2.ONE * (1.0 + maxf(cooldown, 0.0))
@@ -48,11 +48,11 @@ func blocks_attack(toward_attacker: Vector2) -> bool:
 	return guard <= 0.0 and shield.blocks(toward_attacker)
 
 
-func on_damaged(game) -> void:
+func on_damaged() -> void:
 	hits += 1
 	shield.half_angle = minf(shield_start + shield_growth * hits, shield_max)
 	guard = guard_time
 	cooldown = ring_interval
-	spray(game, ring_bullets, bullet_speed)
+	spray(ring_bullets, bullet_speed)
 	show_rings(false)
 	get_node("Shield").visible = false

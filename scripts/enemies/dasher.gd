@@ -6,10 +6,10 @@ class_name Dasher
 var dash: DashAttack
 
 
-func setup(game) -> void:
-	super(game)
+func setup() -> void:
+	super()
 	dash = get_node("DashAttack")
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	dash.step(self, game, dt, speed * speed_up)
+func think(dt: float, speed_up: float) -> void:
+	dash.step(self, dt, speed * speed_up)

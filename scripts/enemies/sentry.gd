@@ -7,25 +7,25 @@ class_name Sentry
 var shield: FrontShield
 
 
-func setup(game) -> void:
-	super(game)
+func setup() -> void:
+	super()
 	shield = get_node("FrontShield")
 
 
-func think(game, dt: float, _speed_up: float) -> void:
-	_track_player(game, dt)
+func think(dt: float, _speed_up: float) -> void:
+	_track_player(dt)
 	if count_down(dt, reload):
-		game.shoot(position + shield.facing * 34.0, shield.facing * 290.0)
-		game.audio.play("shoot", 0.9)
+		Field.shoot(position + shield.facing * 34.0, shield.facing * 290.0)
+		Audio.play("shoot", 0.9)
 
 
-func _track_player(game, dt: float) -> void:
-	shield.turn_toward(direction_to_player(game), shield.turn_speed * dt)
+func _track_player(dt: float) -> void:
+	shield.turn_toward(direction_to_player(), shield.turn_speed * dt)
 	shield.aim_visual(self)
 
 
-func on_spawn(game) -> void:
-	shield.face(direction_to_player(game))
+func on_spawn() -> void:
+	shield.face(direction_to_player())
 	shield.aim_visual(self)
 
 

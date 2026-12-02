@@ -1,5 +1,6 @@
 # Plays one level from story_data.gd.
 extends Mode
+class_name StoryMode
 
 const WIN_DELAY := 1.4
 
@@ -27,55 +28,55 @@ func _init(level_id: String = "1-1") -> void:
 	chapter = entry["chapter"]
 
 
-func setup(game) -> void:
-	game.wave = level["tier"]
+func setup() -> void:
+	Run.wave = level["tier"]
 	# The level's picks are a minimum, not a bonus: it only tops up what the
 	# player already starts with (the Head Start talent).
-	game.pending_levels = maxi(game.pending_levels, int(level["picks"]))
+	Run.pending_levels = maxi(Run.pending_levels, int(level["picks"]))
 	time_left = float(level.get("seconds", 0))
-	game.banner = level["name"].to_upper()
-	game.banner_tip = Story.goal_text(level)
+	Run.banner = level["name"].to_upper()
+	Run.banner_tip = Story.goal_text(level)
 	if level.has("new"):
 		var sample = load("res://scenes/enemies/%s.tscn" % level["new"]).instantiate()
 		if sample.intro_tip != "":
-			game.banner_tip = sample.intro_tip
+			Run.banner_tip = sample.intro_tip
 		sample.free()
-	game.banner_time = 3.0
-	game.audio.set_intensity(clampf(chapter / 6.0 + 0.2, 0.0, 1.0))
+	Run.banner_time = 3.0
+	Audio.set_intensity(clampf(chapter / 6.0 + 0.2, 0.0, 1.0))
 
 
-func update(game, dt: float, _real: float) -> void:
+func update(dt: float, _real: float) -> void:
 	if finished:
 		return
 	if win_timer >= 0.0:
-		game.iframes = 1.0
+		Run.iframes = 1.0
 		win_timer -= dt
 		if win_timer < 0.0:
-			_win(game)
+			_win()
 		return
 	match level["goal"]:
 		"survive":
 			time_left -= dt
 			if time_left <= 0.0:
-				_goal_reached(game)
+				_goal_reached()
 		"hunt":
 			time_left -= dt
 			if level_kills >= int(level["kills"]):
-				_goal_reached(game)
+				_goal_reached()
 			elif time_left <= 0.0:
-				game.finish_run(false)
+				Run.finish(false)
 		"boss":
 			if boss_dead:
-				_goal_reached(game)
+				_goal_reached()
 
 
-func update_waves(game, dt: float) -> void:
+func update_waves(dt: float) -> void:
 	if finished or win_timer >= 0.0:
 		return
 	if level["goal"] in ["survive", "hunt"]:
-		_trickle(game, dt)
+		_trickle(dt)
 		return
-	if not _arena_empty(game):
+	if not _arena_empty():
 		return
 	gap -= dt
 	if gap > 0.0:
@@ -83,32 +84,32 @@ func update_waves(game, dt: float) -> void:
 	gap = 0.8
 	var waves: Array = level["waves"]
 	if wave_index < waves.size():
-		_send_wave(game, waves[wave_index])
+		_send_wave(waves[wave_index])
 		wave_index += 1
 		# The level title stays up for the first wave.
 		if wave_index > 1:
-			game.banner = "WAVE %d / %d" % [wave_index, waves.size()]
-			game.banner_tip = ""
-			game.banner_time = 1.4
+			Run.banner = "WAVE %d / %d" % [wave_index, waves.size()]
+			Run.banner_tip = ""
+			Run.banner_time = 1.4
 	elif level["goal"] == "clear":
-		_goal_reached(game)
+		_goal_reached()
 	elif not boss_sent:
 		boss_sent = true
 		var scene: PackedScene = load("res://scenes/bosses/%s.tscn" % level["boss"])
 		var sample = scene.instantiate()
-		game.show_boss_warning(sample, 0)
+		Run.show_boss_warning(sample, 0)
 		sample.free()
-		game.waves.queue(game, scene, 3.0, 0.0)
+		Field.waves.queue(scene, 3.0, 0.0)
 
 
-func on_kill(_game, enemy) -> void:
+func on_kill(enemy) -> void:
 	level_kills += 1
 	if enemy.is_boss:
 		boss_dead = true
 
 
-func _arena_empty(game) -> bool:
-	return game.enemies.is_empty() and game.newborn.is_empty() and game.waves.markers.is_empty()
+func _arena_empty() -> bool:
+	return Field.enemies.is_empty() and Field.newborn.is_empty() and Field.waves.markers.is_empty()
 
 
 # "crawler:3 gunner:1" -> ["crawler", "crawler", "crawler", "gunner"]
@@ -121,82 +122,82 @@ func _parse(text: String) -> Array:
 	return names
 
 
-func _send(game, enemy_name: String, delay: float) -> void:
+func _send(enemy_name: String, delay: float) -> void:
 	var scene: PackedScene = load("res://scenes/enemies/%s.tscn" % enemy_name)
-	game.waves.queue(game, scene, delay, float(level.get("elite", 0.0)))
+	Field.waves.queue(scene, delay, float(level.get("elite", 0.0)))
 
 
-func _send_wave(game, text: String) -> void:
+func _send_wave(text: String) -> void:
 	var names := _parse(text)
 	names.shuffle()
 	for i in names.size():
 		var delay: float = i * 0.15 + (2.2 if i > names.size() / 2 else 0.0)
-		_send(game, names[i], delay)
+		_send(names[i], delay)
 
 
 # Keeps the arena filled for survive and hunt levels.
-func _trickle(game, dt: float) -> void:
+func _trickle(dt: float) -> void:
 	spawn_timer -= dt
-	var present: int = game.enemies.size() + game.waves.markers.size()
+	var present: int = Field.enemies.size() + Field.waves.markers.size()
 	if spawn_timer > 0.0 or present >= int(level["alive"]):
 		return
 	spawn_timer = 0.3 if present < 3 else 0.9
 	var names := _parse(level["pool"])
-	_send(game, names[randi() % names.size()], 0.0)
+	_send(names[randi() % names.size()], 0.0)
 
 
-func _goal_reached(game) -> void:
+func _goal_reached() -> void:
 	win_timer = WIN_DELAY
-	game.iframes = WIN_DELAY + 1.0
-	game.boss_warning_time = 0.0
-	game.waves.clear()
-	game.clear_threats()
-	game.banner = "LEVEL CLEAR"
-	game.banner_tip = ""
-	game.banner_time = WIN_DELAY
-	game.audio.set_boss_music(false)
-	game.audio.play("level", 1.3)
+	Run.iframes = WIN_DELAY + 1.0
+	Run.boss_warning_time = 0.0
+	Field.waves.clear()
+	Field.clear_threats()
+	Run.banner = "LEVEL CLEAR"
+	Run.banner_tip = ""
+	Run.banner_time = WIN_DELAY
+	Audio.set_boss_music(false)
+	Audio.play("level", 1.3)
 
 
-func _bonus_met(game, bonus: Array) -> bool:
+func _bonus_met(bonus: Array) -> bool:
 	var value: int = bonus[1]
 	match bonus[0]:
 		"time":
-			return game.play_time - WIN_DELAY <= value
+			return Run.play_time - WIN_DELAY <= value
 		"misses":
-			return game.run_misses <= value
+			return Run.run_misses <= value
 		"multi":
-			return game.run_multis >= value
+			return Run.run_multis >= value
 		_:
-			return game.run_best_combo >= value
+			return Run.run_best_combo >= value
 
 
-func _win(game) -> void:
+func _win() -> void:
 	won = true
 	# Bit 1: cleared. Bits 2 and 4: the two bonus stars.
 	stars = 1
 	var bonus: Array = level["bonus"]
 	for i in bonus.size():
-		if _bonus_met(game, bonus[i]):
+		if _bonus_met(bonus[i]):
 			stars |= 2 << i
-	var old: int = game.save.story_mask(level["id"])
+	var old: int = Save.story_mask(level["id"])
 	first_clear = old == 0
 	new_stars = star_count(stars & ~old)
 	if first_clear:
 		reward_gold += 40 + 15 * chapter
 	reward_gold += new_stars * (25 + 5 * chapter)
-	game.finish_run(true)
+	Run.finish(true)
 
 
 static func star_count(mask: int) -> int:
 	return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
 
 
-func bank(game) -> void:
+func bank() -> void:
 	if not won:
 		return
-	game.save.story_stars[level["id"]] = game.save.story_mask(level["id"]) | stars
-	game.save.gold += reward_gold
+	Save.story_stars[level["id"]] = Save.story_mask(level["id"]) | stars
+	Save.gold += reward_gold
 
 
 func next_level_id() -> String:
@@ -206,11 +207,11 @@ func next_level_id() -> String:
 	return list[index + 1]["level"]["id"]
 
 
-func hud_wave(_game) -> String:
+func hud_wave() -> String:
 	return "STAGE %s" % level["id"]
 
 
-func hud_goal(_game) -> String:
+func hud_goal() -> String:
 	if win_timer >= 0.0:
 		return ""
 	match level["goal"]:
@@ -224,7 +225,7 @@ func hud_goal(_game) -> String:
 			return "DEFEAT THE BOSS" if boss_sent else "CLEAR THE WAY"
 
 
-func boss_label(_game) -> String:
+func boss_label() -> String:
 	return "BOSS  •  CHAPTER %d" % (chapter + 1)
 
 
@@ -232,10 +233,10 @@ func menu_state() -> String:
 	return "story"
 
 
-func results(game) -> Dictionary:
-	var info := super(game)
+func results() -> Dictionary:
+	var info := super()
 	info["menu"] = "CHAPTER MAP"
-	info["stats"] = "%d kills   •   %d misses   •   best combo %d" % [game.kills, game.run_misses, game.run_best_combo]
+	info["stats"] = "%d kills   •   %d misses   •   best combo %d" % [Run.kills, Run.run_misses, Run.run_best_combo]
 	if not won:
 		info["score"] = level["id"]
 		info["best"] = level["name"]
@@ -243,7 +244,7 @@ func results(game) -> Dictionary:
 			info["title"] = "TIME UP"
 		return info
 	info["title"] = "LEVEL CLEAR"
-	info["score"] = clock_text(game.play_time - WIN_DELAY)
+	info["score"] = clock_text(Run.play_time - WIN_DELAY)
 	info["best"] = "+%d NEW STARS" % new_stars if new_stars > 0 else level["name"]
 	info["stars"] = stars
 	var lines: Array = []

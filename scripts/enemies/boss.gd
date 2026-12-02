@@ -42,7 +42,7 @@ func is_vulnerable() -> bool:
 	return guard <= 0.0 and is_open()
 
 
-func is_armored(_game) -> bool:
+func is_armored() -> bool:
 	return not is_vulnerable()
 
 

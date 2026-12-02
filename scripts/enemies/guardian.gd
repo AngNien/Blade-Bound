@@ -2,6 +2,6 @@
 extends Sentry
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	_track_player(game, dt)
+func think(dt: float, speed_up: float) -> void:
+	_track_player(dt)
 	position += shield.facing * speed * speed_up * dt

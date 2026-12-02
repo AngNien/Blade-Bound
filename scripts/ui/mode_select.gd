@@ -3,8 +3,8 @@ extends Control
 signal command(action: String, arg: String)
 
 
-func refresh(game) -> void:
-	var save = game.save
+func refresh(_game) -> void:
+	var save = Save
 	var stars := 0
 	var cleared := 0
 	var levels: Array = Story.all_levels()

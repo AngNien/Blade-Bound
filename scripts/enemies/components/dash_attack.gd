@@ -18,17 +18,17 @@ var chained := 0
 
 
 # Returns true on the frame a dash ends.
-func step(body: Ennemy, game, dt: float, walk: float) -> bool:
+func step(body: Ennemy, dt: float, walk: float) -> bool:
 	var ended := false
 	timer -= dt
 	match state:
 		"move":
-			body.chase(game, dt, walk)
+			body.chase(dt, walk)
 			if timer <= 0.0:
 				start("wind", windup_time)
 		"wind":
 			if timer > 0.25:
-				aim_dir = body.direction_to_player(game)
+				aim_dir = body.direction_to_player()
 			if timer <= 0.0:
 				start("dash", dash_time)
 		"dash":
@@ -61,13 +61,13 @@ func hide_line(body: Ennemy) -> void:
 
 
 # A strike in the middle of a dash: the boss staggers and opens up.
-func try_parry(boss: Boss, game, stagger_time: float, text_height: float, ring_size: float) -> bool:
+func try_parry(boss: Boss, stagger_time: float, text_height: float, ring_size: float) -> bool:
 	if state != "dash" or boss.guard > 0.0:
 		return false
 	state = "stagger"
 	boss.open_left = stagger_time
-	game.iframes = maxf(game.iframes, 0.6)
-	game.effects.text(boss.position + Vector2(0, -text_height), "PARRIED! STRIKE NOW", game.GOLD, 32)
-	game.effects.ring(boss.position, ring_size, game.GOLD, 0.35)
-	game.audio.play("block", 1.6)
+	Run.iframes = maxf(Run.iframes, 0.6)
+	Field.effects.text(boss.position + Vector2(0, -text_height), "PARRIED! STRIKE NOW", Palette.GOLD, 32)
+	Field.effects.ring(boss.position, ring_size, Palette.GOLD, 0.35)
+	Audio.play("block", 1.6)
 	return true

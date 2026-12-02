@@ -14,47 +14,47 @@ var blink_timer := 1.5
 var decoys := Squad.new()
 
 
-func think(game, dt: float, _speed_up: float) -> void:
+func think(dt: float, _speed_up: float) -> void:
 	spiral += 1.1 * dt
 	if count_down(dt, shot_interval):
-		game.ring_shot(position, 3, spiral, 200.0)
+		Field.ring_shot(position, 3, spiral, 200.0)
 	blink_timer -= dt
 	if blink_timer <= 0.0:
-		_shuffle(game)
+		_shuffle()
 	get_node("GuardRing").visible = guard > 0.0
 
 
-func on_damaged(game) -> void:
+func on_damaged() -> void:
 	guard = guard_time
 	get_node("GuardRing").visible = true
-	_shuffle(game)
+	_shuffle()
 
 
 # Moves the real Prism and makes a new set of illusions.
-func _shuffle(game) -> void:
+func _shuffle() -> void:
 	blink_timer = blink_interval
 	# A short pause, so the first shot doesn't give the real one away at once.
 	cooldown = 1.2
-	_clear_decoys(game)
+	_clear_decoys()
 	var taken: Array = []
-	_teleport(game, self, taken)
+	_teleport(self, taken)
 	var count := decoy_count + (1 if hp <= extra_decoy_at else 0)
 	for i in count:
-		var decoy = decoys.spawn(game, decoy_scene, position)
+		var decoy = decoys.spawn(decoy_scene, position)
 		decoy.source = self
 		decoy.hp = hp
 		# Same spin angle as the real one.
 		decoy.get_node("Visual").rotation = get_node("Visual").rotation
-		_teleport(game, decoy, taken)
+		_teleport(decoy, taken)
 
 
-func _teleport(game, body, taken: Array) -> void:
-	game.effects.burst(body.position, burst_color, 20, 350.0)
-	var box: Rect2 = game.ARENA.grow(-90.0)
+func _teleport(body, taken: Array) -> void:
+	Field.effects.burst(body.position, burst_color, 20, 350.0)
+	var box: Rect2 = Arena.RECT.grow(-90.0)
 	var spot := box.get_center()
 	for attempt in 40:
 		spot = Vector2(randf_range(box.position.x, box.end.x), randf_range(box.position.y, box.end.y))
-		var clear: bool = spot.distance_to(game.player.position) > 300.0
+		var clear: bool = spot.distance_to(Field.player.position) > 300.0
 		for other in taken:
 			clear = clear and spot.distance_to(other) > 190.0
 		if clear:
@@ -62,14 +62,14 @@ func _teleport(game, body, taken: Array) -> void:
 	taken.append(spot)
 	body.position = spot
 	body.age = 0.0
-	game.effects.burst(spot, burst_color, 20, 350.0)
+	Field.effects.burst(spot, burst_color, 20, 350.0)
 
 
-func _clear_decoys(game) -> void:
+func _clear_decoys() -> void:
 	for decoy in decoys.living():
-		game.effects.burst(decoy.position, burst_color, 8, 220.0)
+		Field.effects.burst(decoy.position, burst_color, 8, 220.0)
 	decoys.dismiss()
 
 
-func on_death(game, _attack: int) -> void:
-	_clear_decoys(game)
+func on_death(_attack: int) -> void:
+	_clear_decoys()

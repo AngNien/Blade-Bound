@@ -1,4 +1,4 @@
-[gd_scene load_steps=63 format=3 uid="uid://b200fv47nxacb"]
+[gd_scene load_steps=61 format=3 uid="uid://b200fv47nxacb"]
 
 [ext_resource type="Script" uid="uid://brfbygoky254w" path="res://scripts/game.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c7de3dm0p1thm" path="res://scenes/arena.tscn" id="2"]
@@ -21,7 +21,6 @@
 [ext_resource type="PackedScene" uid="uid://5dwn7iabra6g" path="res://scenes/bosses/hive.tscn" id="19"]
 [ext_resource type="PackedScene" uid="uid://cfr2svw2jxff8" path="res://scenes/bosses/prism.tscn" id="20"]
 [ext_resource type="Script" uid="uid://d18n1p0ggaad3" path="res://scripts/wave_director.gd" id="21"]
-[ext_resource type="PackedScene" uid="uid://5qcm5wre150j" path="res://scenes/audio.tscn" id="22"]
 [ext_resource type="Script" uid="uid://bqexcscnoxr0f" path="res://scripts/ui/ui_root.gd" id="23"]
 [ext_resource type="PackedScene" uid="uid://bjck60lmyewc5" path="res://scenes/ui/hud.tscn" id="24"]
 [ext_resource type="PackedScene" uid="uid://digc26huhppb5" path="res://scenes/ui/main_menu.tscn" id="25"]
@@ -55,7 +54,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/mode_brief.tscn" id="53"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_map.tscn" id="54"]
 [ext_resource type="PackedScene" path="res://scenes/ui/story_dialog.tscn" id="55"]
-[ext_resource type="Script" uid="uid://pq57vrldkved" path="res://scripts/online/online.gd" id="56"]
 [ext_resource type="PackedScene" path="res://scenes/ui/account.tscn" id="57"]
 [ext_resource type="PackedScene" path="res://scenes/ui/leaderboard.tscn" id="58"]
 [ext_resource type="PackedScene" path="res://scenes/ui/friends.tscn" id="59"]
@@ -103,11 +101,6 @@ visible = false
 script = ExtResource("21")
 roster = [ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44")]
 bosses = [ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("45"), ExtResource("46"), ExtResource("47")]
-
-[node name="Audio" parent="." instance=ExtResource("22")]
-
-[node name="Online" type="Node" parent="."]
-script = ExtResource("56")
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("23")

@@ -9,10 +9,10 @@ func _faded() -> bool:
 	return fmod(age, solid_time + faded_time) > solid_time
 
 
-func think(game, dt: float, speed_up: float) -> void:
-	super(game, dt, speed_up)
+func think(dt: float, speed_up: float) -> void:
+	super(dt, speed_up)
 	modulate.a = 0.25 if _faded() else 1.0
 
 
-func is_armored(_game) -> bool:
+func is_armored() -> bool:
 	return _faded()

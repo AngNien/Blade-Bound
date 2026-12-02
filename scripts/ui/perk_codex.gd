@@ -4,11 +4,11 @@ extends Control
 signal command(action: String, arg: String)
 
 
-func refresh(game) -> void:
+func refresh(_game) -> void:
 	var found := 0
 	for entry in $Scroll/List.get_children():
-		entry.refresh(game.save)
-		if game.save.discovered_perks.has(entry.perk_id):
+		entry.refresh(Save)
+		if Save.discovered_perks.has(entry.perk_id):
 			found += 1
 	$Count.text = "DISCOVERED  %d / %d" % [found, $Scroll/List.get_child_count()]
 

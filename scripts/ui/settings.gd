@@ -7,7 +7,7 @@ var _back := "more"
 
 
 func refresh(game) -> void:
-	var save = game.save
+	var save = Save
 	_back = game.settings_back
 	_show_toggle($MusicButton, save.music)
 	_show_toggle($SoundButton, save.sfx)

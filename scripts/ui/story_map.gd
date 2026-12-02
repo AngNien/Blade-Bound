@@ -13,7 +13,7 @@ func refresh(game) -> void:
 	selected = game.map_level
 	var total := 0
 	for entry in Story.all_levels():
-		var mask: int = game.save.story_mask(entry["level"]["id"])
+		var mask: int = Save.story_mask(entry["level"]["id"])
 		total += (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
 	$Total.text = "STARS  %d / %d" % [total, Story.all_levels().size() * 3]
 	$ChapterNumber.text = "CHAPTER %d / %d" % [game.map_chapter + 1, Story.CHAPTERS.size()]
@@ -37,7 +37,7 @@ func refresh(game) -> void:
 		var id: String = level["id"]
 		level_ids.append(id)
 		var open: bool = game.story_unlocked(id)
-		var mask: int = game.save.story_mask(id)
+		var mask: int = Save.story_mask(id)
 		button.disabled = not open
 		# The chosen stage is brighter.
 		if id == selected:
@@ -57,7 +57,7 @@ func _show_detail(game) -> void:
 	var entry: Dictionary = Story.all_levels()[Story.index_of(selected)]
 	var level: Dictionary = entry["level"]
 	var open: bool = game.story_unlocked(selected)
-	var mask: int = game.save.story_mask(selected)
+	var mask: int = Save.story_mask(selected)
 	$Detail/LevelName.text = "%s  %s" % [selected, level["name"].to_upper()]
 	$Detail/Goal.text = Story.goal_text(level) if open else "Clear the stage before this one"
 	var picks: int = level["picks"]

@@ -8,7 +8,7 @@ var orbit_angle := 0.0
 var orbit_speed := 0.9
 
 
-func think(game, dt: float, _speed_up: float) -> void:
+func think(dt: float, _speed_up: float) -> void:
 	if is_gone(hive):
 		dead = true
 		return
@@ -17,4 +17,4 @@ func think(game, dt: float, _speed_up: float) -> void:
 	var tether: Line2D = get_node("Tether")
 	tether.points = PackedVector2Array([Vector2.ZERO, hive.position - position])
 	# Keep inside the arena even when the hive is near a wall.
-	position = game.inside(position)
+	position = Arena.inside(position)

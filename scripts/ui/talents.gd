@@ -8,10 +8,10 @@ func _ready() -> void:
 		row.bought.connect(_on_bought)
 
 
-func refresh(game) -> void:
-	$Points.text = "TALENT POINTS  %d" % game.save.points_free()
+func refresh(_game) -> void:
+	$Points.text = "TALENT POINTS  %d" % Save.points_free()
 	for row in $Rows.get_children():
-		row.refresh(game.save)
+		row.refresh(Save)
 
 
 func _on_bought(id: String) -> void:

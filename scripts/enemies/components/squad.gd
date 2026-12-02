@@ -7,9 +7,9 @@ var members: Array = []
 
 
 # The throw that is in the air right now can't also hit the new member.
-func spawn(game, scene: PackedScene, at: Vector2):
-	var member = game.add_enemy(scene, at)
-	member.hit_id = game.throw_id
+func spawn(scene: PackedScene, at: Vector2):
+	var member = Field.add_enemy(scene, at)
+	member.hit_id = Run.throw_id
 	members.append(member)
 	return member
 
