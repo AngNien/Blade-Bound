@@ -1,8 +1,8 @@
-# The numbers behind the blade: its width, speed, range and so on. They depend on
-# perks, upgrades, the blade you chose and the rules of the mode.
+## The numbers behind the blade: its width, speed, range and so on. They depend on perks, upgrades, the blade you chose and the rules of the mode. All functions are static.
 class_name Stats
 
 
+## Returns the id of the blade in use: the mode's forced blade, else the debug test blade, else the equipped one.
 static func blade_id() -> String:
 	var forced: String = Run.mode.forced_blade()
 	if forced != "":
@@ -12,18 +12,22 @@ static func blade_id() -> String:
 	return Save.equipped
 
 
+## Returns the color of the blade in use, from [constant Data.BLADES].
 static func blade_color() -> Color:
 	return Data.BLADES[blade_id()]["color"]
 
 
+## Returns the blade's width in pixels: base radius plus the Wide Edge perk, and extra for the Reaper.
 static func blade_width() -> float:
 	return Tuning.blade_radius + 1.6 * Run.perk("edge") + (16.0 if blade_id() == "reaper" else 0.0)
 
 
+## Returns the landing shockwave radius in pixels, grown by the Blink Strike perk.
 static func shock_radius() -> float:
 	return Tuning.base_shock_radius + 6.0 * Run.perk("shock")
 
 
+## Returns the blade's speed in pixels per second, from upgrades, perks, blade type, speed boost and [method momentum].
 static func blade_speed() -> float:
 	var value: float = Tuning.base_blade_speed * (1.0 + 0.02 * Run.upgrade("speed")) + 90.0 * Run.perk("swift")
 	if blade_id() == "reaper":
@@ -31,10 +35,12 @@ static func blade_speed() -> float:
 	return value * (1.3 if Run.boost > 0.0 else 1.0) * momentum()
 
 
+## Returns the speed and range multiplier from the Momentum perk, which grows with the combo up to 15.
 static func momentum() -> float:
 	return 1.0 + 0.0015 * Run.perk("momentum") * mini(Run.combo, 15)
 
 
+## Returns how many times the blade ricochets, from the Ricochet perk, the "bouncy" mod and the Phantom blade.
 static func bounces() -> int:
 	var count := (Run.perk("bounce") + 2) / 3
 	if Run.mode.has_mod("bouncy"):
@@ -42,22 +48,27 @@ static func bounces() -> int:
 	return count + (1 if blade_id() == "phantom" else 0)
 
 
+## Returns how many orbiting daggers the player has, from the Orbit Daggers perk.
 static func orbit_count() -> int:
 	return 0 if Run.perk("orbit") == 0 else 1 + (Run.perk("orbit") - 1) / 4
 
 
+## Returns where orbiting dagger [param i] is, as an offset in pixels from the player. The daggers spread evenly around a circle that turns with the run clock.
 static func orbit_offset(i: int) -> Vector2:
 	return Vector2.from_angle(Run.clock * 2.6 + TAU * i / maxi(orbit_count(), 1)) * 62.0
 
 
+## Returns the game speed while aiming, from [member Tuning.slowmo] and the Stillness upgrade.
 static func slow_scale() -> float:
 	return Tuning.slowmo * (1.0 - 0.05 * Run.upgrade("slow"))
 
 
+## Returns a multiplier for how long focus lasts, from the Deep Focus upgrade and the Time Dilation perk.
 static func focus_duration_bonus() -> float:
 	return (1.0 + 0.05 * Run.upgrade("focus")) * (1.0 + 0.08 * Run.perk("focus"))
 
 
+## Returns the recharge time in seconds after a miss, which grows with the miss streak and shrinks with recovery perks and upgrades.
 static func miss_time() -> float:
 	var time: float = Tuning.miss_recharge + Tuning.miss_stack * mini(Run.miss_streak - 1, Tuning.max_miss_stack)
 	if Run.mode.has_mod("heavy"):
@@ -65,6 +76,7 @@ static func miss_time() -> float:
 	return time * (1.0 - 0.035 * Run.perk("recover")) * (1.0 - 0.02 * Run.upgrade("recover"))
 
 
+## Returns the longest throw distance in pixels, from perks, upgrades, blade type, mods, speed boost and [method momentum].
 static func max_range() -> float:
 	var value: float = (Tuning.base_max_range + 18.0 * Run.perk("swift") + 14.0 * Run.perk("bounce")) * (1.0 + 0.02 * Run.upgrade("reach"))
 	if blade_id() == "reaper":
@@ -74,6 +86,7 @@ static func max_range() -> float:
 	return value * (1.15 if Run.boost > 0.0 else 1.0) * momentum()
 
 
+## Returns the throw distance in pixels for a drag of the vector [param drag]. Longer drags reach further, up to [method max_range].
 static func range_for(drag: Vector2) -> float:
 	# Higher sensitivity: a shorter drag reaches full range.
 	var full_drag: float = Tuning.max_drag / Save.aim_sensitivity

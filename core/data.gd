@@ -1,18 +1,20 @@
-# All the content and prices live here, so balancing is easy.
+## All the content and prices live here, so balancing is easy. Perks, upgrades, talents, blades and achievements are plain dictionaries keyed by id. Autoload.
 extends Node
 
 
+## The highest level a perk can reach.
 const MAX_PERK := 10
 
 
-# Icons are in Assets/icons, named like "perk_shock.svg". "kind" is "perk",
-# "upgrade", "talent" or "blade".
+## Returns the icon texture from [code]Assets/icons[/code], named like [code]perk_shock.svg[/code]. [param kind] is [code]"perk"[/code], [code]"upgrade"[/code], [code]"talent"[/code] or [code]"blade"[/code].
 func icon(kind: String, id: String) -> Texture2D:
 	return load("res://Assets/icons/%s_%s.svg" % [kind, id])
 
 
+## Blade ids in the order they are listed.
 const BLADE_ORDER := ["aether", "viper", "phantom", "sunburst", "executioner",
 	"storm", "frost", "gravity", "twin", "reaper", "detonator"]
+## Every blade by id: [code]name[/code], gold [code]cost[/code], [code]color[/code], [code]desc[/code], and for later blades the [code]rank[/code] needed to buy it.
 const BLADES := {
 	"aether": {"name": "AETHER BLADE", "cost": 0, "color": Color(0.2, 0.9, 1.0),
 		"desc": "Tap mid-flight to blink early."},
@@ -38,10 +40,12 @@ const BLADES := {
 		"desc": "Every 3rd landing is a giant explosion."},
 }
 
+## Perk ids in the order they are listed, and the list the perk screen builds its pool from.
 const PERK_ORDER := ["shock", "edge", "swift", "bounce", "focus", "recover", "chain", "nova",
 	"clone", "orbit", "frost", "aegis", "flow", "greed", "scholar",
 	"momentum", "critical", "longshot", "ward", "ghost", "meteor", "echo", "siphon", "venom",
 	"volatile", "barrier"]
+## Every perk by id: its [code]name[/code] and [code]desc[/code]. Each perk can be taken up to [constant MAX_PERK] times in a run.
 const PERKS := {
 	"shock": {"name": "BLINK STRIKE", "desc": "Landing shockwave grows a little"},
 	"edge": {"name": "WIDE EDGE", "desc": "Blade cuts slightly wider"},
@@ -71,9 +75,10 @@ const PERKS := {
 	"barrier": {"name": "AUTO BARRIER", "desc": "Restores one shield over time"},
 }
 
-# Permanent upgrades. Price = base + step * levels already owned.
+## Permanent upgrade ids in the order they are listed.
 const UPGRADE_ORDER := ["focus", "slow", "vitality", "regen", "recharge", "speed", "reach",
 	"recover", "gold", "xp"]
+## Permanent upgrades by id: [code]name[/code], [code]desc[/code], [code]max[/code] level, and the price rule [code]base[/code] + [code]step[/code] times levels already owned.
 const UPGRADES := {
 	"focus": {"name": "Deep Focus", "desc": "+5% focus duration", "max": 20, "base": 60, "step": 35},
 	"slow": {"name": "Stillness", "desc": "+5% stronger slow motion", "max": 10, "base": 80, "step": 50},
@@ -87,8 +92,9 @@ const UPGRADES := {
 	"xp": {"name": "Insight", "desc": "+3% XP", "max": 15, "base": 90, "step": 50},
 }
 
-# Talents are bought with the points you get from XP ranks.
+## Talent ids in the order they are listed. Talents are bought with the points you get from XP ranks.
 const TALENT_ORDER := ["reroll", "headstart", "choice", "revive", "ward", "bounty", "wisdom", "chain"]
+## Talents by id: [code]name[/code], [code]desc[/code], [code]max[/code] level and talent point [code]cost[/code] per level.
 const TALENTS := {
 	"reroll": {"name": "Second Thoughts", "desc": "+1 power-up reroll per run", "max": 5, "cost": 1},
 	"headstart": {"name": "Head Start", "desc": "+1 free power-up when a run starts", "max": 3, "cost": 2},
@@ -100,7 +106,7 @@ const TALENTS := {
 	"chain": {"name": "Flow Memory", "desc": "Combo lasts 0.2 s longer", "max": 5, "cost": 1},
 }
 
-# Rewards are paid automatically when the goal is reached.
+## Every achievement: [code]id[/code], [code]name[/code], [code]desc[/code], the [code]stat[/code] in [member Save.stats] it tracks, the [code]goal[/code] to reach, and the [code]gold[/code] paid automatically when the goal is reached.
 const ACHIEVEMENTS := [
 	{"id": "kill1", "name": "First Cut", "desc": "Defeat 1 enemies in total", "stat": "kills", "goal": 1, "gold": 20},
 	{"id": "kill2", "name": "Blade Dancer", "desc": "Defeat 100 enemies in total", "stat": "kills", "goal": 100, "gold": 80},

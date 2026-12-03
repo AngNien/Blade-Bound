@@ -1,7 +1,8 @@
-# The alert shown when a boss wave starts. The text comes from the boss scene.
+## The alert shown when a boss wave starts. The text comes from the boss scene through [member Run.boss_warning]. It fades in and out, blinks the headline and scrolls the warning stripes.
 extends Control
 
 
+## Shows or hides the alert depending on [member Run.boss_warning_time], and fills in its texts, colour, fade and animation.
 func refresh(_game) -> void:
 	visible = Run.state == "play" and Run.boss_warning_time > 0.0
 	if not visible:

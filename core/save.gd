@@ -1,58 +1,88 @@
-# The player's save: gold, upgrades, settings, stars and records. It is an autoload,
-# so anything can use Save.gold or Save.write(). It loads itself at startup.
+## The player's save: gold, upgrades, settings, stars and records. It is an autoload, so anything can use [code]Save.gold[/code] or [code]Save.write()[/code]. It loads itself at startup.
 extends Node
+## The main save file.
 const PATH := "user://save.json"
+## The save file of the first prototype, which only held the best score.
 const OLD_PATH := "user://best.save"
-# Save protection: new data goes to TEMP_PATH first, and the save before it is
-# kept at BACKUP_PATH. A save that can't be read is set aside, not deleted.
+## Where new data is written first, before it takes the place of the main file.
 const TEMP_PATH := "user://save.json.tmp"
+## Where the save before the latest one is kept.
 const BACKUP_PATH := "user://save.backup.json"
+## Where a main save that can't be read is set aside, instead of being deleted.
 const DAMAGED_PATH := "user://save.damaged.json"
 
-# What read() had to do: "", "restored" or "lost". game.gd tells the player.
+## What [method read] had to do: [code]""[/code], [code]"restored"[/code] or [code]"lost"[/code]. game.gd tells the player.
 var recovery := ""
+## The gold the player owns.
 var gold := 0
+## The best endless score.
 var best := 0
+## The best endless wave reached.
 var best_wave := 0
+## Id of the equipped blade.
 var equipped := "aether"
+## Ids of the blades the player owns.
 var owned: Array = ["aether"]
+## Levels of the permanent upgrades: upgrade id to level.
 var upgrades := {}
+## [code]true[/code] if sound effects are on.
 var sfx := true
+## [code]true[/code] if music is on.
 var music := false
-# Other settings. Amounts are multipliers: 1.0 is 100%.
+## The default value of each setting, by save key. Amounts are multipliers: 1.0 is 100%.
 const SETTING_DEFAULTS := {"sfx": true, "music": false, "sfx_volume": 1.0, "music_volume": 1.0,
 	"shake_amount": 1.0, "flashes": true, "score_numbers": true,
 	"aim_sensitivity": 1.0, "aim_rotation": 1.0, "show_fps": false}
+## Volume of sound effects from 0.0 to 1.0.
 var sfx_volume := 1.0
+## Volume of music from 0.0 to 1.0.
 var music_volume := 1.0
+## Strength of screen shake from 0.0 to 1.0.
 var shake_amount := 1.0
+## [code]true[/code] if screen flashes are on.
 var flashes := true
+## [code]true[/code] if floating score numbers are shown.
 var score_numbers := true
+## How short a drag can be and still reach full range, from 0.6 to 1.6. Higher is more sensitive.
 var aim_sensitivity := 1.0
+## How strongly turning the finger turns the aim, from 0.5 to 2.0.
 var aim_rotation := 1.0
+## [code]true[/code] if the frame rate is shown.
 var show_fps := false
+## All the XP from every run. It decides the rank.
 var lifetime_xp := 0
+## Levels of the talents: talent id to level.
 var talents := {}
+## Lifetime statistics and records that achievements use: stat id to value.
 var stats := {}
+## Ids of the achievements already unlocked.
 var unlocked: Array = []
-# Perks you have picked at least once. The codex reveals their effect.
+## Perks you have picked at least once. The codex reveals their effect.
 var discovered_perks: Array = []
-# Story: level id -> star bits. See modes/story.gd.
+## Story: level id to star bits. See modes/story.gd.
 var story_stars := {}
+## The date of the daily run that [member daily_best] belongs to.
 var daily_date := ""
+## The best score in the daily run.
 var daily_best := 0
+## The best wave in the daily run.
 var daily_best_wave := 0
+## The date of the last daily run that was cleared.
 var daily_cleared := ""
+## How many days in a row the daily run was cleared. See [method streak_for].
 var daily_streak := 0
+## The best score in the timed mode.
 var timed_best := 0
+## The best kill count in the timed mode.
 var timed_best_kills := 0
 
 
+## Returns the star bits earned on the story level [param id], or 0 if none.
 func story_mask(id: String) -> int:
 	return int(story_stars.get(id, 0))
 
 
-# The streak that is still alive on "day": cleared that day or the day before.
+## Returns the streak that is still alive on [param day]: [member daily_streak] if the daily run was cleared that day or the day before, otherwise 0.
 func streak_for(day: String) -> int:
 	var yesterday := Time.get_date_string_from_unix_time(
 		Time.get_unix_time_from_datetime_string(day) - 86400)
@@ -61,15 +91,18 @@ func streak_for(day: String) -> int:
 	return 0
 
 
+## Returns the level owned of the permanent upgrade [param id].
 func level_of(id: String) -> int:
 	return int(upgrades.get(id, 0))
 
 
+## Returns the gold price of the next level of the upgrade [param id].
 func price_of(id: String) -> int:
 	var info: Dictionary = Data.UPGRADES[id]
 	return int(info["base"]) + int(info["step"]) * level_of(id)
 
 
+## Buys one level of the upgrade [param id] and saves. Returns [code]false[/code] if it is at its maximum or the player can't afford it.
 func buy_upgrade(id: String) -> bool:
 	if level_of(id) >= int(Data.UPGRADES[id]["max"]) or gold < price_of(id):
 		return false
@@ -81,10 +114,12 @@ func buy_upgrade(id: String) -> bool:
 
 # ---- XP ranks: all XP from every run counts. Each rank gives 1 talent point.
 
+## Returns the XP needed to go from rank [param index] to the next one.
 func rank_cost(index: int) -> int:
 	return 60 + 30 * index
 
 
+## Returns the player's XP rank, worked out from [member lifetime_xp]. All XP from every run counts. Each rank gives 1 talent point.
 func rank() -> int:
 	var left := lifetime_xp
 	var result := 0
@@ -94,7 +129,7 @@ func rank() -> int:
 	return result
 
 
-# XP collected toward the next rank.
+## Returns the XP collected toward the next rank.
 func rank_progress() -> int:
 	var left := lifetime_xp
 	var result := 0
@@ -104,10 +139,12 @@ func rank_progress() -> int:
 	return left
 
 
+## Returns the level owned of the talent [param id].
 func talent(id: String) -> int:
 	return int(talents.get(id, 0))
 
 
+## Returns the talent points not spent yet: the rank minus the cost of all talents bought.
 func points_free() -> int:
 	var spent := 0
 	for id in Data.TALENT_ORDER:
@@ -115,6 +152,7 @@ func points_free() -> int:
 	return rank() - spent
 
 
+## Buys one level of the talent [param id] and saves. Returns [code]false[/code] if it is at its maximum or there are not enough points.
 func buy_talent(id: String) -> bool:
 	var info: Dictionary = Data.TALENTS[id]
 	if talent(id) >= int(info["max"]) or points_free() < int(info["cost"]):
@@ -126,19 +164,22 @@ func buy_talent(id: String) -> bool:
 
 # ---- achievements
 
+## Returns the value of the stat [param id], or 0 if it has no value yet.
 func stat(id: String) -> int:
 	return int(stats.get(id, 0))
 
 
+## Adds [param amount] to the stat [param id].
 func stat_add(id: String, amount: int) -> void:
 	stats[id] = stat(id) + amount
 
 
+## Sets the stat [param id] to [param value] if that is higher than what it is now.
 func stat_max(id: String, value: int) -> void:
 	stats[id] = maxi(stat(id), value)
 
 
-# Unlocks everything whose goal is met, pays the gold and returns the new ones.
+## Unlocks every achievement whose goal is met, pays the gold, saves and returns the newly unlocked ones as entries of [constant Data.ACHIEVEMENTS].
 func collect_achievements() -> Array:
 	stat_max("rank", rank())
 	stat_max("blades_owned", owned.size())
@@ -154,7 +195,7 @@ func collect_achievements() -> Array:
 	return fresh
 
 
-# Buys the blade if needed, then equips it.
+## Buys the blade [param id] if it is not owned, then equips it and saves. Returns [code]false[/code] if the gold or rank is not enough.
 func choose_blade(id: String) -> bool:
 	if not owned.has(id):
 		var cost: int = Data.BLADES[id]["cost"]
@@ -167,7 +208,7 @@ func choose_blade(id: String) -> bool:
 	return true
 
 
-# The contents of a save file, or an empty Dictionary if it can't be used.
+## Returns the contents of the save file at [param path], or an empty [Dictionary] if it can't be used.
 func _load_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
@@ -179,7 +220,7 @@ func _load_file(path: String) -> Dictionary:
 	return json.data
 
 
-# Finds the newest usable copy and puts it back in place if needed.
+## Finds the newest usable copy of the save (main file, temp file, then backup) and puts it back in place if needed. Sets [member recovery].
 func _load_newest() -> Dictionary:
 	var data := _load_file(PATH)
 	if not data.is_empty():
@@ -204,12 +245,14 @@ func _load_newest() -> Dictionary:
 	return {}
 
 
+## Reads the save at startup and pays any achievements it has already earned.
 func _ready() -> void:
 	read()
 	# Pays any achievements your existing save already earned.
 	collect_achievements()
 
 
+## Loads the save into the variables, using a default for anything missing and limiting the settings to their range. Keeps the best score from the first prototype if there is no other save.
 func read() -> void:
 	var parsed := _load_newest()
 	if parsed.is_empty():
@@ -252,8 +295,7 @@ func read() -> void:
 	timed_best_kills = int(parsed.get("timed_best_kills", 0))
 
 
-# Never writes over the only good copy: if the game is closed at any moment,
-# at least one complete save is left on disk.
+## Saves everything to disk. Never writes over the only good copy: if the game is closed at any moment, at least one complete save is left on disk.
 func write() -> void:
 	var data := {"gold": gold, "best": best, "best_wave": best_wave,
 		"owned": owned, "equipped": equipped, "upgrades": upgrades, "sfx": sfx, "music": music,

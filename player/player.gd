@@ -1,10 +1,13 @@
+## The player character's visuals: tint, hit blink, shield rings, orbiting daggers and the throw recharge ring. State comes from [code]Run[/code] and [code]Stats[/code].
 extends Node2D
 
 
+## Colors the player's body with [param color].
 func set_tint(color: Color) -> void:
 	$Visual.modulate = color
 
 
+## Updates every visual from the current run state. Call once per frame.
 func refresh() -> void:
 	var blinking: bool = Run.iframes > 0.0 and fmod(Run.clock, 0.12) < 0.06
 	$Visual.modulate.a = 0.45 if blinking else 1.0

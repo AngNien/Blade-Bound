@@ -1,24 +1,31 @@
-# Decides what spawns. Edit the Roster and Bosses lists in the Inspector.
+## Decides what spawns and when: the waves, boss waves and elites. Edit the Roster and Bosses lists in the Inspector.
 extends Node
 
+## Scene for the spawn warning, instanced by [method queue].
 const MarkerScene = preload("uid://i2hvu8f344sa")
 
 ## Normal enemies. The first entry is the basic filler enemy.
 @export var roster: Array = []
 ## One boss per boss wave, in this order, then repeating.
 @export var bosses: Array = []
+## Wave number of the first boss.
 @export var first_boss_wave := 5
 ## After the first boss, one every this many waves.
 @export var boss_every := 15
 ## From this wave, some normal enemies are elites with +1 health.
 @export var elite_from_wave := 40
+## Most enemies spawned in a normal wave.
 @export var max_per_wave := 18
 
+## Spawn markers that are counting down, each a spawn marker node.
 var markers: Array = []
+## Seconds to wait before the next wave starts.
 var delay_left := 0.3
+## Entries for [member roster] built in [method _ready], each a dictionary with [code]scene[/code], [code]first[/code] (first wave), [code]tip[/code] and [code]limited[/code]. The filler is first, the rest sorted by first wave.
 var info: Array = []
 
 
+## Builds [member info] from [member roster] by reading each enemy's first wave, tip and limit.
 func _ready() -> void:
 	for scene in roster:
 		var sample = scene.instantiate()
@@ -31,16 +38,19 @@ func _ready() -> void:
 	info.push_front(filler)
 
 
+## Resets the wait before the first wave.
 func reset() -> void:
 	delay_left = 0.3
 
 
+## Removes all pending spawn markers.
 func clear() -> void:
 	for marker in markers:
 		marker.queue_free()
 	markers.clear()
 
 
+## Counts down the markers by [param dt] seconds and spawns the enemy of each one that is done. Bosses are scaled to the wave and elites get +1 health and double gold.
 func update_spawns(dt: float) -> void:
 	for i in range(markers.size() - 1, -1, -1):
 		var marker = markers[i]
@@ -57,6 +67,7 @@ func update_spawns(dt: float) -> void:
 			markers.remove_at(i)
 
 
+## Starts the next wave when no enemies or markers are left, paying gold and queueing the spawns. [param dt] is the elapsed time. Also handles the boss warning, boss waves and the debug sandbox.
 func update_waves(dt: float) -> void:
 	if not Field.enemies.is_empty() or not markers.is_empty() or Run.state != "play":
 		return
@@ -134,21 +145,22 @@ func update_waves(dt: float) -> void:
 		queue(pick["scene"], delay)
 
 
+## Returns [code]true[/code] if [param wave] is a boss wave.
 func is_boss_wave(wave: int) -> bool:
 	return wave >= first_boss_wave and (wave - first_boss_wave) % boss_every == 0
 
 
-# 0 for the first boss, 1 for the second, and so on.
+## Returns the boss index at [param wave]: 0 for the first boss, 1 for the second, and so on.
 func _boss_number(wave: int) -> int:
 	return maxi((wave - first_boss_wave) / boss_every, 0)
 
 
-# Times the endless boss list has been completed by this wave.
+## Returns how many times the endless boss list has been completed by [param wave].
 func boss_cycle(wave: int) -> int:
 	return _boss_number(wave) / maxi(bosses.size(), 1)
 
 
-# Roster entries (without the basic filler) that are available by "tier".
+## Returns the [member info] entries (without the basic filler) that are available by wave [param tier].
 func unlocked_types(tier: int) -> Array:
 	var result: Array = []
 	for k in range(1, info.size()):
@@ -157,8 +169,7 @@ func unlocked_types(tier: int) -> Array:
 	return result
 
 
-# Shows a spawn marker. A negative elite chance uses the endless rule.
-# Pass "rng" to get the same position again (daily challenge).
+## Shows a spawn marker for [param scene] that spawns after [param delay] seconds. A negative [param elite_chance] uses the endless rule. Pass [param rng] to get the same position again (daily challenge).
 func queue(scene: PackedScene, delay: float, elite_chance := -1.0,
 		rng: RandomNumberGenerator = null) -> void:
 	if rng == null:

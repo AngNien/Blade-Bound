@@ -1,6 +1,8 @@
+## Shows the aiming guides: the drag line, the predicted blade path and the landing shock ring.
 extends Node2D
 
 
+## Shows the preview. [param path] is the list of predicted blade points (shown only if it has at least two), [param shock] is the landing shock radius, and [param drag_from] and [param drag_to] are the screen positions of the drag.
 func show_aim(path: Array, shock: float, drag_from: Vector2, drag_to: Vector2) -> void:
 	show()
 	# The drag handle uses screen coordinates.

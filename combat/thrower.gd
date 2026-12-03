@@ -1,8 +1,8 @@
-# Aiming, throwing and the flight of the blade, including what happens where it
-# lands. The aim and flight state is in Run.
+## Aiming, throwing and the flight of the blade, including what happens where it lands. The aim and flight state is stored in [Run].
 class_name Thrower
 
 
+## Handles the finger going down at [param at]. With the Aether blade in flight it recalls the blade; otherwise it starts a new aim drag. Ignored outside the [code]play[/code] state.
 static func press(at: Vector2) -> void:
 	if Run.state != "play":
 		return
@@ -16,6 +16,7 @@ static func press(at: Vector2) -> void:
 	Run.aim_locked = false
 
 
+## Handles the finger lifting at [param at]. Ends the aim and throws the blade, queues the throw if the blade is flying or almost recharged, or shows a recharging hint. Drags shorter than [code]Tuning.min_drag[/code] are ignored.
 static func release(at: Vector2) -> void:
 	if Run.state != "play" or not Run.aiming:
 		return
@@ -33,7 +34,7 @@ static func release(at: Vector2) -> void:
 		Field.effects.text(Field.player.position + Vector2(0, -45), "RECHARGING", Color(1, 1, 1, 0.8), 22)
 
 
-# Counts how far the finger turns around the point where the drag started.
+## Counts how far the finger turns around the point where the drag started, storing the result in [Run]. Once the drag is long enough the aim locks; returning near the start unlocks it so the next drag aims exactly again.
 static func track_aim() -> void:
 	var drag := Run.aim_start - Run.aim_now
 	if drag.length() < Tuning.min_drag:
@@ -52,7 +53,7 @@ static func track_aim() -> void:
 		Run.aim_turned = 0.0
 
 
-# The drag with rotation sensitivity applied. Its length never changes.
+## Returns the drag vector (start minus current) with rotation sensitivity applied once the aim is locked. Its length never changes.
 static func aim_drag() -> Vector2:
 	var drag := Run.aim_start - Run.aim_now
 	if not Run.aim_locked:
@@ -60,7 +61,7 @@ static func aim_drag() -> Vector2:
 	return Vector2.from_angle(Run.aim_anchor + Run.aim_turned * Save.aim_rotation) * drag.length()
 
 
-# The aim preview and the real throw share this, so the preview never lies.
+## Builds the polyline the blade follows, starting at [param from] in direction [param dir] for a total length of [param dist], bouncing off the arena walls at most [param wall_bounces] times. Returns the list of [Vector2] points. The aim preview and the real throw share this, so the preview never lies.
 static func build_path(from: Vector2, dir: Vector2, dist: float, wall_bounces: int) -> Array:
 	var box := Arena.RECT.grow(-Arena.PLAYER_R)
 	var points: Array = [from]
@@ -95,6 +96,7 @@ static func build_path(from: Vector2, dir: Vector2, dist: float, wall_bounces: i
 	return points
 
 
+## Launches the blade along [param drag]: builds the path, resets the throw state, starts a new attack id and, for the Twin Fangs blade, also fires two side cuts.
 static func throw(drag: Vector2) -> void:
 	Run.path = build_path(Field.player.position, drag, Stats.range_for(drag), Stats.bounces())
 	if Run.path.size() < 2:
@@ -116,7 +118,7 @@ static func throw(drag: Vector2) -> void:
 			side_cut(drag.rotated(angle), Stats.range_for(drag) * 0.7)
 
 
-# Twin Fangs: an instant straight cut. Front shields stop it from killing.
+## Twin Fangs: an instant straight cut from the player in direction [param dir] over [param reach] pixels. Front shields stop it from killing.
 static func side_cut(dir: Vector2, reach: float) -> void:
 	var line := build_path(Field.player.position, dir, reach, 0)
 	if line.size() < 2:
@@ -132,6 +134,7 @@ static func side_cut(dir: Vector2, reach: float) -> void:
 			Combat.damage(e, Run.throw_id)
 
 
+## Moves the flying blade along its path by speed times [param dt], sweeping for hits each step and landing it at the end of the path or when something stops it.
 static func update_blade(dt: float) -> void:
 	var travel: float = Stats.blade_speed() * dt
 	while travel > 0.0 and Run.flying:
@@ -153,7 +156,7 @@ static func update_blade(dt: float) -> void:
 				land(to)
 
 
-# Cuts everything between two points. Returns true if something stopped the blade.
+## Cuts everything between [param from] and [param to]: leaves poison trails, checks guard interceptions, damages enemies in order of distance (handling shield blocks and phasing) and destroys bullets. Returns [code]true[/code] if something stopped the blade, in which case it has already landed.
 static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 	Field.effects.slash(from, to, Stats.blade_color(), 9.0, 0.22)
 	if Stats.blade_id() == "viper" or Run.perk("venom") > 0:
@@ -204,6 +207,7 @@ static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
+## Ends the flight: teleports the player to [param at], creates the landing shockwave and blade-specific and perk-specific area effects, then sets the recharge and invincibility depending on whether the throw hit anything, and awards multi-kill bonuses.
 static func land(at: Vector2) -> void:
 	Run.flying = false
 	Field.blade.hide()

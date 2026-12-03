@@ -1,9 +1,11 @@
+## One achievement in the list, with its name, description, reward and progress bar.
 extends Panel
 
 ## Must match an "id" in Data.ACHIEVEMENTS.
 @export var achievement_id := "kill1"
 
 
+## Finds the entry for [member achievement_id] and shows its progress from [param save], dimmed until unlocked.
 func refresh(save) -> void:
 	for entry in Data.ACHIEVEMENTS:
 		if entry["id"] != achievement_id:

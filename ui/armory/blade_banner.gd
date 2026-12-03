@@ -1,7 +1,8 @@
-# Shows the blade a run will be played with, in its own colour.
+## Shows the blade a run will be played with, in its own colour.
 extends Panel
 
 
+## Shows the blade [param id] from [code]Data.BLADES[/code] under the heading [param caption], with its name, description, icon and colour.
 func show_blade(caption: String, id: String) -> void:
 	var info: Dictionary = Data.BLADES[id]
 	var color: Color = info["color"]

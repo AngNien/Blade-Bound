@@ -1,11 +1,16 @@
+## Keeps its distance and fires a very fast bullet along a long warning line. The aim locks shortly before the shot, so a late blink dodges it.
 extends Kiter
 
+## Speed of its bullet in pixels per second.
 @export var bullet_speed := 980.0
+## Seconds between shots.
 @export var reload := 3.4
 
+## Current aim direction. It follows the player until just before the shot.
 var aim_dir := Vector2.DOWN
 
 
+## Holds its distance, aims, shoots and shows the aim line (faint at first, bright once locked).
 func think(dt: float, _speed_up: float) -> void:
 	hold_distance(speed * dt)
 	cooldown -= dt

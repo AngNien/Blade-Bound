@@ -1,17 +1,22 @@
-# The page shown before an Endless, Daily Challenge or Time Attack run.
+## The page shown before an Endless, Daily Challenge or Time Attack run: title, rules, blade, personal record and the world top 3.
 extends Control
 
+## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
 signal command(action: String, arg: String)
 
 
+## Colour used for bonus and helpful rules.
 const GREEN := Color(0.4, 1.0, 0.35)
 
+## The mode being shown: [code]"daily"[/code], [code]"timed"[/code] or [code]"endless"[/code].
 var shown := "daily"
+## The [code]Online[/code] service, looked up on the first [method refresh]; used to load the world ranking.
 var online
-# Counts requests, so a slow old answer can't replace a newer one.
+## Counts requests, so a slow old answer can't replace a newer one.
 var request := 0
 
 
+## Shows the page for the mode in [code]game.brief_id[/code] and loads its world top 3.
 func refresh(game) -> void:
 	shown = game.brief_id
 	if online == null:
@@ -27,12 +32,13 @@ func refresh(game) -> void:
 	_load_top()
 
 
+## Reloads the world top 3 when the account changes while this page is visible.
 func _on_account_changed() -> void:
 	if visible:
 		_load_top()
 
 
-# Each rule is [heading, detail, colour]. Rows that aren't needed stay hidden.
+## Shows up to four rule rows. Each entry of [param rules] is [code][heading, detail, colour][/code]. Rows that aren't needed stay hidden.
 func _show_rules(rules: Array) -> void:
 	var rows: Array = [$Info/Rule1, $Info/Rule2, $Info/Rule3, $Info/Rule4]
 	for i in rows.size():
@@ -42,7 +48,7 @@ func _show_rules(rules: Array) -> void:
 			rows[i].hide()
 
 
-# The three best scores of all players. For the daily, today's only.
+## Loads and shows the three best scores of all players; for the daily, today's only. Ignores the answer if a newer request was started meanwhile.
 func _load_top() -> void:
 	request += 1
 	var number := request
@@ -71,6 +77,7 @@ func _load_top() -> void:
 		slot.show()
 
 
+## Fills the page for Endless mode.
 func _show_endless(_game) -> void:
 	var save = Save
 	$Title.text = "ENDLESS"
@@ -86,6 +93,7 @@ func _show_endless(_game) -> void:
 	$Record.text = "BEST  %d\nBest wave: %d" % [save.best, save.best_wave]
 
 
+## Fills the page for the Daily Challenge: today's rules, free power-ups, blade, best score and streak.
 func _show_daily(_game) -> void:
 	var today = DailyMode.new()
 	var save = Save
@@ -111,6 +119,7 @@ func _show_daily(_game) -> void:
 	$Record.text = "TODAY'S BEST  %d  (wave %d)\nStreak: %d" % [best, wave, save.streak_for(today.date)]
 
 
+## Fills the page for Time Attack, using the time constants of [TimedMode].
 func _show_timed(_game) -> void:
 	var save = Save
 	$Title.text = "TIME ATTACK"
@@ -126,13 +135,16 @@ func _show_timed(_game) -> void:
 	$Record.text = "BEST  %d\nMost kills: %d" % [save.timed_best, save.timed_best_kills]
 
 
+## Opens the full leaderboard.
 func _on_leaderboard_pressed() -> void:
 	command.emit("go", "leaderboard")
 
 
+## Starts a run in the mode in [member shown].
 func _on_start_pressed() -> void:
 	command.emit("start", shown)
 
 
+## Returns to the mode selection.
 func _on_back_pressed() -> void:
 	command.emit("go", "modes")

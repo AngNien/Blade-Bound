@@ -1,32 +1,40 @@
-# Runs the game: the screens, starting and ending runs, and the main loop.
-# Everything else has its own home:
-#   Run      the run in progress (hp, score, perks, aim, the current mode)
-#   Field    the enemies, bullets and bombs on screen
-#   Stats    numbers worked out from perks and upgrades (blade speed, range...)
-#   Thrower  aiming and the blade's flight and landing
-#   Combat   hits, kills, rewards and hurting the player
-#   Battle   what the arena does every frame
-#   Save, Audio, Online, Tuning, TestOptions   (autoloads)
+## Runs the game: the screens, starting and ending runs, and the main loop.
+## Everything else has its own home:
+## [code]Run[/code]: the run in progress (hp, score, perks, aim, the current mode).
+## [code]Field[/code]: the enemies, bullets and bombs on screen.
+## [code]Stats[/code]: numbers worked out from perks and upgrades (blade speed, range...).
+## [code]Thrower[/code]: aiming and the blade's flight and landing.
+## [code]Combat[/code]: hits, kills, rewards and hurting the player.
+## [code]Battle[/code]: what the arena does every frame.
+## [code]Save[/code], [code]Audio[/code], [code]Online[/code], [code]Tuning[/code], [code]TestOptions[/code]: autoloads.
 extends Node2D
 
+## The [code]UI[/code] child node that draws every screen and sends [code]command[/code] signals.
 @onready var ui = $UI
 
-# Which mode the info screen is showing: "daily" or "timed".
+## Which mode the info screen is showing: [code]"daily"[/code] or [code]"timed"[/code].
 var brief_id := "daily"
-# Where BACK leads from the account and friend screens.
+## Screen that BACK leads to from the account screen.
 var account_back := "title"
+## Screen that BACK leads to from the friends screen.
 var friends_back := "account"
-# "more" or "pause": settings can be opened in the middle of a run.
+## Screen that BACK leads to from the settings screen: [code]"more"[/code] or [code]"pause"[/code], since settings can be opened in the middle of a run.
 var settings_back := "more"
-# Story map selection and the dialogue being shown.
+## Index of the chapter selected on the story map.
 var map_chapter := 0
+## Id of the level selected on the story map, such as [code]"1-1"[/code].
 var map_level := "1-1"
+## Title of the dialogue being shown.
 var dialog_title := ""
+## Lines of the dialogue being shown.
 var dialog_lines: Array = []
+## Index of the dialogue line currently shown.
 var dialog_index := 0
+## What follows the dialogue: [code]"run"[/code] starts the run, anything else opens the end screen.
 var dialog_next := ""
 
 
+## Connects the game's signals, applies the saved audio settings, reports a damaged save, and opens the title screen (or starts a run directly for debug test options).
 func _ready() -> void:
 	randomize()
 	Field.setup(self)
@@ -48,6 +56,7 @@ func _ready() -> void:
 		_start_run()
 
 
+## Pauses a run when the window loses focus, and banks the run's progress when the window is closed.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Run.state == "play":
 		_set_state("pause")
@@ -55,6 +64,7 @@ func _notification(what: int) -> void:
 		Run.bank()
 
 
+## Switches to the screen or state [param next], resetting aiming and the state timer. Menu screens clear the world, except settings opened from the pause menu. Then refreshes the UI.
 func _set_state(next: String) -> void:
 	Run.state = next
 	Run.state_time = 0.0
@@ -69,11 +79,12 @@ func _set_state(next: String) -> void:
 	ui.show_state(self)
 
 
+## Tells the player that a score could not be sent to the server.
 func _on_score_failed() -> void:
 	ui.notify("Score not sent", "The server couldn't be reached or refused it")
 
 
-# Every menu button ends up here.
+## Handles every menu button. [param action] is the button's command and [param arg] its argument, such as a mode, level, perk or setting name.
 func _on_command(action: String, arg: String) -> void:
 	match action:
 		"play":
@@ -169,8 +180,7 @@ func _on_command(action: String, arg: String) -> void:
 			ui.show_state(self)
 
 
-# Account and friends open from several places. Going back to one of them from
-# the other must not replace where it first came from.
+## Records where BACK should lead for the account, friends and settings screens when going to [param next] from the current state. Going back from one screen to another must not replace where it first came from.
 func _remember_back(next: String) -> void:
 	if next == "account" and Run.state in ["title", "leaderboard"]:
 		account_back = Run.state
@@ -180,6 +190,7 @@ func _remember_back(next: String) -> void:
 		settings_back = Run.state
 
 
+## Applies the saved sound settings to [code]Audio[/code]. Restarts the music only when it was switched on or off.
 func _apply_audio_settings() -> void:
 	Audio.sfx_on = Save.sfx
 	Audio.set_volumes(Save.sfx_volume, Save.music_volume)
@@ -188,6 +199,7 @@ func _apply_audio_settings() -> void:
 		Audio.set_music(Save.music)
 
 
+## Creates the mode with id [param id] ([code]"daily"[/code], [code]"timed"[/code], or endless for anything else) and starts a run.
 func _start_mode(id: String) -> void:
 	match id:
 		"daily":
@@ -199,7 +211,7 @@ func _start_mode(id: String) -> void:
 	_start_run()
 
 
-# The end screen's main button: retry, or the next story level after a win.
+## The end screen's main button: retry, or start the next story level after a win.
 func _retry() -> void:
 	if Run.mode.id == "story":
 		var target: String = Run.mode.level["id"]
@@ -214,6 +226,7 @@ func _retry() -> void:
 		_start_mode(Run.mode.id)
 
 
+## Returns [code]true[/code] if the story level [param id] can be played: the first level, or one whose previous level has been cleared. Debug builds can unlock all.
 func story_unlocked(id: String) -> bool:
 	if TestOptions.unlock_story and OS.is_debug_build():
 		return true
@@ -224,7 +237,7 @@ func story_unlocked(id: String) -> bool:
 	return Save.story_mask(before) > 0
 
 
-# Opens the map on the last level played, or the furthest one unlocked.
+## Opens the story map on the last level played, or the furthest one unlocked.
 func _open_story_map() -> void:
 	var target := "1-1"
 	if Run.mode.id == "story":
@@ -243,6 +256,7 @@ func _open_story_map() -> void:
 	_set_state("story")
 
 
+## Starts the story level [param id], showing its intro dialogue first if it has one.
 func _start_story(id: String) -> void:
 	Run.mode = StoryMode.new(id)
 	var lines: Array = Run.mode.level.get("intro", [])
@@ -252,6 +266,7 @@ func _start_story(id: String) -> void:
 		_show_dialog("%s   %s" % [id, Run.mode.level["name"]], lines, "run")
 
 
+## Opens the dialogue screen with [param title] and [param lines]. [param next] says what follows it, as in [member dialog_next].
 func _show_dialog(title: String, lines: Array, next: String) -> void:
 	dialog_title = title
 	dialog_lines = lines
@@ -260,6 +275,7 @@ func _show_dialog(title: String, lines: Array, next: String) -> void:
 	_set_state("dialog")
 
 
+## Closes the dialogue and starts the run or opens the end screen, depending on [member dialog_next].
 func _end_dialog() -> void:
 	if dialog_next == "run":
 		_start_run()
@@ -267,7 +283,7 @@ func _end_dialog() -> void:
 		_set_state("over")
 
 
-# Ends a run that was won, or lost without dying (time ran out).
+## Ends a run that was won ([param victory] is [code]true[/code]) or lost without dying (time ran out). Banks the run and shows the outro dialogue after a first story clear, otherwise the end screen.
 func _on_finish_requested(victory: bool) -> void:
 	if Run.mode.finished:
 		return
@@ -287,6 +303,7 @@ func _on_finish_requested(victory: bool) -> void:
 		_set_state("over")
 
 
+## Resets the world and run state, applies debug test options, sets up the current mode and enters the play state.
 func _start_run() -> void:
 	Field.clear_world()
 	var testing := OS.is_debug_build()
@@ -308,6 +325,7 @@ func _start_run() -> void:
 	_set_state("play")
 
 
+## Turns left mouse button presses, releases and drags into aiming input for [code]Thrower[/code].
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -319,6 +337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Thrower.track_aim()
 
 
+## Main loop. Advances the clocks and, while playing, handles focus slow motion, hit stop, the simulation step and the level-up perk screen. Then updates screen shake, visuals and the UI. [param delta] is capped at 1/30 second.
 func _process(delta: float) -> void:
 	var real := minf(delta, 1.0 / 30.0)
 	Run.clock += real
@@ -350,6 +369,7 @@ func _process(delta: float) -> void:
 	ui.refresh(self)
 
 
+## Updates the player visuals and the aim preview for this frame.
 func _update_visuals() -> void:
 	Field.player.visible = Run.state in ["play", "perk", "pause"]
 	Field.player.refresh()
@@ -363,6 +383,7 @@ func _update_visuals() -> void:
 		Field.aim_preview.hide()
 
 
+## Runs one step of the game. [param dt] is game time, which slow motion shortens; [param real] is real time, used for the blade.
 func _simulate(dt: float, real: float) -> void:
 	Run.iframes = maxf(0.0, Run.iframes - dt)
 	# Recharge runs on game time, so slow motion can't be used to skip it safely.
@@ -401,6 +422,7 @@ func _simulate(dt: float, real: float) -> void:
 		Run.mode.update_waves(dt)
 
 
+## Opens the perk choice screen, or turns the pending levels into bonus gold if every perk is maxed.
 func _open_perks() -> void:
 	_roll_choices()
 	if Run.choices.is_empty():
@@ -413,6 +435,7 @@ func _open_perks() -> void:
 	Audio.play("level")
 
 
+## Picks the perks offered on the perk screen from those not yet maxed.
 func _roll_choices() -> void:
 	var pool: Array = []
 	for id in Data.PERK_ORDER:
@@ -422,6 +445,7 @@ func _roll_choices() -> void:
 	Run.choices = pool.slice(0, 3 + Run.talent("choice"))
 
 
+## Gives the player the perk [param id], updates achievements and returns to play with brief invulnerability and full focus.
 func _take_perk(id: String) -> void:
 	Run.perks[id] = Run.perk(id) + 1
 	_discover_perk(id)
@@ -439,7 +463,7 @@ func _take_perk(id: String) -> void:
 	Run.focus = 1.0
 
 
-# Test runs don't count, like achievements.
+## Records the perk [param id] in the Perk Codex and notifies the player. Test runs don't count, like achievements.
 func _discover_perk(id: String) -> void:
 	if Run.debug_run or Save.discovered_perks.has(id):
 		return

@@ -1,12 +1,16 @@
-# The chapter map. Level content comes from modes/story_data.gd.
+## The chapter map. Level content comes from modes/story_data.gd. Shows the chapter's stage nodes, the selected stage's details and the total stars earned.
 extends Control
 
+## Emitted to ask the game to run [param action] with [param arg], e.g. [code]"go"[/code] with a screen name.
 signal command(action: String, arg: String)
 
+## Ids of the stage nodes currently visible on the map, in node order.
 var level_ids: Array = []
+## Id of the stage currently selected, taken from the game state.
 var selected := "1-1"
 
 
+## Redraws the map for the chapter in [param game]: totals, chapter title, the chapter navigation, each stage node (lock, stars, highlight) and the detail panel.
 func refresh(game) -> void:
 	var chapter: Dictionary = Story.CHAPTERS[game.map_chapter]
 	var color: Color = chapter["color"]
@@ -53,6 +57,7 @@ func refresh(game) -> void:
 	_show_detail(game)
 
 
+## Fills the detail panel for [member selected]: goal, free power-ups, the two bonus star goals and the start button state.
 func _show_detail(game) -> void:
 	var entry: Dictionary = Story.all_levels()[Story.index_of(selected)]
 	var level: Dictionary = entry["level"]
@@ -72,22 +77,27 @@ func _show_detail(game) -> void:
 	$StartButton.modulate.a = 1.0 if open else 0.35
 
 
+## Called when stage node [param index] is pressed; emits [signal command] with [code]"map_level"[/code] and that stage's id if it exists.
 func _on_node_pressed(index: int) -> void:
 	if index < level_ids.size():
 		command.emit("map_level", level_ids[index])
 
 
+## Emits [signal command] with [code]"map_chapter"[/code] and [code]"-1"[/code].
 func _on_prev_pressed() -> void:
 	command.emit("map_chapter", "-1")
 
 
+## Emits [signal command] with [code]"map_chapter"[/code] and [code]"1"[/code].
 func _on_next_pressed() -> void:
 	command.emit("map_chapter", "1")
 
 
+## Emits [signal command] with [code]"story_start"[/code] and the [member selected] stage.
 func _on_start_pressed() -> void:
 	command.emit("story_start", selected)
 
 
+## Emits [signal command] to go back to the [code]"modes"[/code] screen.
 func _on_back_pressed() -> void:
 	command.emit("go", "modes")

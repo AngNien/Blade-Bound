@@ -1,10 +1,13 @@
-# Gives another enemy +1 health.
+## Keeps its distance and gives one nearby enemy +1 health at a time.
 extends Kiter
 
+## Seconds between buffs.
 @export var heal_interval := 3.5
+## Distance in pixels within which it can buff another enemy.
 @export var heal_range := 320.0
 
 
+## Holds its distance and, every [member heal_interval] seconds, buffs the first other enemy in range that can be buffed, with a green line effect.
 func think(dt: float, speed_up: float) -> void:
 	hold_distance(speed * speed_up * dt)
 	if not count_down(dt, heal_interval):

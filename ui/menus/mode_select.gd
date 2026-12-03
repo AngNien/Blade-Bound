@@ -1,8 +1,11 @@
+## The mode selection screen with Story, Endless, Daily Challenge and Time Attack, each showing a short progress line.
 extends Control
 
+## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
 signal command(action: String, arg: String)
 
 
+## Fills the status line of each mode button from [Save]: story stages and stars, best scores and the daily streak.
 func refresh(_game) -> void:
 	var save = Save
 	var stars := 0
@@ -23,21 +26,26 @@ func refresh(_game) -> void:
 	$TimedButton/Status.text = "Best %d" % save.timed_best
 
 
+## Opens the story map.
 func _on_story_pressed() -> void:
 	command.emit("story", "")
 
 
+## Opens the Endless brief.
 func _on_endless_pressed() -> void:
 	command.emit("brief", "endless")
 
 
+## Opens the Daily Challenge brief.
 func _on_daily_pressed() -> void:
 	command.emit("brief", "daily")
 
 
+## Opens the Time Attack brief.
 func _on_timed_pressed() -> void:
 	command.emit("brief", "timed")
 
 
+## Returns to the title screen.
 func _on_back_pressed() -> void:
 	command.emit("go", "title")

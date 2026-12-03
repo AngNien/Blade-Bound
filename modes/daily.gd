@@ -1,14 +1,17 @@
-# One challenge per calendar day. The date picks the blade, two rules, the free
-# power-ups, the enemies in every wave and the bosses, so retries are the same.
+## Daily challenge: one run per calendar day. The date picks the blade, two rules, the free power-ups, the enemies in every wave and the bosses, so retries are identical. It is a fair mode, so upgrades are ignored.
 extends Mode
 class_name DailyMode
 
 ## Reaching this wave clears the day: bonus gold (once a day) and streak.
 const GOAL_WAVE := 10
+## Gold awarded for the first clear of the day.
 const CLEAR_GOLD := 150
+## A boss wave comes every this many waves.
 const BOSS_EVERY := 5
+## Seconds between falling bombs while the [code]bombs[/code] rule is active.
 const BOMB_EVERY := 6.0
 
+## The rules that make the day harder, as [code]id: [name, description][/code]. Each day uses one.
 const HARD_RULES := {
 	"swarm": ["SWARM", "Many more enemies in each wave"],
 	"elites": ["ELITES", "Many enemies have +1 health"],
@@ -18,6 +21,7 @@ const HARD_RULES := {
 	"short": ["SHORT ARM", "Throws reach 25% less far"],
 	"bombs": ["BOMBARDMENT", "Bombs keep falling on you"],
 }
+## The rules that help the player, as [code]id: [name, description][/code]. Each day uses one.
 const HELP_RULES := {
 	"guard": ["GUARDED", "Start with 2 shields"],
 	"rich": ["GOLD RUSH", "Double gold"],
@@ -25,17 +29,27 @@ const HELP_RULES := {
 	"bouncy": ["RICOCHET", "The blade bounces 2 more times"],
 }
 
+## The day this challenge is for, as a date string. Defaults to today.
 var date := ""
+## Id of the blade forced for the day.
 var blade := "aether"
+## The two rule ids of the day: one from [constant HARD_RULES], then one from [constant HELP_RULES].
 var rules: Array = []
+## Ids of the three power-ups the player starts with.
 var start_perks: Array = []
+## Order in which the boss scenes appear, as indices into the wave director's boss list.
 var boss_order: Array = []
+## Number of the current wave, starting at 1 once the first wave is sent.
 var daily_wave := 0
+## Seconds left in the pause between waves.
 var gap := 0.5
+## Seconds until the next bomb falls.
 var bomb_timer := BOMB_EVERY
+## [code]true[/code] if this run cleared the day for the first time.
 var first_clear_today := false
 
 
+## Sets the mode id and derives the day's blade and rules from [param day] (a date string, today if empty).
 func _init(day: String = "") -> void:
 	id = "daily"
 	fair = true
@@ -48,17 +62,19 @@ func _init(day: String = "") -> void:
 	start_perks = pool.slice(0, 3)
 
 
-# A random source that gives the same numbers for the same day and label.
+## Returns a random number generator seeded from the date and [param label], so it gives the same numbers for the same day and label.
 func _rng(label: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("bladebound|%s|%s" % [date, label])
 	return rng
 
 
+## Returns a random element of [param list] using [param rng].
 func _pick(rng: RandomNumberGenerator, list: Array):
 	return list[rng.randi() % list.size()]
 
 
+## Shuffles [param list] in place with [param rng] (Fisher-Yates), so the order is repeatable.
 func _seeded_shuffle(rng: RandomNumberGenerator, list: Array) -> void:
 	for i in range(list.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -67,18 +83,22 @@ func _seeded_shuffle(rng: RandomNumberGenerator, list: Array) -> void:
 		list[j] = held
 
 
+## Returns the [code][name, description][/code] pair for the rule id [param rule].
 func rule_text(rule: String) -> Array:
 	return HARD_RULES[rule] if HARD_RULES.has(rule) else HELP_RULES[rule]
 
 
+## Returns [code]true[/code] if the rule [param name] is one of the day's rules.
 func has_mod(name: String) -> bool:
 	return rules.has(name)
 
 
+## Returns the day's blade id.
 func forced_blade() -> String:
 	return blade
 
 
+## Gives the starting power-ups and shields, and sets the boss order for the day. The first boss is always one of the first four.
 func setup() -> void:
 	for perk_id in start_perks:
 		Run.perks[perk_id] = Run.perk(perk_id) + 1
@@ -98,12 +118,13 @@ func setup() -> void:
 		boss_order.push_front(early[0])
 
 
-# The same day and player level always offer the same shuffled order.
+## Shuffles the power-up [param pool] with a seed from the date and player level, so the same day and level always offer the same order.
 func shuffle_pool(pool: Array) -> void:
 	var rng := _rng("perks|%d|%d" % [Run.level, Run.pending_levels])
 	_seeded_shuffle(rng, pool)
 
 
+## Drops a bomb on the player every [constant BOMB_EVERY] seconds while the [code]bombs[/code] rule is active and enemies are present. [param dt] is the game-time delta.
 func update(dt: float, _real: float) -> void:
 	if not has_mod("bombs") or Field.enemies.is_empty():
 		return
@@ -113,6 +134,7 @@ func update(dt: float, _real: float) -> void:
 		Field.add_bomb(Field.player.position, 1.3, Tuning.bomb_radius, false)
 
 
+## Starts the next wave once the arena is empty and the pause has passed, awarding a little gold for the finished wave. [param dt] is the game-time delta.
 func update_waves(dt: float) -> void:
 	if not Field.enemies.is_empty() or not Field.newborn.is_empty() or not Field.waves.markers.is_empty():
 		return
@@ -134,6 +156,7 @@ func update_waves(dt: float) -> void:
 	_send_wave()
 
 
+## Queues the enemies of the current wave, or a boss with escorts every [constant BOSS_EVERY] waves. The whole wave is drawn from seeded generators so it is the same on every retry.
 func _send_wave() -> void:
 	var rng := _rng("wave|%d" % daily_wave)
 	var waves = Field.waves
@@ -176,17 +199,19 @@ func _send_wave() -> void:
 		waves.queue(scenes[i], delay, elite, _rng("spawn|%d|%d" % [daily_wave, i]))
 
 
+## Returns how many times the boss order has been completed.
 func boss_cycle() -> int:
 	if boss_order.is_empty():
 		return 0
 	return (daily_wave / BOSS_EVERY - 1) / boss_order.size()
 
 
-# Send only "day": the daily board keeps one best score per set of props.
+## Returns the leaderboard entry. Only [code]day[/code] is sent as a property: the daily board keeps one best score per set of props.
 func online_entry() -> Dictionary:
 	return {"mode": "daily", "score": Run.score, "props": {"day": date}}
 
 
+## Saves the day's best score and wave (resetting them on a new day) and, on the first clear of the day, grants [constant CLEAR_GOLD] and updates the streak.
 func bank() -> void:
 	var save = Save
 	if save.daily_date != date:
@@ -204,12 +229,14 @@ func bank() -> void:
 		save.gold += reward_gold
 
 
+## Returns the goal label: beat wave [constant GOAL_WAVE], or cleared once it is passed.
 func hud_goal() -> String:
 	if daily_wave > GOAL_WAVE:
 		return "DAILY  •  CLEARED"
 	return "DAILY  •  BEAT WAVE %d" % GOAL_WAVE
 
 
+## Fills the end screen with today's best, the wave reached and the clear or streak detail.
 func results() -> Dictionary:
 	var info := super()
 	if Run.debug_run:

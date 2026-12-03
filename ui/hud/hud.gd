@@ -1,11 +1,14 @@
+## The in-run heads-up display: score, wave, goal, level, gold, health pips, combo, XP and focus bars, the banner and the tutorial text.
 extends Control
 
+## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
 signal command(action: String, arg: String)
 
 ## How long the "how to play" text stays at the start of a run.
 @export var tutorial_seconds := 5.0
 
 
+## Updates every HUD element from the current values in [Run].
 func refresh(_game) -> void:
 	$Score.text = str(Run.score)
 	$Wave.text = Run.mode.hud_wave()
@@ -32,5 +35,6 @@ func refresh(_game) -> void:
 	$Tutorial.modulate.a = clampf(tutorial_left, 0.0, 1.0)
 
 
+## Asks the game to pause when the pause button is pressed.
 func _on_pause_pressed() -> void:
 	command.emit("pause", "")

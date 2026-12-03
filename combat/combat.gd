@@ -1,9 +1,8 @@
-# Hits, kills, rewards and damage to the player. Everything here is a static
-# function, so any script can call Combat.damage(...). The run's numbers live in
-# Run, and the things on screen live in Field.
+## Hits, kills, rewards and damage to the player. Everything here is a static function, so any script can call [code]Combat.damage(...)[/code]. The run's numbers live in [Run], and the things on screen live in [Field].
 class_name Combat
 
 
+## Applies one point of damage from the attack [param id] to enemy [param e]. Handles blade-only enemies, armor, multi-HP enemies and, on a kill, score, gold, XP, combo, perks and effects. An enemy already hit by the same [param id] is skipped by callers, not here.
 static func damage(e, id: int) -> void:
 	if e.dead:
 		return
@@ -103,7 +102,7 @@ static func damage(e, id: int) -> void:
 			strike(Field.player.position, reach, Run.attack_id, false)
 
 
-# Circular attack: the landing shockwave and explosions. Also erases bullets.
+## Circular attack at [param at] with the given [param radius]: the landing shockwave and explosions. Damages each enemy in range once per [param id] and erases bullets inside the circle. If [param respect_shields] is [code]true[/code], enemies whose shield blocks the direction of the blast are spared.
 static func strike(at: Vector2, radius: float, id: int, respect_shields: bool) -> void:
 	for e in Field.enemies:
 		if e.dead or e.hit_id == id:
@@ -118,8 +117,7 @@ static func strike(at: Vector2, radius: float, id: int, respect_shields: bool) -
 			shot.dead = true
 
 
-# Deep Cut: a tough foe that survives a hit loses 1 more health a little later.
-# Bosses are immune, and the delayed damage never opens a new cut by itself.
+## Deep Cut perk: a tough foe that survives a hit loses 1 more health a little later. Bosses and blade-only enemies are immune, and the delayed damage (attack [param id] equal to [code]Run.deep_cut_attack[/code]) never opens a new cut by itself. Starts the timer on enemy [param e].
 static func open_deep_cut(e, id: int) -> void:
 	if Run.perk("critical") == 0 or e.is_boss or e.only_blade() or id == Run.deep_cut_attack or e.deep_cut > 0.0:
 		return
@@ -127,6 +125,7 @@ static func open_deep_cut(e, id: int) -> void:
 	Field.effects.text(e.position + Vector2(0, -112), "CUT", Palette.PINK, 24)
 
 
+## Counts down pending Deep Cut timers and deals the delayed damage when one expires; an armored enemy postpones it by 0.1 s. [param dt] is the frame time in seconds.
 static func update_deep_cuts(dt: float) -> void:
 	for e in Field.enemies:
 		if e.dead or e.deep_cut <= 0.0:
@@ -144,6 +143,7 @@ static func update_deep_cuts(dt: float) -> void:
 		damage(e, Run.deep_cut_attack)
 
 
+## Lightning arc: damages the nearest living non-blade-only enemy within 260 px of [param from], if any, and draws a slash effect to it.
 static func zap(from: Vector2) -> void:
 	var target = null
 	var closest := 260.0
@@ -157,6 +157,7 @@ static func zap(from: Vector2) -> void:
 		damage(target, Run.attack_id)
 
 
+## Damages the player. Does nothing outside the [code]play[/code] state, after the mode has finished, or with the debug invincibility option. Consumes a shield or 1 HP and grants invincibility frames; at the last HP it uses a revive, lets the mode intercept the fatal hit, or ends the run.
 static func hurt() -> void:
 	if Run.state != "play" or Run.mode.finished or (TestOptions.invincible and OS.is_debug_build()):
 		return
@@ -205,7 +206,7 @@ static func hurt() -> void:
 	Run.state_requested.emit("over")
 
 
-# A hit that costs something other than the run (Time Attack).
+## A hit that costs something other than the run (Time Attack): grants invincibility frames, clears nearby bullets and shows [param message] over the player.
 static func survive_hit(message: String) -> void:
 	Run.iframes = 1.6
 	Run.hitstop = 0.12

@@ -1,8 +1,9 @@
-# What the arena does every frame: enemies, orbiting daggers, poison, bombs,
-# bullets and the timed perks.
+## Per-frame arena simulation: enemies, orbiting daggers, poison trails, bombs, bullets and the timed perks.
+## Every function is static and is meant to be called once per frame with the frame time [param dt].
 class_name Battle
 
 
+## Ticks every living enemy (speeding them up with the wave number and the [code]haste[/code] mod), keeps them inside the arena, hurts the player on contact and pushes solid enemies apart. [param dt] is the frame time in seconds.
 static func update_enemies(dt: float) -> void:
 	var speed_up := 1.0 + minf(0.55, Run.wave * 0.025)
 	if Run.mode.has_mod("haste"):
@@ -36,7 +37,7 @@ static func update_enemies(dt: float) -> void:
 					b.position += push
 
 
-# Each orbiting dagger breaks on a kill and needs time to come back.
+## Advances the orbiting daggers' cooldowns and lets each ready dagger kill a 1-HP enemy it touches; the dagger then breaks and needs several seconds to recover. [param dt] is the frame time in seconds.
 static func update_orbit(dt: float) -> void:
 	for i in Stats.orbit_count():
 		Run.orbit_ready[i] = maxf(0.0, Run.orbit_ready[i] - dt)
@@ -51,6 +52,7 @@ static func update_orbit(dt: float) -> void:
 				break
 
 
+## Ticks the poison trails and damages poisonable non-boss enemies with 1 HP or less that stand near a live trail segment. [param dt] is the frame time in seconds.
 static func update_trails(dt: float) -> void:
 	for trail in Field.trails:
 		trail.tick(dt)
@@ -65,6 +67,7 @@ static func update_trails(dt: float) -> void:
 				Combat.damage(e, Run.attack_id)
 
 
+## Counts down all bombs and detonates those that reach zero: effects, an area [method Combat.strike], blast reactions on enemies and, for hostile bombs, damage to the player. [param dt] is the frame time in seconds.
 static func update_bombs(dt: float) -> void:
 	var exploding: Array = []
 	for i in range(Field.bombs.size() - 1, -1, -1):
@@ -89,6 +92,7 @@ static func update_bombs(dt: float) -> void:
 		bomb.queue_free()
 
 
+## Moves enemy bullets, removes those that expire or leave the arena, and hurts the player when an armed bullet's path crosses them. [param dt] is the frame time in seconds.
 static func update_bullets(dt: float) -> void:
 	for shot in Field.bullets:
 		if shot.dead:
@@ -104,6 +108,7 @@ static func update_bullets(dt: float) -> void:
 				Combat.hurt()
 
 
+## Runs the perks that trigger on a timer: [code]meteor[/code] strikes a random enemy and [code]barrier[/code] restores the player's shield when none is held. [param dt] is the frame time in seconds.
 static func update_timed_perks(dt: float) -> void:
 	if Run.perk("meteor") > 0:
 		Run.meteor_timer -= dt

@@ -1,24 +1,20 @@
-# All story levels and dialogue. Edit freely: this file is only content.
-#
-# A level has:
-#   goal     "clear"   beat every wave in "waves"
-#            "survive" stay alive for "seconds" while "pool" keeps spawning
-#            "hunt"    get "kills" kills from "pool" before "seconds" run out
-#            "boss"    beat "waves" (can be empty), then the boss in "boss"
-#   tier     difficulty, works like a wave number (enemy speed, boss rewards)
-#   picks    fewest free power-ups chosen when the level starts; Head Start
-#            counts toward it and is never added on top
-#   waves    each wave is text like "crawler:4 gunner:2" (names of files in enemies/)
-#   pool     same format; the numbers are how often each one appears
-#   alive    most enemies at once (survive and hunt)
-#   elite    chance that an enemy has +1 health
-#   new      an enemy whose tip is shown when the level starts
-#   bonus    two extra stars: ["time", seconds], ["misses", most allowed],
-#            ["multi", multi-kills needed] or ["combo", combo needed]
-#   intro / outro   lines of [speaker, text]
-# Never rename an "id": saved stars use it.
+## All story levels and dialogue. This file is only content, edit freely. Every level is a [Dictionary] with these keys.
+## [codeblock]
+## goal    "clear", "survive", "hunt" or "boss"
+## tier    difficulty, works like a wave number
+## picks   fewest free power-ups chosen at the start
+## waves   wave texts like "crawler:4 gunner:2"
+## pool    same format; the numbers are spawn weights
+## alive   most enemies at once (survive and hunt)
+## elite   chance that an enemy has +1 health
+## new     an enemy whose tip is shown at the start
+## bonus   two extra stars: time, misses, multi or combo
+## intro / outro   lines of [speaker, text]
+## [/codeblock]
+## Never rename an [code]id[/code]: saved stars use it.
 extends Node
 
+## Dialogue name colors, as [code]speaker name: Color[/code].
 const SPEAKERS := {
 	"VEY": Color(0.2, 0.9, 1.0),
 	"ECHO": Color(0.65, 0.35, 1.0),
@@ -31,6 +27,7 @@ const SPEAKERS := {
 	"OVERLORD": Color(1.0, 0.2, 0.55),
 }
 
+## All chapters in play order. Each entry has [code]name[/code], [code]blurb[/code], [code]color[/code] and [code]levels[/code], an array of level dictionaries with [code]id[/code], [code]name[/code], [code]goal[/code], [code]tier[/code], [code]picks[/code], [code]bonus[/code], [code]intro[/code] and [code]outro[/code], plus the goal specific keys [code]waves[/code], [code]pool[/code], [code]alive[/code], [code]seconds[/code], [code]kills[/code], [code]boss[/code], [code]elite[/code] and [code]new[/code]. The [code]goal[/code] decides which are needed: [code]"clear"[/code] beat every wave in [code]waves[/code]; [code]"survive"[/code] stay alive for [code]seconds[/code] while [code]pool[/code] spawns; [code]"hunt"[/code] get [code]kills[/code] kills from [code]pool[/code] before [code]seconds[/code] run out; [code]"boss"[/code] beat [code]waves[/code] (may be empty), then the boss file named in [code]boss[/code]. A [code]bonus[/code] entry is one of [code]["time", seconds][/code], [code]["misses", most allowed][/code], [code]["multi", multi-kills needed][/code] or [code]["combo", combo needed][/code].
 const CHAPTERS: Array = [
 	{"name": "THE SEALED GATE", "blurb": "The city is locked inside the Lattice.", "color": Color(0.2, 0.9, 1.0), "levels": [
 		{"id": "1-1", "name": "First Blink", "goal": "clear", "tier": 1, "picks": 0, "new": "crawler",
@@ -196,7 +193,7 @@ const CHAPTERS: Array = [
 ]
 
 
-# Every level in play order, each with its chapter number (from 0).
+## Returns every level in play order as dictionaries with [code]chapter[/code] (index from 0) and [code]level[/code].
 func all_levels() -> Array:
 	var result: Array = []
 	for c in CHAPTERS.size():
@@ -205,6 +202,7 @@ func all_levels() -> Array:
 	return result
 
 
+## Returns the play-order position of the level with the id [param id], or [code]-1[/code] if there is none.
 func index_of(id: String) -> int:
 	var list := all_levels()
 	for i in list.size():
@@ -213,6 +211,7 @@ func index_of(id: String) -> int:
 	return -1
 
 
+## Returns the short goal description of [param level] shown in the start banner.
 func goal_text(level: Dictionary) -> String:
 	match level["goal"]:
 		"clear":
@@ -225,6 +224,7 @@ func goal_text(level: Dictionary) -> String:
 			return "Defeat the boss"
 
 
+## Returns the description of the bonus star condition [param bonus] ([code][kind, value][/code]).
 func bonus_text(bonus: Array) -> String:
 	var value: int = bonus[1]
 	match bonus[0]:

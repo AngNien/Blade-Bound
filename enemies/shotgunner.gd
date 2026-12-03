@@ -1,9 +1,13 @@
+## Keeps its distance and fires a spread of three bullets.
 extends Kiter
 
+## Seconds between volleys.
 @export var reload := 3.0
+## Angle in radians between neighbouring bullets.
 @export var spread := 0.28
 
 
+## Holds its distance and fires three bullets at 270 pixels per second. The aim line shows in the last 0.6 seconds before a volley.
 func think(dt: float, speed_up: float) -> void:
 	hold_distance(speed * speed_up * dt)
 	var dir := direction_to_player()

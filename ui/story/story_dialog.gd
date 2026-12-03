@@ -1,9 +1,11 @@
-# Shows one line of story at a time.
+## Shows one line of story at a time. The lines, title and position come from the game's dialog state.
 extends Control
 
+## Emitted to ask the game to run [param action] with [param arg], e.g. [code]"go"[/code] with a screen name.
 signal command(action: String, arg: String)
 
 
+## Shows the current dialog line from [param game]: speaker, text, portrait colour, line counter and the button label (NEXT, CONTINUE, or FIGHT when the next step is a run). Does nothing if the index is past the last line.
 func refresh(game) -> void:
 	if game.dialog_index >= game.dialog_lines.size():
 		return
@@ -24,9 +26,11 @@ func refresh(game) -> void:
 		$NextButton.text = "CONTINUE"
 
 
+## Emits [signal command] with [code]"dialog_next"[/code].
 func _on_next_pressed() -> void:
 	command.emit("dialog_next", "")
 
 
+## Emits [signal command] with [code]"dialog_skip"[/code].
 func _on_skip_pressed() -> void:
 	command.emit("dialog_skip", "")
