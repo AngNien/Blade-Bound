@@ -281,6 +281,6 @@ func write() -> void:
 	# A damaged main file must never replace a good backup.
 	if not _load_file(PATH).is_empty():
 		DirAccess.rename_absolute(PATH, BACKUP_PATH)
-	var renamed := DirAccess.rename_absolute(TEMP_PATH, PATH)
-	if renamed != OK:
-		push_warning("Could not save: %s" % error_string(renamed))
+	var _renamed := DirAccess.rename_absolute(TEMP_PATH, PATH)
+	if _renamed != OK:
+		push_warning("Could not save: %s" % error_string(_renamed))

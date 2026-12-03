@@ -71,7 +71,7 @@ func _load_top() -> void:
 		slot.show()
 
 
-func _show_endless(game) -> void:
+func _show_endless(_game) -> void:
 	var save = Save
 	$Title.text = "ENDLESS"
 	$Title.add_theme_color_override("font_color", Palette.CYAN)
