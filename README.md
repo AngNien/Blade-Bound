@@ -6,6 +6,7 @@ Press and drag backwards, slingshot style, to aim. Time slows while you aim, but
 
 ## Running it
 Open project.godot in Godot 4.4 and press F5.
+Or install one of the release and play directly
 
 ## Layout
 Folders are grouped by what things are. Each one holds both the scenes (.tscn) and the scripts (.gd) that go with them.
