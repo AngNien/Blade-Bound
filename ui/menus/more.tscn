@@ -61,6 +61,14 @@ text = "CREDITS"
 theme_override_font_sizes/font_size = 38
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
+[node name="LabButton" type="Button" parent="."]
+offset_left = 110.0
+offset_top = 890.0
+offset_right = 610.0
+offset_bottom = 1000.0
+focus_mode = 0
+text = "PERK LAB"
+
 [node name="BackButton" type="Button" parent="."]
 offset_left = 210.0
 offset_top = 1130.0
@@ -75,4 +83,5 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 [connection signal="pressed" from="AchievementsButton" to="." method="_on_achievements_pressed"]
 [connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="CreditsButton" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="LabButton" to="." method="_on_lab_pressed"]
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]

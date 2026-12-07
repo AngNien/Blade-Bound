@@ -10,7 +10,7 @@ signal command(action: String, arg: String)
 	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver,
 	"modes": $ModeSelect, "brief": $ModeBrief, "story": $StoryMap, "dialog": $StoryDialog,
 	"account": $Account, "leaderboard": $Leaderboard, "friends": $Friends,
-	"more": $More, "credits": $Credits, "perks": $PerkCodex, "fuse": $FuseScreen, "curses": $Curses, "skins": $Skins}
+	"more": $More, "credits": $Credits, "perks": $PerkCodex, "fuse": $FuseScreen, "lab": $LabScreen, "curses": $Curses, "skins": $Skins}
 
 
 ## Connects the [signal command] signal of every child that has one to [method _forward].
@@ -37,7 +37,7 @@ func show_state(game) -> void:
 		screen.visible = key == Run.state
 		if screen.visible:
 			screen.refresh(game)
-	$HUD.visible = Run.state in ["play", "perk", "pause", "fuse"]
+	$HUD.visible = Run.state in ["play", "perk", "pause", "fuse", "lab"]
 
 
 ## Called every frame. Updates the screen flash, the FPS label, the HUD, the boss warning and, on the game over screen, its fade-in animation.

@@ -13,7 +13,7 @@ extends Node
 ## How many copies of [member sandbox_enemy] are sent when it is set.
 @export_range(1, 20) var sandbox_count := 3
 ## Blade id to use instead of the equipped one, or [code]"saved"[/code] to use the equipped blade.
-@export_enum("saved", "aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var test_blade := "saved"
+@export var test_blade := "saved"
 ## Example: add key "orbit" (String) with value 5 (int). Keys are in data.gd.
 @export var test_perk_levels: Dictionary = {}
 ## Opens every story level. Runs are not saved while this is on.

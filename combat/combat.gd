@@ -246,7 +246,7 @@ static func zap(from: Vector2, jumps := -1) -> void:
 
 ## Damages the player. Does nothing outside the [code]play[/code] state, after the mode has finished, or with the debug invincibility option. Consumes a shield or 1 HP and grants invincibility frames; at the last HP it uses a revive, lets the mode intercept the fatal hit, or ends the run.
 static func hurt() -> void:
-	if Run.state != "play" or Run.mode.finished or (TestOptions.invincible and OS.is_debug_build()):
+	if Run.state != "play" or Run.mode.finished or (TestOptions.invincible and OS.is_debug_build()) or Run.lab:
 		return
 	if Run.shields > 0 or Run.hp > 1:
 		var lost := "SHIELD BROKEN"

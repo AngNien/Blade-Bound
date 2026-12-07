@@ -1,14 +1,21 @@
-## The armory screen, listing every blade as a card that can be bought or equipped. Has a tab to the skin shop.
+## The armory screen, listing every blade and weapon as a card that can be bought or equipped, in unlock order. Has a tab to the skin shop.
 extends Control
 
 ## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
 signal command(action: String, arg: String)
 
 
-## Connects the [signal BladeCard.chosen] signal of every card.
+## The card scene, made once for every blade in [member Data.blade_order].
+const CardScene := preload("res://ui/armory/blade_card.tscn")
+
+
+## Makes one card for every blade and connects its [signal BladeCard.chosen] signal.
 func _ready() -> void:
-	for card in $Scroll/Cards.get_children():
+	for id in Data.blade_order:
+		var card: Panel = CardScene.instantiate()
+		card.blade_id = id
 		card.chosen.connect(_on_chosen)
+		$Scroll/Cards.add_child(card)
 
 
 ## Shows the gold and refreshes every card from [Save].

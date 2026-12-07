@@ -4,6 +4,8 @@ class_name Stats
 
 ## Returns the id of the blade in use: the mode's forced blade, else the debug test blade, else the equipped one.
 static func blade_id() -> String:
+	if Run.lab and Run.lab_blade != "":
+		return Run.lab_blade
 	var forced: String = Run.mode.forced_blade()
 	if forced != "":
 		return forced
@@ -12,9 +14,14 @@ static func blade_id() -> String:
 	return Save.equipped
 
 
-## Returns the color of the blade in use, from [constant Data.BLADES].
+## Returns the tweak of the blade in use ([code]"wide"[/code], [code]"long"[/code], [code]"fast"[/code], [code]"quick"[/code], [code]"bounce"[/code]), or an empty string for none. Only generated weapons have one.
+static func blade_tweak() -> String:
+	return Data.blades[blade_id()].get("tweak", "")
+
+
+## Returns the color of the blade in use, from [constant Data.blades].
 static func blade_color() -> Color:
-	return Data.BLADES[blade_id()]["color"]
+	return Data.blades[blade_id()]["color"]
 
 
 ## Returns the colour of you, your trail and your blasts: the equipped skin's colour, or the blade's colour for the default skin. Prismatic cycles through every colour. Only for looks.
@@ -29,7 +36,17 @@ static func trail_color() -> Color:
 
 ## Returns the blade's width in pixels: base radius plus the Wide Edge perk, and extra for the Reaper.
 static func blade_width() -> float:
-	return Tuning.blade_radius + 1.6 * Run.perk("edge") + (16.0 if blade_id() == "reaper" else 0.0)
+	return Tuning.blade_radius + 1.6 * Run.perk("edge") + (16.0 if blade_id() == "reaper" else 0.0) + _tweak_width()
+
+
+## Returns the blade width change in pixels from the weapon's tweak.
+static func _tweak_width() -> float:
+	match blade_tweak():
+		"wide":
+			return 10.0
+		"long":
+			return -2.0
+	return 0.0
 
 
 ## Returns the landing shockwave radius in pixels, grown by the Blink Strike perk.
@@ -42,6 +59,11 @@ static func blade_speed() -> float:
 	var value: float = Tuning.base_blade_speed * (1.0 + 0.02 * Run.upgrade("speed")) + 90.0 * Run.perk("swift")
 	if blade_id() == "reaper":
 		value *= 0.85
+	match blade_tweak():
+		"fast":
+			value *= 1.2
+		"quick":
+			value *= 0.9
 	return value * (1.3 if Run.boost > 0.0 else 1.0) * momentum()
 
 
@@ -57,7 +79,7 @@ static func bounces() -> int:
 		count += 2
 	if Run.map == "mirror":
 		count += 1
-	return count + (1 if blade_id() == "phantom" else 0)
+	return count + (1 if blade_id() == "phantom" or blade_tweak() == "bounce" else 0)
 
 
 ## Returns how many orbiting daggers the player has, from the Orbit Daggers perk.
@@ -117,6 +139,11 @@ static func miss_time() -> float:
 	var time: float = Tuning.miss_recharge + Tuning.miss_stack * mini(Run.miss_streak - 1, Tuning.max_miss_stack)
 	if Run.mode.has_mod("heavy"):
 		time *= 1.8
+	match blade_tweak():
+		"fast":
+			time *= 1.15
+		"quick":
+			time *= 0.75
 	return time * (1.0 - 0.035 * Run.perk("recover")) * (1.0 - 0.02 * Run.upgrade("recover"))
 
 
@@ -125,6 +152,13 @@ static func max_range() -> float:
 	var value: float = (Tuning.base_max_range + 18.0 * Run.perk("swift") + 14.0 * Run.perk("bounce")) * (1.0 + 0.02 * Run.upgrade("reach"))
 	if blade_id() == "reaper":
 		value *= 0.75
+	match blade_tweak():
+		"wide":
+			value *= 0.85
+		"long":
+			value *= 1.2
+		"bounce":
+			value *= 0.9
 	if Run.mode.has_mod("short"):
 		value *= 0.75
 	return value * (1.15 if Run.boost > 0.0 else 1.0) * momentum()

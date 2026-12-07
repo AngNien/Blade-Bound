@@ -57,7 +57,7 @@ func _init(day: String = "") -> void:
 	fair = true
 	date = day if day != "" else Time.get_date_string_from_system()
 	var rng := _rng("setup")
-	blade = Data.BLADE_ORDER[rng.randi() % Data.BLADE_ORDER.size()]
+	blade = Data.blade_order[rng.randi() % Data.blade_order.size()]
 	rules = [_pick(rng, HARD_RULES.keys()), _pick(rng, HELP_RULES.keys())]
 	map = _pick(_rng("map"), Data.MAP_ORDER.filter(func(id): return id != "grid"))
 	var pool: Array = Data.LEGACY_ORDER.duplicate()

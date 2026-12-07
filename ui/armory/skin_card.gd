@@ -13,7 +13,7 @@ func refresh(save) -> void:
 	var info: Dictionary = Data.SKINS[skin_id]
 	var color: Color = info["color"]
 	if skin_id == "default":
-		color = Data.BLADES[save.equipped]["color"]
+		color = Data.blades[save.equipped]["color"]
 	$Title.text = info["name"]
 	$Description.text = info["desc"]
 	$Swatch.color = color

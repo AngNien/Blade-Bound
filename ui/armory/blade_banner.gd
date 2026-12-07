@@ -2,9 +2,9 @@
 extends Panel
 
 
-## Shows the blade [param id] from [code]Data.BLADES[/code] under the heading [param caption], with its name, description, icon and colour.
+## Shows the blade [param id] from [code]Data.blades[/code] under the heading [param caption], with its name, description, icon and colour.
 func show_blade(caption: String, id: String) -> void:
-	var info: Dictionary = Data.BLADES[id]
+	var info: Dictionary = Data.blades[id]
 	var color: Color = info["color"]
 	$Caption.text = caption
 	$Name.text = info["name"]

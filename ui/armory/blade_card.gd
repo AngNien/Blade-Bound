@@ -4,13 +4,13 @@ extends Panel
 ## Emitted when the card's button is pressed. [param id] is this card's [member blade_id].
 signal chosen(id: String)
 
-## The blade this card shows; a key of [code]Data.BLADES[/code].
-@export_enum("aether", "viper", "phantom", "sunburst", "executioner", "storm", "frost", "gravity", "twin", "reaper", "detonator") var blade_id := "aether"
+## The blade this card shows; a key of [member Data.blades]. Set before the card is added.
+var blade_id := "aether"
 
 
 ## Updates the card from [param save]. The button reads EQUIPPED, EQUIP, BUY with the price, or the rank needed when locked, and is dimmed when the blade can't be used or afforded.
 func refresh(save) -> void:
-	var info: Dictionary = Data.BLADES[blade_id]
+	var info: Dictionary = Data.blades[blade_id]
 	$Icon.texture = Data.icon("blade", blade_id)
 	$Title.text = info["name"]
 	$Title.add_theme_color_override("font_color", info["color"])

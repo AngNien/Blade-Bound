@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://bsgineh53dwhp"]
+[gd_scene load_steps=2 format=3 uid="uid://bsgineh53dwhp"]
 
 [ext_resource type="Script" uid="uid://dnuoxyfxb4wld" path="res://ui/armory/armory.gd" id="1"]
-[ext_resource type="PackedScene" path="res://ui/armory/blade_card.tscn" id="2"]
 
 [node name="Armory" type="Control"]
 script = ExtResource("1")
@@ -60,127 +59,6 @@ horizontal_scroll_mode = 0
 [node name="Cards" type="VBoxContainer" parent="Scroll"]
 layout_mode = 2
 theme_override_constants/separation = 16
-
-[node name="AetherCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "aether"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/AetherCard"]
-text = "AETHER BLADE"
-
-[node name="Description" parent="Scroll/Cards/AetherCard"]
-text = "Tap mid-flight to blink early."
-
-[node name="ViperCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "viper"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/ViperCard"]
-text = "VIPER FANG"
-
-[node name="Description" parent="Scroll/Cards/ViperCard"]
-text = "Leaves a poison trail that kills weak foes."
-
-[node name="PhantomCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "phantom"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/PhantomCard"]
-text = "PHANTOM SHURIKEN"
-
-[node name="Description" parent="Scroll/Cards/PhantomCard"]
-text = "Passes 2 shields per throw. +1 ricochet."
-
-[node name="SunburstCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "sunburst"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/SunburstCard"]
-text = "SUNBURST GLAIVE"
-
-[node name="Description" parent="Scroll/Cards/SunburstCard"]
-text = "Landing flare erases shots and stuns."
-
-[node name="ExecutionerCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "executioner"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/ExecutionerCard"]
-text = "EXECUTIONER'S TOOTH"
-
-[node name="Description" parent="Scroll/Cards/ExecutionerCard"]
-text = "Kills grant speed, range and extra focus."
-
-[node name="StormCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "storm"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/StormCard"]
-text = "STORM EDGE"
-
-[node name="Description" parent="Scroll/Cards/StormCard"]
-text = "Half of your throw kills zap another foe."
-
-[node name="FrostCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "frost"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/FrostCard"]
-text = "WINTER'S BITE"
-
-[node name="Description" parent="Scroll/Cards/FrostCard"]
-text = "Landing freezes nearby enemies."
-
-[node name="GravityCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "gravity"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/GravityCard"]
-text = "GRAVITY DAGGER"
-
-[node name="Description" parent="Scroll/Cards/GravityCard"]
-text = "Landing pulls foes into your shockwave."
-
-[node name="TwinCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "twin"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/TwinCard"]
-text = "TWIN FANGS"
-
-[node name="Description" parent="Scroll/Cards/TwinCard"]
-text = "Two side cuts fan out with each throw."
-
-[node name="ReaperCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "reaper"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/ReaperCard"]
-text = "REAPER SCYTHE"
-
-[node name="Description" parent="Scroll/Cards/ReaperCard"]
-text = "Huge cutting width, but shorter range."
-
-[node name="DetonatorCard" parent="Scroll/Cards" instance=ExtResource("2")]
-layout_mode = 2
-blade_id = "detonator"
-mouse_filter = 1
-
-[node name="Title" parent="Scroll/Cards/DetonatorCard"]
-text = "DETONATOR"
-
-[node name="Description" parent="Scroll/Cards/DetonatorCard"]
-text = "Every 3rd landing is a giant explosion."
 
 [node name="BackButton" type="Button" parent="."]
 offset_left = 210.0

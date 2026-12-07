@@ -135,6 +135,10 @@ var fused_count := {}
 var declined: Array = []
 ## How many shields the blade can still slip through on its next throws (the "ghost" proc).
 var phase_bank := 0
+## [code]true[/code] in the Perk Lab, a practice run where you cannot die and nothing is saved.
+var lab := false
+## The weapon chosen in the Perk Lab, or an empty string to use the equipped one.
+var lab_blade := ""
 ## [code]true[/code] once the "aim" trigger fired for the coming throw, so tapping can't farm it.
 var aim_fired := false
 ## The wave the "wave" trigger last fired for.
@@ -198,6 +202,7 @@ func reset() -> void:
 	static_charge = 0.0
 	chrono_kills = 0
 	phase_bank = 0
+	lab_blade = ""
 	aim_fired = false
 	proc_wave = 0
 	time_stop = 0.0
@@ -290,6 +295,28 @@ func open_fusions(include_declined := true) -> Array:
 			if not result.has(id) and can_fuse(id) and (include_declined or not declined.has(id)):
 				result.append(id)
 	return result
+
+
+## Makes the fusion [param id] without using up any perk levels. Used by the Perk Lab.
+func force_fuse(id: String) -> void:
+	if fusions.has(id):
+		return
+	fusions.append(id)
+	for perk_id in Data.fusions[id]["perks"]:
+		fused_count[perk_id] = fused_count.get(perk_id, 0) + 1
+	Procs.rebuild()
+
+
+## Undoes the fusion [param id], giving its perks their fusion levels back to nothing. Used by the Perk Lab.
+func unfuse(id: String) -> void:
+	if not fusions.has(id):
+		return
+	fusions.erase(id)
+	for perk_id in Data.fusions[id]["perks"]:
+		fused_count[perk_id] = fused_count.get(perk_id, 1) - 1
+		if fused_count[perk_id] <= 0:
+			fused_count.erase(perk_id)
+	Procs.rebuild()
 
 
 ## Makes the fusion [param id]: both perks lose their taken levels and free their slots, but keep [constant Data.FUSE_BONUS] levels each through the fusion.

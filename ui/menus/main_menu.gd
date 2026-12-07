@@ -53,7 +53,7 @@ func refresh(_game) -> void:
 		online.account_changed.connect(_show_account)
 	_show_account()
 	$Gold.text = "GOLD  %d" % Save.gold
-	var blade: Dictionary = Data.BLADES[Save.equipped]
+	var blade: Dictionary = Data.blades[Save.equipped]
 	$Equipped.text = "Equipped: %s" % blade["name"]
 	$Equipped.add_theme_color_override("font_color", blade["color"])
 	$Best.text = "Best %d   •   Wave %d" % [Save.best, Save.best_wave]

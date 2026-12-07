@@ -25,6 +25,11 @@ func _on_settings_pressed() -> void:
 	command.emit("go", "settings")
 
 
+## Starts a Perk Lab run.
+func _on_lab_pressed() -> void:
+	command.emit("go", "lab")
+
+
 ## Opens the credits.
 func _on_credits_pressed() -> void:
 	command.emit("go", "credits")

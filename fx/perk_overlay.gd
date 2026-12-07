@@ -16,7 +16,7 @@ func refresh() -> void:
 
 ## Draws the time stop tint, the mark crosshair and the static ring, each only when it applies.
 func _draw() -> void:
-	if not Run.state in ["play", "perk", "pause", "fuse"]:
+	if not Run.state in ["play", "perk", "pause", "fuse", "lab"]:
 		return
 	if Run.time_stop > 0.0:
 		draw_rect(Arena.RECT, time_stop_tint)

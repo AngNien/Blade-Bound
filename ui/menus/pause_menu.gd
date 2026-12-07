@@ -8,12 +8,12 @@ signal command(action: String, arg: String)
 ## Shows how many fusions are ready on the PERKS & FUSIONS button. The game argument is unused.
 func refresh(_game) -> void:
 	var ready: int = Run.open_fusions().size()
-	$FusionsButton.text = "PERKS & FUSIONS" + ("  (%d)" % ready if ready > 0 else "")
+	$FusionsButton.text = "PERK LAB" if Run.lab else "PERKS & FUSIONS" + ("  (%d)" % ready if ready > 0 else "")
 
 
 ## Opens the fusion screen, which also lists your perks.
 func _on_fusions_pressed() -> void:
-	command.emit("go", "fuse")
+	command.emit("go", "labopen" if Run.lab else "fuse")
 
 
 ## Resumes the run.

@@ -4,51 +4,51 @@
 class_name Procs
 
 
-## Every trigger by id: [code]text[/code] for descriptions, [code]short[/code] for badges, [code]rarity[/code] from 1 (happens all the time) to 3 (rare), and [code]quiet[/code] if it happens when no foe may be near, so it only gets utility effects.
+## Every trigger by id: [code]text[/code] is the start of its description (it takes a verb in the singular, like "Landing slows..."), [code]short[/code] for badges, [code]rarity[/code] from 1 (happens all the time) to 3 (rare), and [code]quiet[/code] if it happens when no foe may be near, so it only gets utility effects.
 const TRIGGERS := {
-	"kill": {"text": "On a kill", "short": "KILL", "rarity": 1},
-	"land": {"text": "On landing", "short": "LAND", "rarity": 1},
-	"throw": {"text": "On a throw", "short": "THROW", "rarity": 1},
-	"aim": {"text": "When you start aiming", "short": "AIM", "rarity": 1},
-	"first": {"text": "First kill of a throw", "short": "FIRST", "rarity": 1},
-	"bounce": {"text": "On a wall bounce", "short": "BOUNCE", "rarity": 2},
-	"miss": {"text": "On a miss", "short": "MISS", "rarity": 2},
-	"graze": {"text": "Landing close to a foe or shot", "short": "GRAZE", "rarity": 2},
+	"kill": {"text": "Each kill", "short": "KILL", "rarity": 1},
+	"land": {"text": "Landing", "short": "LAND", "rarity": 1},
+	"throw": {"text": "Throwing", "short": "THROW", "rarity": 1},
+	"aim": {"text": "Aiming", "short": "AIM", "rarity": 1},
+	"first": {"text": "The first kill of a throw", "short": "FIRST", "rarity": 1},
+	"bounce": {"text": "Each wall bounce", "short": "BOUNCE", "rarity": 2},
+	"miss": {"text": "A miss", "short": "MISS", "rarity": 2},
+	"graze": {"text": "Landing near a foe or shot", "short": "GRAZE", "rarity": 2},
 	"combo10": {"text": "Every 10 combo", "short": "COMBO", "rarity": 2},
-	"long": {"text": "On a long blink", "short": "LONG", "rarity": 2},
+	"long": {"text": "A long blink", "short": "LONG", "rarity": 2},
 	"elite": {"text": "Killing a tough foe", "short": "TOUGH", "rarity": 2},
-	"timer": {"text": "Every few seconds", "short": "TIMER", "rarity": 2},
-	"multi": {"text": "On a multi-kill", "short": "MULTI", "rarity": 3},
+	"timer": {"text": "", "short": "TIMER", "rarity": 2},
+	"multi": {"text": "A multi-kill", "short": "MULTI", "rarity": 3},
 	"boss_hit": {"text": "Hitting a boss", "short": "BOSS", "rarity": 3},
-	"shield": {"text": "When a shield breaks", "short": "SHIELD", "rarity": 3},
+	"shield": {"text": "A broken shield", "short": "SHIELD", "rarity": 3},
 	"wave": {"text": "Each new wave", "short": "WAVE", "rarity": 3, "quiet": true},
 	"clear": {"text": "Clearing the arena", "short": "CLEAR", "rarity": 3, "quiet": true},
-	"levelup": {"text": "On level up", "short": "LEVEL", "rarity": 3, "quiet": true},
+	"levelup": {"text": "Leveling up", "short": "LEVEL", "rarity": 3, "quiet": true},
 }
 
-## Every effect by id: [code]text[/code] for descriptions and [code]power[/code] from 1 (small) to 4 (very strong). Strong effects fire less often.
+## Every effect by id: [code]inf[/code] and [code]third[/code] for descriptions ("cause a shockwave" and "causes a shockwave") and [code]power[/code] from 1 (small) to 4 (very strong). Strong effects fire less often.
 const EFFECTS := {
-	"shock": {"text": "a shockwave there", "power": 2},
-	"zap": {"text": "lightning zaps a foe", "power": 2},
-	"bomb": {"text": "a bomb drops there", "power": 3},
-	"shards": {"text": "shards fly out", "power": 2},
-	"pull": {"text": "foes get pulled in", "power": 2},
-	"push": {"text": "foes get blown back", "power": 1},
-	"slow": {"text": "foes nearby slow down", "power": 2},
-	"freeze": {"text": "time stops briefly", "power": 4},
-	"shield": {"text": "a shield (up to 2)", "power": 4},
-	"focus": {"text": "focus refills a bit", "power": 1},
-	"refund": {"text": "your recharge resets", "power": 3},
-	"gold": {"text": "some gold", "power": 1},
-	"xp": {"text": "some XP", "power": 1},
-	"star": {"text": "a star falls on a foe", "power": 3},
-	"erase": {"text": "shots nearby vanish", "power": 2},
-	"iframes": {"text": "a moment of safety", "power": 2},
-	"combo": {"text": "+1 combo", "power": 1},
-	"nova": {"text": "a nova around you", "power": 3},
-	"mark": {"text": "the nearest foe is marked", "power": 2},
-	"ghost": {"text": "your blade passes the next shield", "power": 2},
-	"speed": {"text": "a burst of speed", "power": 1},
+	"shock": {"inf": "cause a shockwave", "third": "causes a shockwave", "power": 2},
+	"zap": {"inf": "zap a nearby foe", "third": "zaps a nearby foe", "power": 2},
+	"bomb": {"inf": "drop a bomb", "third": "drops a bomb", "power": 3},
+	"shards": {"inf": "fire shards", "third": "fires shards", "power": 2},
+	"pull": {"inf": "pull foes in", "third": "pulls foes in", "power": 2},
+	"push": {"inf": "blow foes back", "third": "blows foes back", "power": 1},
+	"slow": {"inf": "slow nearby enemies", "third": "slows nearby enemies", "power": 2},
+	"freeze": {"inf": "stop time briefly", "third": "stops time briefly", "power": 4},
+	"shield": {"inf": "gain a shield (max 2)", "third": "gives a shield (max 2)", "power": 4},
+	"focus": {"inf": "refill some focus", "third": "refills some focus", "power": 1},
+	"refund": {"inf": "reset your recharge", "third": "resets your recharge", "power": 3},
+	"gold": {"inf": "gain some gold", "third": "gives some gold", "power": 1},
+	"xp": {"inf": "gain some XP", "third": "gives some XP", "power": 1},
+	"star": {"inf": "call down a falling star", "third": "calls down a falling star", "power": 3},
+	"erase": {"inf": "erase nearby shots", "third": "erases nearby shots", "power": 2},
+	"iframes": {"inf": "gain a moment of safety", "third": "gives a moment of safety", "power": 2},
+	"combo": {"inf": "gain +1 combo", "third": "adds +1 combo", "power": 1},
+	"nova": {"inf": "burst into a nova", "third": "bursts into a nova", "power": 3},
+	"mark": {"inf": "mark the nearest foe", "third": "marks the nearest foe", "power": 2},
+	"ghost": {"inf": "slip through the next shield", "third": "lets your blade slip through the next shield", "power": 2},
+	"speed": {"inf": "gain a burst of speed", "third": "gives a burst of speed", "power": 1},
 }
 
 ## Chance at level 1 for a trigger of rarity 1 to 3 (rows) to fire an effect of power 1 to 4 (columns).
@@ -86,16 +86,15 @@ static func interval(effect: String, level: int) -> float:
 	return INTERVAL[EFFECTS[effect]["power"] - 1] * (1.0 - 0.05 * (level - 1))
 
 
-## Returns the text of one wire: what fires it, how likely, and what it does. [param level] is at least 1.
+## Returns the description of one wire in the style of the hand-made perks, like "Landing slows nearby enemies" or "Each kill has a 12% chance to drop a bomb". [param level] is at least 1.
 static func wire_text(trigger: String, effect: String, level: int) -> String:
 	level = maxi(level, 1)
-	var what: String = EFFECTS[effect]["text"]
 	if trigger == "timer":
-		return "Every %.1fs: %s" % [interval(effect, level), what]
+		return "Every %d seconds you %s" % [roundi(interval(effect, level)), EFFECTS[effect]["inf"]]
 	var odds := chance(trigger, effect, level)
 	if odds >= 1.0:
-		return "%s: %s" % [TRIGGERS[trigger]["text"], what]
-	return "%s, %d%%: %s" % [TRIGGERS[trigger]["text"], roundi(odds * 100.0), what]
+		return "%s %s" % [TRIGGERS[trigger]["text"], EFFECTS[effect]["third"]]
+	return "%s has a %d%% chance to %s" % [TRIGGERS[trigger]["text"], roundi(odds * 100.0), EFFECTS[effect]["inf"]]
 
 
 ## Returns the description of the generated perk [param id] at [param level] (the next level on a perk card).
@@ -110,6 +109,9 @@ static func rebuild() -> void:
 	for wire in wires:
 		old["%s|%s|%s" % [wire.source, wire.trigger, wire.effect]] = wire.get("time", 0.0)
 	wires.clear()
+	var weapon: Dictionary = Data.blades[Stats.blade_id()]
+	if weapon.has("trigger"):
+		_add(weapon["trigger"], weapon["effect"], weapon["level"], "weapon", old)
 	for id in Run.perks:
 		if PerkTable.PERKS.has(id) and Run.perk(id) > 0:
 			var p: Dictionary = PerkTable.PERKS[id]

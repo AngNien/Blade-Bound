@@ -206,8 +206,8 @@ func collect_achievements() -> Array:
 ## Buys the blade [param id] if it is not owned, then equips it and saves. Returns [code]false[/code] if the gold or rank is not enough.
 func choose_blade(id: String) -> bool:
 	if not owned.has(id):
-		var cost: int = Data.BLADES[id]["cost"]
-		if gold < cost or rank() < int(Data.BLADES[id].get("rank", 0)):
+		var cost: int = Data.blades[id]["cost"]
+		if gold < cost or rank() < int(Data.blades[id].get("rank", 0)):
 			return false
 		gold -= cost
 		owned.append(id)
@@ -313,7 +313,7 @@ func read() -> void:
 	best_wave = int(parsed.get("best_wave", 0))
 	owned = parsed.get("owned", ["aether"])
 	equipped = str(parsed.get("equipped", "aether"))
-	if not Data.BLADES.has(equipped):
+	if not Data.blades.has(equipped):
 		equipped = "aether"
 	upgrades = parsed.get("upgrades", {})
 	sfx = bool(parsed.get("sfx", true))

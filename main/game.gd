@@ -34,6 +34,8 @@ var dialog_index := 0
 var dialog_next := ""
 ## Screen that the fusion screen returns to: [code]"play"[/code], [code]"pause"[/code] or [code]"perk"[/code].
 var fuse_back := "play"
+## [code]true[/code] while the next run to start is a Perk Lab run.
+var lab_next := false
 ## Held-perk weight when rolling perk choices: perks you already have come up this many times more often.
 const HELD_WEIGHT := 6.0
 ## Weight of a perk that could fuse with one you hold.
@@ -125,6 +127,13 @@ func _on_command(action: String, arg: String) -> void:
 		"go":
 			if arg == "story":
 				_open_story_map()
+			elif arg == "lab":
+				lab_next = true
+				_start_mode("endless")
+				_set_state("lab")
+			elif arg == "labopen":
+				if Run.lab:
+					_set_state("lab")
 			elif arg == "fuse":
 				if Run.state in ["play", "pause", "perk"]:
 					fuse_back = Run.state
@@ -152,6 +161,32 @@ func _on_command(action: String, arg: String) -> void:
 		"fuse":
 			if Run.state == "fuse" and Run.can_fuse(arg):
 				_make_fusion(arg)
+		"lab_perk":
+			_lab_perk(arg)
+		"lab_fusion":
+			if Run.lab:
+				if Run.fused(arg):
+					Run.unfuse(arg)
+				else:
+					Run.force_fuse(arg)
+				ui.show_state(self)
+		"lab_blade":
+			if Run.lab:
+				Run.lab_blade = arg
+				Procs.rebuild()
+				Field.player.set_tint(Stats.trail_color())
+				ui.show_state(self)
+		"lab_clear":
+			if Run.lab:
+				Run.perks.clear()
+				Run.fusions.clear()
+				Run.fused_count.clear()
+				Procs.rebuild()
+				ui.show_state(self)
+		"lab_play":
+			if Run.state == "lab":
+				_set_state("play")
+				Run.iframes = maxf(Run.iframes, 1.0)
 		"fuse_skip":
 			if Run.state == "fuse":
 				# Saying no hides these until one of their perks levels up again.
@@ -337,7 +372,11 @@ func _on_finish_requested(victory: bool) -> void:
 func _start_run() -> void:
 	Field.clear_world()
 	var testing := OS.is_debug_build()
-	Run.debug_run = testing and (TestOptions.invincible or TestOptions.start_wave > 1 or TestOptions.sandbox_enemy != null
+	Run.lab = lab_next
+	lab_next = false
+	if Run.lab and Run.mode.get("curses") != null:
+		Run.mode.curses = []  # The lab never uses curses.
+	Run.debug_run = Run.lab or testing and (TestOptions.invincible or TestOptions.start_wave > 1 or TestOptions.sandbox_enemy != null
 		or TestOptions.test_blade != "saved" or not TestOptions.test_perk_levels.is_empty()
 		or (TestOptions.unlock_story and Run.mode.id == "story"))
 	Run.perks.clear()
@@ -399,7 +438,7 @@ func _process(delta: float) -> void:
 			Run.hitstop -= real
 		else:
 			_simulate(real * scale_now, real)
-		if Run.state == "play" and Run.pending_levels > 0 and not Run.flying and Field.bombs.is_empty() and not Run.mode.finished:
+		if Run.state == "play" and Run.pending_levels > 0 and not Run.lab and not Run.flying and Field.bombs.is_empty() and not Run.mode.finished:
 			_open_perks()
 
 	Field.world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * Run.shake * Save.shake_amount
@@ -409,7 +448,7 @@ func _process(delta: float) -> void:
 
 ## Updates the player visuals and the aim preview for this frame.
 func _update_visuals() -> void:
-	Field.player.visible = Run.state in ["play", "perk", "pause", "fuse"]
+	Field.player.visible = Run.state in ["play", "perk", "pause", "fuse", "lab"]
 	Field.player.refresh()
 	Field.overlay.refresh()
 	if Run.aiming and Run.state == "play":
@@ -535,6 +574,20 @@ func _take_perk(id: String) -> void:
 		fuse_back = "play"
 		_set_state("fuse")
 		Audio.play("level", 0.8)
+
+
+## Changes the level of a perk in the Perk Lab. [param arg] is the perk id and the change, like [code]"kill_zap|1"[/code]. The level goes from 0 to [constant Data.MAX_PERK], and perks that came from a fusion keep their bonus levels.
+func _lab_perk(arg: String) -> void:
+	if not Run.lab:
+		return
+	var parts := arg.split("|")
+	var level := clampi(Run.taken(parts[0]) + int(parts[1]), 0, Data.MAX_PERK)
+	if level == 0:
+		Run.perks.erase(parts[0])
+	else:
+		Run.perks[parts[0]] = level
+	Procs.rebuild()
+	ui.show_state(self)
 
 
 ## Makes the fusion [param id], announces it and records it in the Perk Codex. Stays on the fusion screen while other fusions are open. Test runs don't count toward the codex or achievements.

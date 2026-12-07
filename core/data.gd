@@ -11,11 +11,11 @@ func icon(kind: String, id: String) -> Texture2D:
 	return load("res://Assets/icons/%s_%s.svg" % [kind, id])
 
 
-## Blade ids in the order they are listed.
-const BLADE_ORDER := ["aether", "viper", "phantom", "sunburst", "executioner",
+## The hand-made blade ids in the order they are listed. The full list, with the generated weapons, is [member blade_order].
+const LEGACY_BLADE_ORDER := ["aether", "viper", "phantom", "sunburst", "executioner",
 	"storm", "frost", "gravity", "twin", "reaper", "detonator"]
-## Every blade by id: [code]name[/code], gold [code]cost[/code], [code]color[/code], [code]desc[/code], and for later blades the [code]rank[/code] needed to buy it.
-const BLADES := {
+## Every hand-made blade by id: [code]name[/code], gold [code]cost[/code], [code]color[/code], [code]desc[/code], and for later blades the [code]rank[/code] needed to buy it. The generated weapons are in [WeaponTable].
+const LEGACY_BLADES := {
 	"aether": {"name": "AETHER BLADE", "cost": 0, "color": Color(0.2, 0.9, 1.0),
 		"desc": "Tap mid-flight to blink early."},
 	"viper": {"name": "VIPER FANG", "cost": 600, "color": Color(0.4, 1.0, 0.35),
@@ -123,6 +123,10 @@ const LEGACY_FUSIONS := {
 		"desc": "Twice as many shards, and they bounce off the walls"},
 }
 
+## Every blade id, hand-made first, then generated, in unlock order. Built when the game starts.
+var blade_order: Array = []
+## Every blade by id: [code]name[/code], [code]cost[/code], [code]color[/code], [code]desc[/code], [code]rank[/code] and, for generated weapons, [code]trigger[/code], [code]effect[/code], [code]level[/code] and [code]tweak[/code].
+var blades := {}
 ## Every perk id, hand-made first, then generated. Built when the game starts.
 var perk_order: Array = []
 ## Every perk by id: [code]name[/code], [code]tag[/code], [code]desc[/code] (hand-made only; see [method perk_text]) and, for generated perks, [code]trigger[/code] and [code]effect[/code].
@@ -135,8 +139,18 @@ var fusions := {}
 var fusions_by_perk := {}
 
 
-## Builds [member perks] and [member fusions] from the hand-made lists and [PerkTable].
+## Builds [member blades], [member perks] and [member fusions] from the hand-made lists and the generated tables.
 func _init() -> void:
+	for id in LEGACY_BLADE_ORDER:
+		blade_order.append(id)
+		blades[id] = LEGACY_BLADES[id]
+	for id in WeaponTable.WEAPONS:
+		var entry: Dictionary = WeaponTable.WEAPONS[id].duplicate()
+		var text := Procs.wire_text(entry["trigger"], entry["effect"], entry["level"])
+		var tweak: String = WeaponTable.TWEAKS[entry["tweak"]]
+		entry["desc"] = text + (". " + tweak if tweak != "" else "")
+		blade_order.append(id)
+		blades[id] = entry
 	for id in LEGACY_ORDER:
 		perk_order.append(id)
 		perks[id] = LEGACY_PERKS[id]
@@ -150,7 +164,7 @@ func _init() -> void:
 		var entry: Dictionary = PerkTable.FUSIONS[id].duplicate()
 		var a: Array = Procs.signature(entry["perks"][0])
 		var b: Array = Procs.signature(entry["perks"][1])
-		entry["desc"] = "%s\n%s" % [Procs.wire_text(a[0], b[1], FUSE_LEVEL), Procs.wire_text(b[0], a[1], FUSE_LEVEL)]
+		entry["desc"] = "%s. %s" % [Procs.wire_text(a[0], b[1], FUSE_LEVEL), Procs.wire_text(b[0], a[1], FUSE_LEVEL)]
 		fusion_order.append(id)
 		fusions[id] = entry
 	for id in perk_order:
