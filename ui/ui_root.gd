@@ -10,7 +10,7 @@ signal command(action: String, arg: String)
 	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver,
 	"modes": $ModeSelect, "brief": $ModeBrief, "story": $StoryMap, "dialog": $StoryDialog,
 	"account": $Account, "leaderboard": $Leaderboard, "friends": $Friends,
-	"more": $More, "credits": $Credits, "perks": $PerkCodex}
+	"more": $More, "credits": $Credits, "perks": $PerkCodex, "curses": $Curses, "skins": $Skins}
 
 
 ## Connects the [signal command] signal of every child that has one to [method _forward].

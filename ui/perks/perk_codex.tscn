@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/perks/perk_codex.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/perks/perk_entry.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/perks/synergy_entry.tscn" id="3"]
 
 [node name="PerkCodex" type="Control"]
 script = ExtResource("1")
@@ -46,7 +47,7 @@ offset_top = 146.0
 offset_right = 720.0
 offset_bottom = 178.0
 mouse_filter = 2
-text = "Pick a perk in a run to reveal what it does."
+text = "Pick a perk to reveal it. Two partners at level 4 wake a synergy."
 vertical_alignment = 1
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 21
@@ -166,6 +167,91 @@ perk_id = "volatile"
 [node name="BarrierEntry" parent="Scroll/List" instance=ExtResource("2")]
 layout_mode = 2
 perk_id = "barrier"
+
+[node name="MagnetEntry" parent="Scroll/List" instance=ExtResource("2")]
+layout_mode = 2
+perk_id = "magnet"
+
+[node name="StaticEntry" parent="Scroll/List" instance=ExtResource("2")]
+layout_mode = 2
+perk_id = "static"
+
+[node name="ShardsEntry" parent="Scroll/List" instance=ExtResource("2")]
+layout_mode = 2
+perk_id = "shards"
+
+[node name="BoomerangEntry" parent="Scroll/List" instance=ExtResource("2")]
+layout_mode = 2
+perk_id = "boomerang"
+
+[node name="ChronoEntry" parent="Scroll/List" instance=ExtResource("2")]
+layout_mode = 2
+perk_id = "chrono"
+
+[node name="SynergyHeading" type="Label" parent="Scroll/List"]
+custom_minimum_size = Vector2(620, 80)
+layout_mode = 2
+text = "SYNERGIES"
+horizontal_alignment = 1
+vertical_alignment = 2
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+
+[node name="ThunderEchoSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "thunder_echo"
+
+[node name="BlackIceSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "black_ice"
+
+[node name="BladeStormSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "blade_storm"
+
+[node name="ChainReactionSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "chain_reaction"
+
+[node name="SingularitySynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "singularity"
+
+[node name="StarfallSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "starfall"
+
+[node name="PerfectFlowSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "perfect_flow"
+
+[node name="BountyHunterSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "bounty_hunter"
+
+[node name="SpectralSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "spectral"
+
+[node name="LastStandSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "last_stand"
+
+[node name="ReturnSenderSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "return_sender"
+
+[node name="TimeFractureSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "time_fracture"
+
+[node name="SupercellSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "supercell"
+
+[node name="RazorBloomSynergy" parent="Scroll/List" instance=ExtResource("3")]
+layout_mode = 2
+synergy_id = "razor_bloom"
 
 [node name="BackButton" type="Button" parent="."]
 offset_left = 210.0

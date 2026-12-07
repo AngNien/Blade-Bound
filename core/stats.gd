@@ -17,6 +17,16 @@ static func blade_color() -> Color:
 	return Data.BLADES[blade_id()]["color"]
 
 
+## Returns the colour of you, your trail and your blasts: the equipped skin's colour, or the blade's colour for the default skin. Prismatic cycles through every colour. Only for looks.
+static func trail_color() -> Color:
+	var info: Dictionary = Data.SKINS.get(Save.skin, Data.SKINS["default"])
+	if Save.skin == "default":
+		return blade_color()
+	if info.get("rainbow", false):
+		return Color.from_hsv(fmod(Run.clock * 0.35, 1.0), 0.7, 1.0)
+	return info["color"]
+
+
 ## Returns the blade's width in pixels: base radius plus the Wide Edge perk, and extra for the Reaper.
 static func blade_width() -> float:
 	return Tuning.blade_radius + 1.6 * Run.perk("edge") + (16.0 if blade_id() == "reaper" else 0.0)
@@ -45,6 +55,8 @@ static func bounces() -> int:
 	var count := (Run.perk("bounce") + 2) / 3
 	if Run.mode.has_mod("bouncy"):
 		count += 2
+	if Run.map == "mirror":
+		count += 1
 	return count + (1 if blade_id() == "phantom" else 0)
 
 
@@ -53,9 +65,41 @@ static func orbit_count() -> int:
 	return 0 if Run.perk("orbit") == 0 else 1 + (Run.perk("orbit") - 1) / 4
 
 
+## Returns [code]true[/code] while Blade Storm makes the orbit daggers wider and faster (10+ combo).
+static func blade_storm() -> bool:
+	return Run.combo >= 10 and Run.synergy("blade_storm")
+
+
 ## Returns where orbiting dagger [param i] is, as an offset in pixels from the player. The daggers spread evenly around a circle that turns with the run clock.
 static func orbit_offset(i: int) -> Vector2:
-	return Vector2.from_angle(Run.clock * 2.6 + TAU * i / maxi(orbit_count(), 1)) * 62.0
+	var reach := 100.0 if blade_storm() else 62.0
+	return Vector2.from_angle(Run.clock * 2.6 + TAU * i / maxi(orbit_count(), 1)) * reach
+
+
+## Returns the chance from 0.0 to 1.0 that Phase Step lets the blade slip through a shield or interceptor.
+static func phase_chance() -> float:
+	return 0.08 * Run.perk("ghost")
+
+
+## Returns how far Gravity Well reaches from the landing point, in pixels.
+static func pull_radius() -> float:
+	return (180.0 + 8.0 * Run.perk("magnet")) * (2.0 if Run.synergy("singularity") else 1.0)
+
+
+## Returns how many shards Split Shot fires: 2, plus 1 every 2 levels, doubled by Razor Bloom.
+static func shard_count() -> int:
+	var count := 2 + Run.perk("shards") / 2
+	return count * (2 if Run.synergy("razor_bloom") else 1)
+
+
+## Returns how many kills Stopwatch needs before it stops time.
+static func chrono_needed() -> int:
+	return 32 - 2 * Run.perk("chrono")
+
+
+## Returns how long a time stop lasts, in seconds.
+static func time_stop_length() -> float:
+	return (1.2 + 0.08 * Run.perk("chrono")) * (2.0 if Run.synergy("time_fracture") else 1.0)
 
 
 ## Returns the game speed while aiming, from [member Tuning.slowmo] and the Stillness upgrade.

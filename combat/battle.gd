@@ -48,29 +48,40 @@ static func update_orbit(dt: float) -> void:
 			if not e.dead and not e.only_blade() and e.hp == 1 and e.position.distance_to(at) < e.radius + 10.0:
 				Run.attack_id += 1
 				Combat.damage(e, Run.attack_id)
-				Run.orbit_ready[i] = 7.0 - 0.4 * Run.perk("orbit")
+				Run.orbit_ready[i] = (7.0 - 0.4 * Run.perk("orbit")) / (3.0 if Stats.blade_storm() else 1.0)
 				break
 
 
-## Ticks the poison trails and damages poisonable non-boss enemies with 1 HP or less that stand near a live trail segment. [param dt] is the frame time in seconds.
+## Ticks the poison trails and damages poisonable non-boss enemies with 1 HP or less that stand near a live trail segment. With Black Ice the poison also slows, and kills slowed foes with 2 HP. [param dt] is the frame time in seconds.
 static func update_trails(dt: float) -> void:
+	var black_ice: bool = Run.synergy("black_ice")
 	for trail in Field.trails:
 		trail.tick(dt)
 		if trail.life <= 0.0:
 			continue
 		for e in Field.enemies:
-			if e.dead or e.is_boss or e.hp > 1 or not e.poisonable:
+			if e.dead or e.is_boss or not e.poisonable:
 				continue
 			var near := Geometry2D.get_closest_point_to_segment(e.position, trail.start, trail.finish)
-			if near.distance_to(e.position) < e.radius + 8.0:
+			if near.distance_to(e.position) >= e.radius + 8.0:
+				continue
+			if black_ice and not e.only_blade():
+				var was_slowed: bool = e.slow_time > 0.0
+				e.slow_time = maxf(e.slow_time, 0.8)
+				if e.hp == 2 and was_slowed:
+					Run.attack_id += 1
+					Combat.damage(e, Run.attack_id)
+			if e.hp <= 1:
 				Run.attack_id += 1
 				Combat.damage(e, Run.attack_id)
 
 
-## Counts down all bombs and detonates those that reach zero: effects, an area [method Combat.strike], blast reactions on enemies and, for hostile bombs, damage to the player. [param dt] is the frame time in seconds.
-static func update_bombs(dt: float) -> void:
+## Counts down all bombs (only yours if [param frozen], during a time stop) and detonates those that reach zero: effects, an area [method Combat.strike], blast reactions on enemies and, for hostile bombs, damage to the player. [param dt] is the frame time in seconds.
+static func update_bombs(dt: float, frozen := false) -> void:
 	var exploding: Array = []
 	for i in range(Field.bombs.size() - 1, -1, -1):
+		if frozen and not Field.bombs[i].friendly:
+			continue  # Enemy bombs wait out a time stop.
 		Field.bombs[i].time_left -= dt
 		if Field.bombs[i].time_left <= 0.0:
 			exploding.append(Field.bombs[i])
@@ -82,7 +93,7 @@ static func update_bombs(dt: float) -> void:
 		Field.effects.burst(bomb.position, color, 36, 560.0)
 		Field.effects.ring(bomb.position, bomb.radius, color, 0.35)
 		Run.attack_id += 1
-		Combat.strike(bomb.position, bomb.radius, Run.attack_id, false)
+		Combat.strike(bomb.position, bomb.radius, Run.attack_id, false, bomb.friendly)
 		if not bomb.friendly:
 			for e in Field.enemies:
 				if not e.dead and e.position.distance_to(bomb.position) < bomb.radius + e.radius * 0.5:
@@ -108,18 +119,25 @@ static func update_bullets(dt: float) -> void:
 				Combat.hurt()
 
 
+## Falling Stars: a star strikes a random enemy, killing what is within 70 px. Does nothing if there are no enemies.
+static func falling_star() -> void:
+	if Field.enemies.is_empty():
+		return
+	var victim = Field.enemies[randi() % Field.enemies.size()]
+	var at: Vector2 = victim.position
+	Field.effects.slash(at + Vector2(90, -260), at, Palette.GOLD, 8.0, 0.3)
+	Field.effects.ring(at, 70.0, Palette.GOLD, 0.3)
+	Run.attack_id += 1
+	Combat.strike(at, 70.0, Run.attack_id, false)
+
+
 ## Runs the perks that trigger on a timer: [code]meteor[/code] strikes a random enemy and [code]barrier[/code] restores the player's shield when none is held. [param dt] is the frame time in seconds.
 static func update_timed_perks(dt: float) -> void:
 	if Run.perk("meteor") > 0:
 		Run.meteor_timer -= dt
 		if Run.meteor_timer <= 0.0 and not Field.enemies.is_empty():
 			Run.meteor_timer = 12.0 - 0.8 * Run.perk("meteor")
-			var victim = Field.enemies[randi() % Field.enemies.size()]
-			var at: Vector2 = victim.position
-			Field.effects.slash(at + Vector2(90, -260), at, Palette.GOLD, 8.0, 0.3)
-			Field.effects.ring(at, 70.0, Palette.GOLD, 0.3)
-			Run.attack_id += 1
-			Combat.strike(at, 70.0, Run.attack_id, false)
+			falling_star()
 	if Run.perk("barrier") > 0 and Run.shields < 1:
 		Run.barrier_timer -= dt
 		if Run.barrier_timer <= 0.0:

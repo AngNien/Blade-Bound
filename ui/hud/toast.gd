@@ -2,7 +2,7 @@
 extends Control
 
 ## How long, in seconds, each message stays on screen.
-const SHOW_TIME := 2.2
+const SHOW_TIME := 2.8
 
 ## Messages waiting to be shown, each as a [code][title, detail][/code] pair.
 var queue: Array = []

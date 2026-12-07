@@ -59,6 +59,14 @@ var stats := {}
 var unlocked: Array = []
 ## Perks you have picked at least once. The codex reveals their effect.
 var discovered_perks: Array = []
+## Synergies you have woken up at least once. The codex reveals them.
+var discovered_synergies: Array = []
+## Id of the equipped skin, a key of [constant Data.SKINS].
+var skin := "default"
+## Ids of the skins the player owns.
+var owned_skins: Array = ["default"]
+## Ids of the curses picked for the next Endless run. See [constant Data.CURSES].
+var curses: Array = []
 ## Story: level id to star bits. See modes/story.gd.
 var story_stars := {}
 ## The date of the daily run that [member daily_best] belongs to.
@@ -208,6 +216,44 @@ func choose_blade(id: String) -> bool:
 	return true
 
 
+## Returns [code]true[/code] if the skin [param id] can be bought: its achievement, if it needs one, is unlocked.
+func skin_available(id: String) -> bool:
+	var needed: String = Data.SKINS[id].get("achievement", "")
+	return needed == "" or unlocked.has(needed)
+
+
+## Buys the skin [param id] if it is not owned, then equips it and saves. Returns [code]false[/code] if it is locked or the gold is not enough.
+func choose_skin(id: String) -> bool:
+	if not Data.SKINS.has(id):
+		return false
+	if not owned_skins.has(id):
+		var cost: int = Data.SKINS[id]["cost"]
+		if gold < cost or not skin_available(id):
+			return false
+		gold -= cost
+		owned_skins.append(id)
+	skin = id
+	write()
+	return true
+
+
+## Turns the Endless curse [param id] on or off and saves.
+func toggle_curse(id: String) -> void:
+	if curses.has(id):
+		curses.erase(id)
+	elif Data.CURSES.has(id):
+		curses.append(id)
+	write()
+
+
+## Returns the total heat of the curses picked for Endless.
+func heat() -> int:
+	var total := 0
+	for id in curses:
+		total += int(Data.CURSES[id]["heat"])
+	return total
+
+
 ## Returns the contents of the save file at [param path], or an empty [Dictionary] if it can't be used.
 func _load_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -285,6 +331,14 @@ func read() -> void:
 	stats = parsed.get("stats", {})
 	unlocked = parsed.get("unlocked", [])
 	discovered_perks = parsed.get("discovered_perks", [])
+	discovered_synergies = parsed.get("discovered_synergies", [])
+	owned_skins = parsed.get("owned_skins", ["default"])
+	if not owned_skins.has("default"):
+		owned_skins.append("default")
+	skin = str(parsed.get("skin", "default"))
+	if not Data.SKINS.has(skin) or not owned_skins.has(skin):
+		skin = "default"
+	curses = (parsed.get("curses", []) as Array).filter(func(id): return Data.CURSES.has(id))
 	story_stars = parsed.get("story_stars", {})
 	daily_date = str(parsed.get("daily_date", ""))
 	daily_best = int(parsed.get("daily_best", 0))
@@ -303,7 +357,8 @@ func write() -> void:
 		"flashes": flashes, "score_numbers": score_numbers,
 		"aim_sensitivity": aim_sensitivity, "aim_rotation": aim_rotation, "show_fps": show_fps,
 		"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
-		"discovered_perks": discovered_perks,
+		"discovered_perks": discovered_perks, "discovered_synergies": discovered_synergies,
+		"skin": skin, "owned_skins": owned_skins, "curses": curses,
 		"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
 		"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,
 		"daily_streak": daily_streak, "timed_best": timed_best,

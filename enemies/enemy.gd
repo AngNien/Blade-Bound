@@ -62,8 +62,6 @@ var cooldown := 2.0
 var charge := 0.0
 ## Seconds since it was added, counted in game time.
 var age := 0.0
-## Seconds until a Deep Cut wound takes 1 more health. 0 means no wound.
-var deep_cut := 0.0
 
 
 ## Called right after instantiating, before the node enters the tree. Reads [member radius] from the hitbox, fills [member hp] and gives [member cooldown] a random first value.

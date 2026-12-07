@@ -83,8 +83,22 @@ var throw_id := 0
 var throw_kills := 0
 ## A counter that gives every attack a new id, so one attack hurts an enemy only once.
 var attack_id := 0
-## The attack id of the latest Deep Cut damage, or -1 if none.
-var deep_cut_attack := -1
+## The enemy marked by Hunter's Mark, or [code]null[/code] when no foe is marked.
+var mark_target = null
+## Seconds until Hunter's Mark picks a new foe.
+var mark_timer := 0.0
+## Static Charge from 0.0 to 1.0. When full, the next landing calls lightning.
+var static_charge := 0.0
+## Kills counted toward the next Stopwatch time stop.
+var chrono_kills := 0
+## Seconds left of a time stop: enemies, their shots and spawns are frozen.
+var time_stop := 0.0
+## [code]true[/code] if the blade bounced off a wall since its last shield pass (Spectral Ricochet).
+var bounced_since_phase := false
+## The map modifier of this run's arena, a key of [constant Data.MAPS].
+var map := "grid"
+## The curse score bonus added when the run was banked.
+var curse_bonus := 0
 ## Seconds left before each orbiting dagger is ready again. 0.0 means it is ready.
 var orbit_ready: Array = [0.0, 0.0, 0.0]
 ## The current wave number.
@@ -167,7 +181,18 @@ func reset() -> void:
 	barrier_timer = 20.0
 	vamp_kills = 0
 	nova_kills = 0
+	mark_target = null
+	mark_timer = 6.0
+	static_charge = 0.0
+	chrono_kills = 0
+	time_stop = 0.0
+	bounced_since_phase = false
+	curse_bonus = 0
 	max_hp = 1 + upgrade("vitality") / 5
+	if mode.has_mod("glass"):
+		max_hp = 1
+		shields = 0
+		revives = 0
 	hp = max_hp
 	regen_timer = 0.0
 	miss_streak = 0
@@ -211,6 +236,14 @@ func perk(id: String) -> int:
 	return perks.get(id, 0)
 
 
+## Returns [code]true[/code] if the synergy [param id] is awake: both of its perks are at [constant Data.SYNERGY_LEVEL] or higher.
+func synergy(id: String) -> bool:
+	for perk_id in Data.SYNERGIES[id]["perks"]:
+		if perk(perk_id) < Data.SYNERGY_LEVEL:
+			return false
+	return true
+
+
 ## Returns the level of the permanent upgrade [param id], or 0 if the mode is fair.
 func upgrade(id: String) -> int:
 	return 0 if mode.fair else Save.level_of(id)
@@ -240,6 +273,7 @@ func xp_needed() -> int:
 func gain_gold(amount: float) -> void:
 	if mode.has_mod("rich"):
 		amount *= 2.0
+	amount *= mode.gold_bonus()
 	run_gold += amount * (1.0 + 0.05 * upgrade("gold") + 0.06 * perk("greed"))
 
 
@@ -282,6 +316,9 @@ func bank() -> void:
 	banked = true
 	run_gold = floorf(run_gold)
 	new_best = false
+	# Curses pay off at the end, so the leaderboard gets the cursed score.
+	curse_bonus = int(score * (mode.score_bonus() - 1.0))
+	score += curse_bonus
 	if debug_run:
 		return
 	Save.gold += int(run_gold)

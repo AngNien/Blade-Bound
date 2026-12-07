@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3 uid="uid://b200fv47nxacb"]
+[gd_scene load_steps=65 format=3 uid="uid://b200fv47nxacb"]
 
 [ext_resource type="Script" uid="uid://brfbygoky254w" path="res://main/game.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c7de3dm0p1thm" path="res://arena/arena.tscn" id="2"]
@@ -60,6 +60,10 @@
 [ext_resource type="PackedScene" path="res://ui/menus/more.tscn" id="60"]
 [ext_resource type="PackedScene" path="res://ui/menus/credits.tscn" id="61"]
 [ext_resource type="PackedScene" path="res://ui/perks/perk_codex.tscn" id="codex"]
+[ext_resource type="PackedScene" path="res://ui/menus/curses.tscn" id="curses"]
+[ext_resource type="PackedScene" path="res://arena/map_layer.tscn" id="map"]
+[ext_resource type="Script" uid="uid://c4dhvnsu3k6gd" path="res://fx/perk_overlay.gd" id="overlay"]
+[ext_resource type="PackedScene" path="res://ui/armory/skins.tscn" id="skins"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -74,6 +78,8 @@ color = Color(0.035, 0.02, 0.07, 1)
 
 [node name="Arena" parent="World" instance=ExtResource("2")]
 
+[node name="MapLayer" parent="World" instance=ExtResource("map")]
+
 [node name="Trails" type="Node2D" parent="World"]
 
 [node name="Spawns" type="Node2D" parent="World"]
@@ -83,6 +89,9 @@ color = Color(0.035, 0.02, 0.07, 1)
 [node name="Enemies" type="Node2D" parent="World"]
 
 [node name="Bullets" type="Node2D" parent="World"]
+
+[node name="PerkOverlay" type="Node2D" parent="World"]
+script = ExtResource("overlay")
 
 [node name="Player" parent="World" instance=ExtResource("3")]
 position = Vector2(360, 900)
@@ -215,6 +224,16 @@ visible = false
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Curses" parent="UI" instance=ExtResource("curses")]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Skins" parent="UI" instance=ExtResource("skins")]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Fps" type="Label" parent="UI"]
 visible = false
 offset_left = 12.0
@@ -232,4 +251,4 @@ anchors_preset = 0
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 560.0
-offset_bottom = 100.0
+offset_bottom = 120.0

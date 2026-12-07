@@ -43,6 +43,10 @@ var spawns
 var effects
 ## The [code]WaveDirector[/code] node that spawns the waves.
 var waves
+## The [code]MapLayer[/code] node: the arena's map modifier. See [code]arena/map_layer.gd[/code].
+var map
+## The [code]PerkOverlay[/code] node that draws marks, charge and the time stop tint.
+var overlay
 
 
 ## Looks up and stores the playfield nodes from [param main], the game's main node. Called once when the game starts.
@@ -58,6 +62,8 @@ func setup(main: Node) -> void:
 	spawns = main.get_node("World/Spawns")
 	effects = main.get_node("World/Effects")
 	waves = main.get_node("WaveDirector")
+	map = main.get_node("World/MapLayer")
+	overlay = main.get_node("World/PerkOverlay")
 
 
 ## Creates an enemy from [param scene] at position [param at] and returns it. It joins the arena at the end of the current frame.

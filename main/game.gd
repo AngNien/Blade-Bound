@@ -72,7 +72,7 @@ func _set_state(next: String) -> void:
 	Run.queued = Vector2.ZERO
 	if next in ["title", "armory", "upgrades", "settings", "talents", "achievements",
 			"modes", "story", "brief", "dialog", "account", "leaderboard", "friends",
-			"more", "credits", "perks"]:
+			"more", "credits", "perks", "curses", "skins"]:
 		# Settings opened from the pause menu must keep the run alive.
 		if not (next == "settings" and settings_back == "pause"):
 			Field.clear_world()
@@ -142,6 +142,17 @@ func _on_command(action: String, arg: String) -> void:
 		"blade":
 			Audio.play("level" if Save.choose_blade(arg) else "block")
 			Run.check_achievements()
+			ui.show_state(self)
+		"skin":
+			Audio.play("level" if Save.choose_skin(arg) else "block", 1.1)
+			ui.show_state(self)
+		"curse":
+			if arg == "":
+				Save.curses.clear()
+				Save.write()
+			else:
+				Save.toggle_curse(arg)
+			Audio.play("block" if Save.curses.has(arg) else "land", 0.8)
 			ui.show_state(self)
 		"talent":
 			Audio.play("level" if Save.buy_talent(arg) else "block", 1.2)
@@ -315,11 +326,12 @@ func _start_run() -> void:
 		for id in TestOptions.test_perk_levels:
 			Run.perks[str(id)] = clampi(int(TestOptions.test_perk_levels[id]), 0, Data.MAX_PERK)
 	Field.player.position = Vector2(360, 900)
-	Field.player.set_tint(Stats.blade_color())
+	Field.player.set_tint(Stats.trail_color())
 	Run.reset()
 	Field.blade.hide()
 	Audio.set_boss_music(false)
 	Field.waves.reset()
+	Field.map.set_map("grid")
 	Audio.set_intensity(0.0)
 	Run.mode.setup()
 	_set_state("play")
@@ -354,6 +366,8 @@ func _process(delta: float) -> void:
 		if Run.aiming and Run.focus > 0.0 and not Run.flying:
 			scale_now = Stats.slow_scale()
 			var drain: float = Tuning.focus_drain * (2.0 if Run.mode.has_mod("drain") else 1.0)
+			if Run.combo >= 10 and Run.synergy("perfect_flow"):
+				drain = 0.0
 			Run.focus = maxf(0.0, Run.focus - real * drain / Stats.focus_duration_bonus())
 		elif not Run.aiming:
 			Run.focus = minf(1.0, Run.focus + real * Tuning.focus_regen * (1.0 + 0.05 * Run.upgrade("recharge")))
@@ -373,12 +387,16 @@ func _process(delta: float) -> void:
 func _update_visuals() -> void:
 	Field.player.visible = Run.state in ["play", "perk", "pause"]
 	Field.player.refresh()
+	Field.overlay.refresh()
 	if Run.aiming and Run.state == "play":
 		var drag := Thrower.aim_drag()
 		var points: Array = []
 		if drag.length() >= Tuning.min_drag and not Run.flying:
 			points = Thrower.build_path(Field.player.position, drag, Stats.range_for(drag), Stats.bounces())
-		Field.aim_preview.show_aim(points, Stats.shock_radius(), Run.aim_start, Run.aim_now)
+		var blind: bool = Run.mode.has_mod("blind")
+		if blind and points.size() >= 2:
+			points = Thrower.cut_path(points, 0.4)
+		Field.aim_preview.show_aim(points, Stats.shock_radius(), Run.aim_start, Run.aim_now, not blind)
 	else:
 		Field.aim_preview.hide()
 
@@ -400,6 +418,7 @@ func _simulate(dt: float, real: float) -> void:
 			Run.hp += 1
 			Field.effects.text(Field.player.position + Vector2(0, -50), "+1 HEALTH", Palette.PINK, 26)
 	Battle.update_timed_perks(dt)
+	Combat.update_mark(dt)
 	if Run.flying:
 		# The blade ignores slow motion so every throw stays snappy.
 		Thrower.update_blade(real)
@@ -407,13 +426,17 @@ func _simulate(dt: float, real: float) -> void:
 		var drag := Run.queued
 		Run.queued = Vector2.ZERO
 		Thrower.throw(drag)
-	Field.waves.update_spawns(dt)
-	Battle.update_enemies(dt)
-	Combat.update_deep_cuts(dt)
+	if Run.time_stop > 0.0:
+		# Stopwatch and Last Stand: enemies, their shots, spawns and the map wait.
+		Run.time_stop = maxf(0.0, Run.time_stop - dt)
+	else:
+		Field.waves.update_spawns(dt)
+		Battle.update_enemies(dt)
+		Battle.update_bullets(dt)
+		Field.map.tick(dt)
 	Battle.update_orbit(dt)
 	Battle.update_trails(dt)
-	Battle.update_bombs(dt)
-	Battle.update_bullets(dt)
+	Battle.update_bombs(dt, Run.time_stop > 0.0)
 	Field.cleanup()
 	# Any step above or inside the mode can end the run.
 	if Run.state == "play":
@@ -442,13 +465,18 @@ func _roll_choices() -> void:
 		if Run.perk(id) < Data.MAX_PERK:
 			pool.append(id)
 	Run.mode.shuffle_pool(pool)
-	Run.choices = pool.slice(0, 3 + Run.talent("choice"))
+	var count: int = 3 + Run.talent("choice") - (1 if Run.mode.has_mod("stingy") else 0)
+	Run.choices = pool.slice(0, count)
 
 
 ## Gives the player the perk [param id], updates achievements and returns to play with brief invulnerability and full focus.
 func _take_perk(id: String) -> void:
+	var asleep: Array = Data.synergies_of(id).filter(func(syn): return not Run.synergy(syn))
 	Run.perks[id] = Run.perk(id) + 1
 	_discover_perk(id)
+	for syn in asleep:
+		if Run.synergy(syn):
+			_wake_synergy(syn)
 	if id == "aegis" and Run.perks[id] == 1:
 		Run.shields += 1
 	Run.pending_levels -= 1
@@ -461,6 +489,20 @@ func _take_perk(id: String) -> void:
 	_set_state("play")
 	Run.iframes = maxf(Run.iframes, 1.0)
 	Run.focus = 1.0
+
+
+## Announces that the synergy [param id] just woke up, and records it in the Perk Codex. Test runs don't count toward the codex or achievements.
+func _wake_synergy(id: String) -> void:
+	var info: Dictionary = Data.SYNERGIES[id]
+	ui.notify("SYNERGY: %s" % info["name"], info["desc"])
+	Field.effects.ring(Field.player.position, 260.0, Palette.GOLD, 0.6)
+	Audio.play("level", 0.8)
+	if Run.debug_run or Save.discovered_synergies.has(id):
+		return
+	Save.discovered_synergies.append(id)
+	Save.stat_max("synergies_found", Save.discovered_synergies.size())
+	Run.check_achievements()
+	Save.write()
 
 
 ## Records the perk [param id] in the Perk Codex and notifies the player. Test runs don't count, like achievements.

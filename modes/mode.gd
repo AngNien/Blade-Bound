@@ -64,6 +64,16 @@ func has_mod(_name: String) -> bool:
 	return false
 
 
+## Returns what gold earned in this mode is multiplied by. Curses raise it.
+func gold_bonus() -> float:
+	return 1.0
+
+
+## Returns what the final score is multiplied by when the run is banked. Curses raise it.
+func score_bonus() -> float:
+	return 1.0
+
+
 ## Returns the id of the blade this mode forces the player to use, or an empty string for the player's own choice.
 func forced_blade() -> String:
 	return ""

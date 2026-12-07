@@ -22,6 +22,7 @@ func refresh(game) -> void:
 	if online == null:
 		online = Online
 		online.account_changed.connect(_on_account_changed)
+	$CursesButton.visible = shown == "endless"
 	match shown:
 		"daily":
 			_show_daily(game)
@@ -85,10 +86,18 @@ func _show_endless(_game) -> void:
 	$Subtitle.text = "The original game"
 	$Description.text = "Survive as many waves as you can. Your permanent upgrades and talents are on."
 	var waves = Field.waves
+	var gap: int = 10 if save.curses.has("bossrush") else waves.boss_every
+	var curse_line := ["NO CURSES", "Add curses for more score and gold", Color(1, 1, 1, 0.7)]
+	if save.heat() > 0:
+		var names: Array = save.curses.map(func(id): return Data.CURSES[id]["name"])
+		curse_line = ["HEAT %d  •  +%d%% SCORE  +%d%% GOLD" % [save.heat(), roundi(save.heat() * Data.CURSE_SCORE * 100.0),
+			roundi(save.heat() * Data.CURSE_GOLD * 100.0)], ", ".join(names), Palette.ORANGE]
 	_show_rules([
 		["NO END", "The waves keep getting harder", Palette.CYAN],
-		["BOSSES", "Wave %d, then every %d waves" % [waves.first_boss_wave, waves.boss_every], Palette.PINK],
-		["POWER-UPS", "Level up to pick a new one", Palette.GOLD]])
+		["BOSSES", "Wave %d, then every %d. New arena after each" % [waves.first_boss_wave, gap], Palette.PINK],
+		["POWER-UPS", "Pick one each level. Pairs wake synergies", Palette.GOLD],
+		curse_line])
+	$CursesButton.text = "CURSES (%d)" % save.heat() if save.heat() > 0 else "CURSES"
 	$Info/BladeBanner.show_blade("YOUR BLADE", save.equipped)
 	$Record.text = "BEST  %d\nBest wave: %d" % [save.best, save.best_wave]
 
@@ -106,10 +115,12 @@ func _show_daily(_game) -> void:
 	var names: Array = []
 	for id in today.start_perks:
 		names.append(Data.PERKS[id]["name"])
+	var arena: Dictionary = Data.MAPS[today.map]
 	_show_rules([
 		["%s  •  CHALLENGE" % hard[0], hard[1], Palette.PINK],
 		["%s  •  BONUS" % help[0], help[1], GREEN],
-		["FREE POWER-UPS", ", ".join(names), Palette.GOLD]])
+		["FREE POWER-UPS", ", ".join(names), Palette.GOLD],
+		["ARENA  •  %s" % arena["name"], arena["desc"], Palette.VIOLET]])
 	$Info/BladeBanner.show_blade("TODAY'S BLADE", today.blade)
 	var best := 0
 	var wave := 0
@@ -133,6 +144,11 @@ func _show_timed(_game) -> void:
 		["GETTING HIT", "Costs %d seconds" % int(TimedMode.HIT_PENALTY), Palette.PINK]])
 	$Info/BladeBanner.show_blade("YOUR BLADE", save.equipped)
 	$Record.text = "BEST  %d\nMost kills: %d" % [save.timed_best, save.timed_best_kills]
+
+
+## Opens the curse picker for Endless.
+func _on_curses_pressed() -> void:
+	command.emit("go", "curses")
 
 
 ## Opens the full leaderboard.

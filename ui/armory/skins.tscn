@@ -1,0 +1,113 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/armory/skins.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/armory/skin_card.tscn" id="2"]
+
+[node name="Skins" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 2
+color = Color(0.02, 0, 0.06, 0.88)
+
+[node name="BladesTab" type="Button" parent="."]
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 355.0
+offset_bottom = 100.0
+modulate = Color(1, 1, 1, 0.45)
+focus_mode = 0
+text = "BLADES"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="SkinsTab" type="Button" parent="."]
+offset_left = 365.0
+offset_top = 28.0
+offset_right = 680.0
+offset_bottom = 100.0
+focus_mode = 0
+text = "SKINS"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Gold" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 106.0
+offset_right = 720.0
+offset_bottom = 146.0
+text = "GOLD  0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+offset_left = 50.0
+offset_top = 170.0
+offset_right = 682.0
+offset_bottom = 1150.0
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DefaultCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "default"
+
+[node name="CrimsonCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "crimson"
+
+[node name="SakuraCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "sakura"
+
+[node name="ToxicCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "toxic"
+
+[node name="GlacierCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "glacier"
+
+[node name="VoidCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "void"
+
+[node name="GhostCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "ghost"
+
+[node name="SolarCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "solar"
+
+[node name="ObsidianCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "obsidian"
+
+[node name="PrismCard" parent="Scroll/Cards" instance=ExtResource("2")]
+layout_mode = 2
+skin_id = "prism"
+
+[node name="BackButton" type="Button" parent="."]
+offset_left = 210.0
+offset_top = 1170.0
+offset_right = 510.0
+offset_bottom = 1250.0
+focus_mode = 0
+text = "BACK"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="BladesTab" to="." method="_on_tab_pressed"]

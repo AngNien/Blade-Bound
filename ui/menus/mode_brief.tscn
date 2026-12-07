@@ -106,6 +106,17 @@ text = "BACK"
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 
+[node name="CursesButton" type="Button" parent="."]
+visible = false
+offset_left = 190.0
+offset_top = 30.0
+offset_right = 530.0
+offset_bottom = 110.0
+focus_mode = 0
+text = "CURSES"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.55, 0.2, 1)
+
 [node name="LeaderboardButton" type="Button" parent="."]
 offset_left = 608.0
 offset_top = 30.0
@@ -193,3 +204,4 @@ offset_bottom = 238.0
 [connection signal="pressed" from="StartButton" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="LeaderboardButton" to="." method="_on_leaderboard_pressed"]
+[connection signal="pressed" from="CursesButton" to="." method="_on_curses_pressed"]

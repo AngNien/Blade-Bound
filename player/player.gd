@@ -10,6 +10,7 @@ func set_tint(color: Color) -> void:
 ## Updates every visual from the current run state. Call once per frame.
 func refresh() -> void:
 	var blinking: bool = Run.iframes > 0.0 and fmod(Run.clock, 0.12) < 0.06
+	$Visual.modulate = Stats.trail_color()
 	$Visual.modulate.a = 0.45 if blinking else 1.0
 
 	for i in $Shields.get_child_count():

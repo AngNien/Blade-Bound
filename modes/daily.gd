@@ -35,6 +35,8 @@ var date := ""
 var blade := "aether"
 ## The two rule ids of the day: one from [constant HARD_RULES], then one from [constant HELP_RULES].
 var rules: Array = []
+## Id of the arena map of the day, a key of [constant Data.MAPS]. Never the plain grid.
+var map := "mirror"
 ## Ids of the three power-ups the player starts with.
 var start_perks: Array = []
 ## Order in which the boss scenes appear, as indices into the wave director's boss list.
@@ -57,6 +59,7 @@ func _init(day: String = "") -> void:
 	var rng := _rng("setup")
 	blade = Data.BLADE_ORDER[rng.randi() % Data.BLADE_ORDER.size()]
 	rules = [_pick(rng, HARD_RULES.keys()), _pick(rng, HELP_RULES.keys())]
+	map = _pick(_rng("map"), Data.MAP_ORDER.filter(func(id): return id != "grid"))
 	var pool: Array = Data.PERK_ORDER.duplicate()
 	_seeded_shuffle(rng, pool)
 	start_perks = pool.slice(0, 3)
@@ -100,6 +103,7 @@ func forced_blade() -> String:
 
 ## Gives the starting power-ups and shields, and sets the boss order for the day. The first boss is always one of the first four.
 func setup() -> void:
+	Field.map.set_map(map)
 	for perk_id in start_perks:
 		Run.perks[perk_id] = Run.perk(perk_id) + 1
 	if start_perks.has("aegis"):

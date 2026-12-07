@@ -421,6 +421,66 @@ text = "Treasure Hoarder"
 [node name="Description" parent="Scroll/Rows/Gold2Row"]
 text = "Earn 20000 gold from runs"
 
+[node name="Heat1Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "heat1"
+
+[node name="Title" parent="Scroll/Rows/Heat1Row"]
+text = "Cursed"
+
+[node name="Description" parent="Scroll/Rows/Heat1Row"]
+text = "Reach wave 15 with 3+ heat"
+
+[node name="Heat2Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "heat2"
+
+[node name="Title" parent="Scroll/Rows/Heat2Row"]
+text = "Hexed"
+
+[node name="Description" parent="Scroll/Rows/Heat2Row"]
+text = "Reach wave 15 with 8+ heat"
+
+[node name="Heat3Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "heat3"
+
+[node name="Title" parent="Scroll/Rows/Heat3Row"]
+text = "Doomed"
+
+[node name="Description" parent="Scroll/Rows/Heat3Row"]
+text = "Reach wave 15 with 15+ heat"
+
+[node name="Syn1Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "syn1"
+
+[node name="Title" parent="Scroll/Rows/Syn1Row"]
+text = "Combo Theory"
+
+[node name="Description" parent="Scroll/Rows/Syn1Row"]
+text = "Wake up 1 synergy"
+
+[node name="Syn2Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "syn2"
+
+[node name="Title" parent="Scroll/Rows/Syn2Row"]
+text = "Mad Scientist"
+
+[node name="Description" parent="Scroll/Rows/Syn2Row"]
+text = "Wake up 7 different synergies"
+
+[node name="Syn3Row" parent="Scroll/Rows" instance=ExtResource("2")]
+layout_mode = 2
+achievement_id = "syn3"
+
+[node name="Title" parent="Scroll/Rows/Syn3Row"]
+text = "Grand Design"
+
+[node name="Description" parent="Scroll/Rows/Syn3Row"]
+text = "Wake up all 14 synergies"
+
 [node name="Run1Row" parent="Scroll/Rows" instance=ExtResource("2")]
 layout_mode = 2
 achievement_id = "run1"

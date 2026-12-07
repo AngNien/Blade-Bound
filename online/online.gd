@@ -204,6 +204,29 @@ func friends_ranking(mode_id: String, day: String) -> Dictionary:
 	return {"error": "", "rows": rows}
 
 
+## Finds the friend to chase after a run that scored [param score] in [param mode_id] (on the date [param day] for the daily board). Returns an empty [Dictionary] when signed out, offline or without friends with a score. Otherwise [code]{"name", "score", "gap"}[/code] for the friend with the lowest score above yours, or [code]{"beat_all": true, "name", "score"}[/code] with your best friend's score when you are ahead of everyone.
+func rival(mode_id: String, day: String, score: int) -> Dictionary:
+	if not is_signed_in() or not BOARDS.has(mode_id):
+		return {}
+	var ranking: Dictionary = await friends_ranking(mode_id, day)
+	if ranking["error"] != "":
+		return {}
+	var target := {}
+	var top := {}
+	for row in ranking["rows"]:
+		if row["mine"] or row["score"] < 0:
+			continue
+		if top.is_empty() or row["score"] > top["score"]:
+			top = row
+		if row["score"] > score and (target.is_empty() or row["score"] < target["score"]):
+			target = row
+	if not target.is_empty():
+		return {"name": target["name"], "score": target["score"], "gap": target["score"] - score}
+	if not top.is_empty():
+		return {"beat_all": true, "name": top["name"], "score": top["score"]}
+	return {}
+
+
 # ---------------------------------------------------------------- friends
 
 ## Builds a person dictionary (name, alias id, player id and subscription id) from a Talo [param subscription] and the other player's [param alias].

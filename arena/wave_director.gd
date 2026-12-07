@@ -127,6 +127,8 @@ func update_waves(dt: float) -> void:
 		Run.banner_time = 3.0
 
 	var count := mini(3 + wave * 3 / 4, max_per_wave)
+	if Run.mode.has_mod("swarm"):
+		count = ceili(count * 1.5)
 	var limited := 0
 	for i in count:
 		var pick: Dictionary = info[0]
@@ -145,14 +147,19 @@ func update_waves(dt: float) -> void:
 		queue(pick["scene"], delay)
 
 
+## Returns how many waves pass between bosses: [member boss_every], or 10 with the Boss Rush curse.
+func boss_gap() -> int:
+	return 10 if Run.mode.has_mod("bossrush") else boss_every
+
+
 ## Returns [code]true[/code] if [param wave] is a boss wave.
 func is_boss_wave(wave: int) -> bool:
-	return wave >= first_boss_wave and (wave - first_boss_wave) % boss_every == 0
+	return wave >= first_boss_wave and (wave - first_boss_wave) % boss_gap() == 0
 
 
 ## Returns the boss index at [param wave]: 0 for the first boss, 1 for the second, and so on.
 func _boss_number(wave: int) -> int:
-	return maxi((wave - first_boss_wave) / boss_every, 0)
+	return maxi((wave - first_boss_wave) / boss_gap(), 0)
 
 
 ## Returns how many times the endless boss list has been completed by [param wave].
@@ -199,5 +206,7 @@ func queue(scene: PackedScene, delay: float, elite_chance := -1.0,
 		elite_chance = 0.0
 		if wave >= elite_from_wave:
 			elite_chance = minf(0.25, 0.05 + 0.004 * (wave - elite_from_wave))
+		if Run.mode.has_mod("elites"):
+			elite_chance = maxf(elite_chance, 0.3)
 	marker.elite = elite_roll < elite_chance
 	markers.append(marker)

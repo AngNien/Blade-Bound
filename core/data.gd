@@ -44,36 +44,146 @@ const BLADES := {
 const PERK_ORDER := ["shock", "edge", "swift", "bounce", "focus", "recover", "chain", "nova",
 	"clone", "orbit", "frost", "aegis", "flow", "greed", "scholar",
 	"momentum", "critical", "longshot", "ward", "ghost", "meteor", "echo", "siphon", "venom",
-	"volatile", "barrier"]
-## Every perk by id: its [code]name[/code] and [code]desc[/code]. Each perk can be taken up to [constant MAX_PERK] times in a run.
+	"volatile", "barrier", "magnet", "static", "shards", "boomerang", "chrono"]
+## Every perk by id: its [code]name[/code], [code]desc[/code] and [code]tag[/code] (the family it belongs to, shown on its card). Each perk can be taken up to [constant MAX_PERK] times in a run.
+## Nothing here raises damage or lowers damage taken: almost everything dies in one hit and you have one health, so every perk changes how you play instead.
 const PERKS := {
-	"shock": {"name": "BLINK STRIKE", "desc": "Landing shockwave grows a little"},
-	"edge": {"name": "WIDE EDGE", "desc": "Blade cuts slightly wider"},
-	"swift": {"name": "SWIFT STEEL", "desc": "A bit more blade speed and range"},
-	"bounce": {"name": "RICOCHET", "desc": "+1 bounce at levels 1, 4, 7, 10. Range up"},
-	"focus": {"name": "TIME DILATION", "desc": "Slow motion lasts 8% longer"},
-	"recover": {"name": "QUICK RECOVERY", "desc": "Shorter recharge after a miss"},
-	"chain": {"name": "ARC LIGHTNING", "desc": "+5% chance for kills to zap"},
-	"nova": {"name": "BLADE NOVA", "desc": "Every few kills, burst around you"},
-	"clone": {"name": "SHADOW CLONE", "desc": "Leave a small bomb when you blink"},
-	"orbit": {"name": "ORBIT DAGGERS", "desc": "Daggers circle you. More at 5 and 9"},
-	"frost": {"name": "FROST STEP", "desc": "Landing slows nearby enemies"},
-	"aegis": {"name": "VAMPIRIC EDGE", "desc": "Kills build a shield. Faster each level"},
-	"flow": {"name": "FLOW STATE", "desc": "Combo lasts longer"},
-	"greed": {"name": "GREED", "desc": "+6% gold this run"},
-	"scholar": {"name": "SCHOLAR", "desc": "+5% XP this run"},
-	"momentum": {"name": "MOMENTUM", "desc": "Combo adds blade speed and range"},
-	"critical": {"name": "DEEP CUT", "desc": "Wounded tough foes soon lose 1 more health. Faster each level"},
-	"longshot": {"name": "LONG SHOT", "desc": "Long blinks make a bigger shockwave"},
-	"ward": {"name": "WARDING PULSE", "desc": "Landing erases shots further away"},
-	"ghost": {"name": "GHOST STEP", "desc": "Longer invincibility after a hit"},
-	"meteor": {"name": "FALLING STARS", "desc": "A star strikes a foe now and then"},
-	"echo": {"name": "ECHO STRIKE", "desc": "+5% chance to repeat the shockwave"},
-	"siphon": {"name": "SOUL SIPHON", "desc": "Kills restore more focus"},
-	"venom": {"name": "VENOM WAKE", "desc": "Your path leaves poison, longer per level"},
-	"volatile": {"name": "VOLATILE SOULS", "desc": "+3% chance for kills to explode"},
-	"barrier": {"name": "AUTO BARRIER", "desc": "Restores one shield over time"},
+	"shock": {"name": "BLINK STRIKE", "tag": "SHOCK", "desc": "Your landing shockwave grows"},
+	"edge": {"name": "WIDE EDGE", "tag": "BLADE", "desc": "Your blade cuts a wider path"},
+	"swift": {"name": "SWIFT STEEL", "tag": "BLADE", "desc": "Your blade flies faster and further"},
+	"bounce": {"name": "RICOCHET", "tag": "BLADE", "desc": "+1 wall bounce at levels 1, 4, 7, 10. Range up"},
+	"focus": {"name": "TIME DILATION", "tag": "TIME", "desc": "Slow motion lasts 8% longer"},
+	"recover": {"name": "QUICK RECOVERY", "tag": "TIME", "desc": "Shorter recharge after a miss"},
+	"chain": {"name": "ARC LIGHTNING", "tag": "STORM", "desc": "+5% chance for kills to zap a nearby foe"},
+	"nova": {"name": "BLADE NOVA", "tag": "SHOCK", "desc": "Every few kills, a burst around you"},
+	"clone": {"name": "SHADOW CLONE", "tag": "BLAST", "desc": "Leave a bomb where you blinked from"},
+	"orbit": {"name": "ORBIT DAGGERS", "tag": "SPIRIT", "desc": "Daggers circle you. More at 5 and 9"},
+	"frost": {"name": "FROST STEP", "tag": "FROST", "desc": "Landing slows nearby enemies"},
+	"aegis": {"name": "VAMPIRIC EDGE", "tag": "GUARD", "desc": "Kills build a shield. Faster each level"},
+	"flow": {"name": "FLOW STATE", "tag": "FLOW", "desc": "Your combo lasts longer"},
+	"greed": {"name": "GREED", "tag": "FORTUNE", "desc": "+6% gold this run"},
+	"scholar": {"name": "SCHOLAR", "tag": "FORTUNE", "desc": "+5% XP this run"},
+	"momentum": {"name": "MOMENTUM", "tag": "FLOW", "desc": "Your combo adds blade speed and range"},
+	"critical": {"name": "HUNTER'S MARK", "tag": "HUNT", "desc": "Marks a foe. Killing it refunds your throw, refills focus and pays gold"},
+	"longshot": {"name": "LONG SHOT", "tag": "SHOCK", "desc": "Long blinks make a bigger shockwave"},
+	"ward": {"name": "WARDING PULSE", "tag": "GUARD", "desc": "Landing erases enemy shots further away"},
+	"ghost": {"name": "PHASE STEP", "tag": "SPIRIT", "desc": "+8% chance to slip through a shield or interceptor. Not bosses"},
+	"meteor": {"name": "FALLING STARS", "tag": "STORM", "desc": "A star strikes a foe now and then"},
+	"echo": {"name": "ECHO STRIKE", "tag": "SHOCK", "desc": "+5% chance to repeat the shockwave"},
+	"siphon": {"name": "SOUL SIPHON", "tag": "TIME", "desc": "Kills restore more focus"},
+	"venom": {"name": "VENOM WAKE", "tag": "VENOM", "desc": "Your path leaves poison, longer per level"},
+	"volatile": {"name": "VOLATILE SOULS", "tag": "BLAST", "desc": "+3% chance for kills to explode"},
+	"barrier": {"name": "AUTO BARRIER", "tag": "GUARD", "desc": "Restores one shield over time"},
+	"magnet": {"name": "GRAVITY WELL", "tag": "VOID", "desc": "Landing pulls nearby foes toward you"},
+	"static": {"name": "STATIC CHARGE", "tag": "STORM", "desc": "Landings build charge. When full, lightning hits 3 foes"},
+	"shards": {"name": "SPLIT SHOT", "tag": "BLADE", "desc": "Landing fires shards that cut weak foes. More every 2 levels"},
+	"boomerang": {"name": "RETURNING EDGE", "tag": "BLADE", "desc": "A ghost blade flies back along your path, cutting weak foes"},
+	"chrono": {"name": "STOPWATCH", "tag": "TIME", "desc": "Every few kills, enemies freeze for a moment"},
 }
+
+## Both perks of a synergy need at least this level for it to wake up.
+const SYNERGY_LEVEL := 4
+## Synergy ids in the order the codex lists them.
+const SYNERGY_ORDER := ["thunder_echo", "black_ice", "blade_storm", "chain_reaction", "singularity",
+	"starfall", "perfect_flow", "bounty_hunter", "spectral", "last_stand", "return_sender",
+	"time_fracture", "supercell", "razor_bloom"]
+## Every synergy by id: its [code]name[/code], [code]desc[/code] and the two [code]perks[/code] that unlock it at [constant SYNERGY_LEVEL]. A synergy is an extra effect on top of both perks.
+const SYNERGIES := {
+	"thunder_echo": {"name": "THUNDER ECHO", "perks": ["chain", "echo"],
+		"desc": "Echoed shockwaves always zap 2 foes, and every zap jumps to a second foe"},
+	"black_ice": {"name": "BLACK ICE", "perks": ["venom", "frost"],
+		"desc": "Poison slows foes, and kills slowed foes even with 2 health"},
+	"blade_storm": {"name": "BLADE STORM", "perks": ["orbit", "momentum"],
+		"desc": "At 10+ combo, orbit daggers circle wider and come back 3 times faster"},
+	"chain_reaction": {"name": "CHAIN REACTION", "perks": ["clone", "volatile"],
+		"desc": "Foes killed by your bombs always explode"},
+	"singularity": {"name": "SINGULARITY", "perks": ["magnet", "shock"],
+		"desc": "Gravity Well pulls twice as far and twice as hard, right into your shockwave"},
+	"starfall": {"name": "STARFALL", "perks": ["meteor", "nova"],
+		"desc": "Every Blade Nova also calls down 3 falling stars"},
+	"perfect_flow": {"name": "PERFECT FLOW", "perks": ["flow", "siphon"],
+		"desc": "At 10+ combo, aiming uses no focus at all"},
+	"bounty_hunter": {"name": "BOUNTY HUNTER", "perks": ["critical", "greed"],
+		"desc": "Marks come twice as fast and marked foes pay triple gold and XP"},
+	"spectral": {"name": "SPECTRAL RICOCHET", "perks": ["ghost", "bounce"],
+		"desc": "After a wall bounce, your blade always slips through the next shield"},
+	"last_stand": {"name": "LAST STAND", "perks": ["aegis", "barrier"],
+		"desc": "When a shield breaks, a huge blast goes off and time stops for a moment"},
+	"return_sender": {"name": "RETURN TO SENDER", "perks": ["boomerang", "ward"],
+		"desc": "The returning blade erases shots, and each one it erases zaps a foe"},
+	"time_fracture": {"name": "TIME FRACTURE", "perks": ["chrono", "focus"],
+		"desc": "Time stops last twice as long, and misses during one cost no recharge"},
+	"supercell": {"name": "SUPERCELL", "perks": ["static", "longshot"],
+		"desc": "Long blinks fully charge Static at once, and its lightning hits 5 foes"},
+	"razor_bloom": {"name": "RAZOR BLOOM", "perks": ["shards", "edge"],
+		"desc": "Twice as many shards, and they bounce off the walls"},
+}
+
+
+## Returns the ids of the synergies that use the perk [param perk_id].
+func synergies_of(perk_id: String) -> Array:
+	var result: Array = []
+	for id in SYNERGY_ORDER:
+		if SYNERGIES[id]["perks"].has(perk_id):
+			result.append(id)
+	return result
+
+
+## Returns the id of the other perk in synergy [param synergy_id], the one that is not [param perk_id].
+func partner_of(synergy_id: String, perk_id: String) -> String:
+	var pair: Array = SYNERGIES[synergy_id]["perks"]
+	return pair[1] if pair[0] == perk_id else pair[0]
+
+
+## Map ids. [code]grid[/code] is the plain arena; the others change how it plays.
+const MAP_ORDER := ["grid", "mirror", "pylons", "storm", "portals", "goldzone"]
+## Every arena map by id: its [code]name[/code], [code]desc[/code] and the [code]color[/code] the arena grid is tinted with.
+const MAPS := {
+	"grid": {"name": "NEON GRID", "desc": "The plain arena", "color": Color(1, 1, 1)},
+	"mirror": {"name": "MIRROR WALLS", "desc": "The walls give your blade +1 bounce", "color": Color(0.6, 1.6, 1.8)},
+	"pylons": {"name": "PYLON FIELD", "desc": "Pylons stop your blade and soak up shots", "color": Color(1.6, 1.2, 0.6)},
+	"storm": {"name": "THUNDERSTORM", "desc": "Lightning hits marked spots. It kills foes too", "color": Color(0.8, 1.0, 2.0)},
+	"portals": {"name": "RIFT GATES", "desc": "Land in a gate to warp out with a 2nd shockwave", "color": Color(1.6, 0.7, 1.9)},
+	"goldzone": {"name": "GOLD RUSH", "desc": "Kills in the gold ring pay double score and gold", "color": Color(1.9, 1.5, 0.5)},
+}
+
+## Skin ids in the order the shop lists them. [code]default[/code] uses the blade's own colour.
+const SKIN_ORDER := ["default", "crimson", "sakura", "toxic", "glacier", "void", "ghost", "solar", "obsidian", "prism"]
+## Every skin by id: its [code]name[/code], gold [code]cost[/code], [code]color[/code] for you, your trail and your blasts, and a [code]desc[/code]. A skin with [code]achievement[/code] must have that achievement unlocked first. [code]rainbow[/code] skins cycle through every colour. Skins are only for looks.
+const SKINS := {
+	"default": {"name": "BLADE COLOR", "cost": 0, "color": Color(0.2, 0.9, 1.0), "desc": "Takes the colour of your blade"},
+	"crimson": {"name": "CRIMSON RONIN", "cost": 800, "color": Color(1.0, 0.2, 0.25), "desc": "Red as a fresh cut"},
+	"sakura": {"name": "SAKURA", "cost": 1200, "color": Color(1.0, 0.6, 0.8), "desc": "Soft pink petals"},
+	"toxic": {"name": "TOXIC", "cost": 1200, "color": Color(0.6, 1.0, 0.1), "desc": "Glows like a warning sign"},
+	"glacier": {"name": "GLACIER", "cost": 1800, "color": Color(0.7, 0.9, 1.0), "desc": "Cold and clean"},
+	"void": {"name": "VOID WALKER", "cost": 2500, "color": Color(0.5, 0.2, 1.0), "desc": "A tear in the neon"},
+	"ghost": {"name": "GHOST", "cost": 3500, "color": Color(0.95, 0.95, 1.0), "desc": "Pale white light"},
+	"solar": {"name": "SOLAR KING", "cost": 0, "achievement": "wave5", "color": Color(1.0, 0.75, 0.1), "desc": "Earned by reaching wave 50"},
+	"obsidian": {"name": "OBSIDIAN", "cost": 0, "achievement": "boss3", "color": Color(0.35, 0.3, 0.45), "desc": "Earned by defeating 50 bosses"},
+	"prism": {"name": "PRISMATIC", "cost": 9000, "rainbow": true, "color": Color(1, 1, 1), "desc": "Every colour, all the time"},
+}
+
+## Curse ids in the order the curse screen lists them.
+const CURSE_ORDER := ["swarm", "haste", "elites", "drain", "heavy", "short", "bombs", "glass", "blind", "stingy", "bossrush"]
+## Every Endless curse by id: [code]name[/code], [code]desc[/code] and [code]heat[/code]. Each point of heat adds [constant CURSE_SCORE] to the final score and [constant CURSE_GOLD] to the gold.
+const CURSES := {
+	"swarm": {"name": "SWARM", "heat": 2, "desc": "50% more enemies in each wave"},
+	"haste": {"name": "HASTE", "heat": 2, "desc": "Enemies move and attack faster"},
+	"elites": {"name": "ELITES", "heat": 3, "desc": "30% of enemies have +1 health"},
+	"drain": {"name": "SHORT FOCUS", "heat": 1, "desc": "Slow motion runs out twice as fast"},
+	"heavy": {"name": "HEAVY BLADE", "heat": 1, "desc": "Missed throws take longer to recharge"},
+	"short": {"name": "SHORT ARM", "heat": 2, "desc": "Throws reach 25% less far"},
+	"bombs": {"name": "BOMBARDMENT", "heat": 2, "desc": "Bombs keep falling on you"},
+	"glass": {"name": "GLASS", "heat": 3, "desc": "1 health, no starting shields, no Phoenix"},
+	"blind": {"name": "BLIND AIM", "heat": 2, "desc": "The aim line only shows the first part of the throw"},
+	"stingy": {"name": "STINGY", "heat": 1, "desc": "One less power-up to choose from"},
+	"bossrush": {"name": "BOSS RUSH", "heat": 2, "desc": "A boss every 10 waves instead of 15"},
+}
+## Final score bonus for each point of curse heat.
+const CURSE_SCORE := 0.10
+## Gold bonus for each point of curse heat.
+const CURSE_GOLD := 0.15
+
 
 ## Permanent upgrade ids in the order they are listed.
 const UPGRADE_ORDER := ["focus", "slow", "vitality", "regen", "recharge", "speed", "reach",
@@ -145,6 +255,12 @@ const ACHIEVEMENTS := [
 	{"id": "maxed2", "name": "Perfectionist", "desc": "Max out 3 power-ups in one run", "stat": "best_maxed", "goal": 3, "gold": 700},
 	{"id": "gold1", "name": "Pocket Money", "desc": "Earn 1000 gold from runs", "stat": "gold_earned", "goal": 1000, "gold": 100},
 	{"id": "gold2", "name": "Treasure Hoarder", "desc": "Earn 20000 gold from runs", "stat": "gold_earned", "goal": 20000, "gold": 1000},
+	{"id": "heat1", "name": "Cursed", "desc": "Reach wave 15 with 3+ heat", "stat": "best_heat", "goal": 3, "gold": 300},
+	{"id": "heat2", "name": "Hexed", "desc": "Reach wave 15 with 8+ heat", "stat": "best_heat", "goal": 8, "gold": 1000},
+	{"id": "heat3", "name": "Doomed", "desc": "Reach wave 15 with 15+ heat", "stat": "best_heat", "goal": 15, "gold": 3000},
+	{"id": "syn1", "name": "Combo Theory", "desc": "Wake up 1 synergy", "stat": "synergies_found", "goal": 1, "gold": 150},
+	{"id": "syn2", "name": "Mad Scientist", "desc": "Wake up 7 different synergies", "stat": "synergies_found", "goal": 7, "gold": 800},
+	{"id": "syn3", "name": "Grand Design", "desc": "Wake up all 14 synergies", "stat": "synergies_found", "goal": 14, "gold": 3000},
 	{"id": "run1", "name": "Persistent", "desc": "Play 10 runs", "stat": "runs", "goal": 10, "gold": 100},
 	{"id": "run2", "name": "Never Give Up", "desc": "Play 100 runs", "stat": "runs", "goal": 100, "gold": 1000},
 ]

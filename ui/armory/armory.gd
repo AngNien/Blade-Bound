@@ -1,4 +1,4 @@
-## The armory screen, listing every blade as a card that can be bought or equipped.
+## The armory screen, listing every blade as a card that can be bought or equipped. Has a tab to the skin shop.
 extends Control
 
 ## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
@@ -21,6 +21,11 @@ func refresh(_game) -> void:
 ## Asks the game to buy or equip the blade with the given [param id].
 func _on_chosen(id: String) -> void:
 	command.emit("blade", id)
+
+
+## Switches to the skins tab.
+func _on_tab_pressed() -> void:
+	command.emit("go", "skins")
 
 
 ## Returns to the title screen.

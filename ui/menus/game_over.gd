@@ -6,6 +6,8 @@ signal command(action: String, arg: String)
 
 ## The screen the menu button leads to, chosen by the current mode.
 var menu_target := "title"
+## Counts rival requests, so a slow old answer can't replace a newer one.
+var rival_request := 0
 
 
 ## Fills in the title, score, stars, gold and XP lines from the current mode and [Run], then hides the buttons and makes the screen transparent so [method animate] can fade it in. The current mode supplies the text; see [code]results()[/code] in [code]modes/[/code].
@@ -37,6 +39,31 @@ func refresh(_game) -> void:
 	modulate.a = 0.0
 	$RetryButton.hide()
 	$MenuButton.hide()
+	_load_rival()
+
+
+## Shows the friend to beat next: the one with the lowest score above this run's. Shows nothing when signed out, offline, in a test run, in a mode without a leaderboard, or without friends.
+func _load_rival() -> void:
+	rival_request += 1
+	var number := rival_request
+	$Rival.text = ""
+	var entry: Dictionary = Run.mode.online_entry()
+	if Run.debug_run or entry.is_empty() or not Online.is_signed_in():
+		return
+	$Rival.text = "Checking your friends..."
+	$Rival.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	var day: String = str(entry["props"].get("day", ""))
+	var found: Dictionary = await Online.rival(entry["mode"], day, Run.score)
+	if number != rival_request or not is_inside_tree():
+		return
+	if found.is_empty():
+		$Rival.text = ""
+	elif found.get("beat_all", false):
+		$Rival.text = "YOU BEAT ALL YOUR FRIENDS!  (%s: %d)" % [found["name"], found["score"]]
+		$Rival.add_theme_color_override("font_color", Palette.GOLD)
+	else:
+		$Rival.text = "NEXT TO BEAT:  %s  %d   (%d to go)" % [found["name"], found["score"], found["gap"]]
+		$Rival.add_theme_color_override("font_color", Palette.PINK)
 
 
 ## Fades the screen in and shows the retry and menu buttons shortly after the run ended, based on [member Run.state_time].

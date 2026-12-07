@@ -61,7 +61,7 @@ static func aim_drag() -> Vector2:
 	return Vector2.from_angle(Run.aim_anchor + Run.aim_turned * Save.aim_rotation) * drag.length()
 
 
-## Builds the polyline the blade follows, starting at [param from] in direction [param dir] for a total length of [param dist], bouncing off the arena walls at most [param wall_bounces] times. Returns the list of [Vector2] points. The aim preview and the real throw share this, so the preview never lies.
+## Builds the polyline the blade follows, starting at [param from] in direction [param dir] for a total length of [param dist], bouncing off the arena walls at most [param wall_bounces] times and stopping in front of pylons. Returns the list of [Vector2] points. The aim preview and the real throw share this, so the preview never lies.
 static func build_path(from: Vector2, dir: Vector2, dist: float, wall_bounces: int) -> Array:
 	var box := Arena.RECT.grow(-Arena.PLAYER_R)
 	var points: Array = [from]
@@ -80,6 +80,11 @@ static func build_path(from: Vector2, dir: Vector2, dist: float, wall_bounces: i
 		elif d.y < -0.0001:
 			ty = (box.position.y - pos.y) / d.y
 		var wall := maxf(0.0, minf(tx, ty))
+		# Pylons (map modifier) stop the blade just before them.
+		var blocked: float = Field.map.blocked_at(pos, pos + d * minf(wall, left))
+		if blocked < INF:
+			points.append(pos + d * maxf(blocked - 1.0, 0.0))
+			break
 		if wall >= left:
 			points.append(pos + d * left)
 			break
@@ -106,12 +111,13 @@ static func throw(drag: Vector2) -> void:
 	Run.blade_dir = drag.normalized()
 	Field.blade.position = Field.player.position
 	Field.blade.rotation = Run.blade_dir.angle()
-	Field.blade.modulate = Color.WHITE.lerp(Stats.blade_color(), 0.35)
+	Field.blade.modulate = Color.WHITE.lerp(Stats.trail_color(), 0.35)
 	Field.blade.show()
 	Run.attack_id += 1
 	Run.throw_id = Run.attack_id
 	Run.throw_kills = 0
 	Run.phase_left = 2 if Stats.blade_id() == "phantom" else 0
+	Run.bounced_since_phase = false
 	Audio.play("throw", randf_range(0.92, 1.1))
 	if Stats.blade_id() == "twin":
 		for angle in [-0.32, 0.32]:
@@ -125,7 +131,7 @@ static func side_cut(dir: Vector2, reach: float) -> void:
 		return
 	var from: Vector2 = line[0]
 	var to: Vector2 = line[1]
-	Field.effects.slash(from, to, Stats.blade_color(), 6.0, 0.25)
+	Field.effects.slash(from, to, Stats.trail_color(), 6.0, 0.25)
 	for e in Field.enemies:
 		if e.dead or e.hit_id == Run.throw_id or e.blocks_attack(-dir.normalized()):
 			continue
@@ -154,11 +160,14 @@ static func update_blade(dt: float) -> void:
 			Run.path_index += 1
 			if Run.path_index >= Run.path.size():
 				land(to)
+			else:
+				# Every point between the first and the last is a wall bounce.
+				Run.bounced_since_phase = true
 
 
 ## Cuts everything between [param from] and [param to]: leaves poison trails, checks guard interceptions, damages enemies in order of distance (handling shield blocks and phasing) and destroys bullets. Returns [code]true[/code] if something stopped the blade, in which case it has already landed.
 static func sweep_blade(from: Vector2, to: Vector2) -> bool:
-	Field.effects.slash(from, to, Stats.blade_color(), 9.0, 0.22)
+	Field.effects.slash(from, to, Stats.trail_color(), 9.0, 0.22)
 	if Stats.blade_id() == "viper" or Run.perk("venom") > 0:
 		var trail = Field.TrailScene.instantiate()
 		Field.trail_layer.add_child(trail)
@@ -171,6 +180,9 @@ static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 	for guard in Field.enemies:
 		if not guard.dead:
 			var caught = guard.intercept(from, to)
+			if caught != null and _phases(guard):
+				Field.effects.text(guard.position + Vector2(0, -50), "PHASED", Palette.VIOLET, 24)
+				caught = null
 			if caught != null:
 				var point: Vector2 = caught
 				Field.effects.slash(guard.position, point, Color.WHITE, 6.0, 0.3)
@@ -191,6 +203,8 @@ static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 		if target.blocks_attack(-Run.blade_dir):
 			if Run.phase_left > 0 and not target.only_blade():
 				Run.phase_left -= 1
+			elif _phases(target):
+				Field.effects.text(target.position + Vector2(0, -50), "PHASED", Palette.VIOLET, 24)
 			else:
 				var stop: Vector2 = Arena.inside(target.position - Run.blade_dir * (target.radius + Arena.PLAYER_R + 14.0))
 				Audio.play("block")
@@ -207,6 +221,16 @@ static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
+## Phase Step: returns [code]true[/code] if the blade slips through the shield or interception of [param e]. Never works on bosses. With Spectral Ricochet the first shield after a wall bounce always lets it through.
+static func _phases(e) -> bool:
+	if Run.perk("ghost") == 0 or e.is_boss:
+		return false
+	if Run.bounced_since_phase and Run.synergy("spectral"):
+		Run.bounced_since_phase = false
+		return true
+	return randf() < Stats.phase_chance()
+
+
 ## Ends the flight: teleports the player to [param at], creates the landing shockwave and blade-specific and perk-specific area effects, then sets the recharge and invincibility depending on whether the throw hit anything, and awards multi-kill bonuses.
 static func land(at: Vector2) -> void:
 	Run.flying = false
@@ -214,21 +238,33 @@ static func land(at: Vector2) -> void:
 	var origin: Vector2 = Field.player.position
 	Field.player.position = at
 	Field.effects.slash(origin, at, Color.WHITE, 3.0, 0.14)
-	Field.effects.burst(origin, Stats.blade_color(), 8, 150.0)
-	Field.effects.burst(at, Stats.blade_color(), 14, 300.0)
+	Field.effects.burst(origin, Stats.trail_color(), 8, 150.0)
+	Field.effects.burst(at, Stats.trail_color(), 14, 300.0)
 	Audio.play("land", randf_range(0.9, 1.15))
 	Run.shake = maxf(Run.shake, 4.0)
 
 	var radius := Stats.shock_radius()
-	if origin.distance_to(at) > 450.0:
+	var long_blink: bool = origin.distance_to(at) > 450.0
+	if long_blink:
 		radius *= 1.0 + 0.08 * Run.perk("longshot")
+	if Run.perk("magnet") > 0:
+		_pull(at)
 	if Stats.blade_id() == "gravity":
 		for e in Field.enemies:
 			if not e.dead and e.pushable and e.position.distance_to(at) < 230.0:
 				e.position = e.position.move_toward(at, 100.0)
 		Field.effects.ring(at, 230.0, Stats.blade_color(), 0.35)
 	Combat.strike(at, radius, Run.throw_id, true)
-	Field.effects.ring(at, radius, Stats.blade_color(), 0.25)
+	Field.effects.ring(at, radius, Stats.trail_color(), 0.25)
+	var exit = Field.map.portal_exit(at)
+	if exit != null:
+		# Warp: the shockwave goes off at both ends.
+		Field.effects.slash(at, exit, Palette.VIOLET, 4.0, 0.2)
+		at = exit
+		Field.player.position = at
+		Field.effects.ring(at, radius + 30.0, Palette.VIOLET, 0.3)
+		Audio.play("land", 0.7)
+		Combat.strike(at, radius + 30.0, Run.throw_id, true)
 	Run.landings += 1
 	if Stats.blade_id() == "detonator" and Run.landings % 3 == 0:
 		Field.effects.ring(at, 180.0, Palette.ORANGE, 0.4)
@@ -250,6 +286,16 @@ static func land(at: Vector2) -> void:
 				shot.dead = true
 	if randf() < 0.05 * Run.perk("echo"):
 		Field.add_bomb(at, 0.35, radius, true)
+		if Run.synergy("thunder_echo"):
+			Combat.zap(at)
+			Combat.zap(at)
+	if Run.perk("shards") > 0:
+		_shards(at)
+	if Run.perk("boomerang") > 0:
+		_return_blade(at)
+	if Run.perk("static") > 0:
+		Combat.add_static(1.0 if long_blink and Run.synergy("supercell") else 0.12 + 0.02 * Run.perk("static"))
+		Combat.release_static(at)
 
 	if Stats.blade_id() == "sunburst":
 		var flare := radius + 150.0
@@ -273,8 +319,12 @@ static func land(at: Vector2) -> void:
 		Run.boss_dodges = 0
 		Run.cooldown = Tuning.throw_cooldown
 		if Run.throw_kills > 0:
-			Run.iframes = maxf(Run.iframes, Tuning.iframe_kill + 0.025 * Run.perk("ghost"))
+			Run.iframes = maxf(Run.iframes, Tuning.iframe_kill)
 		Run.stat_max("best_multi", Run.throw_kills)
+	elif Run.time_stop > 0.0 and Run.synergy("time_fracture"):
+		# Time Fracture: a miss while time is stopped is free.
+		Run.cooldown = Tuning.throw_cooldown
+		Run.iframes = maxf(Run.iframes, Tuning.iframe_miss)
 	elif Field.boss_alive() and Run.boss_dodges < Tuning.boss_free_dodges:
 		# A free dodge: short recharge, not counted as a miss. After these,
 		# the normal miss rules below apply until you hit something.
@@ -300,3 +350,89 @@ static func land(at: Vector2) -> void:
 		Run.gain_gold(float(Run.throw_kills))
 		Field.effects.text(at + Vector2(0, -70), "%s  +%d" % [title, bonus], Palette.GOLD, 40)
 		Audio.play("level", 1.0 + 0.12 * Run.throw_kills)
+
+
+## Gravity Well: pulls the pushable foes within [method Stats.pull_radius] of [param at] toward it, before the shockwave goes off. Bosses are too heavy.
+static func _pull(at: Vector2) -> void:
+	var reach: float = Stats.pull_radius()
+	var strength: float = (55.0 + 9.0 * Run.perk("magnet")) * (2.0 if Run.synergy("singularity") else 1.0)
+	for e in Field.enemies:
+		if e.dead or e.is_boss or not e.pushable:
+			continue
+		var gap: float = e.position.distance_to(at)
+		if gap < reach:
+			e.position = e.position.move_toward(at, minf(strength, maxf(gap - 8.0, 0.0)))
+	Field.effects.ring(at, reach, Palette.VIOLET, 0.3)
+
+
+## Split Shot: fires [method Stats.shard_count] shards from [param at] in even directions. Each is an instant straight cut that kills weak foes; Razor Bloom lets them bounce off a wall once. Shields stop them.
+static func _shards(at: Vector2) -> void:
+	var count: int = Stats.shard_count()
+	var offset := randf() * TAU
+	var bounces := 1 if Run.synergy("razor_bloom") else 0
+	for i in count:
+		var dir := Vector2.from_angle(offset + TAU * i / count)
+		var line := build_path(at, dir, 260.0 + 10.0 * Run.perk("shards"), bounces)
+		for k in range(1, line.size()):
+			var from: Vector2 = line[k - 1]
+			var to: Vector2 = line[k]
+			Field.effects.slash(from, to, Stats.trail_color(), 4.0, 0.2)
+			for e in Field.enemies:
+				if e.dead or e.hit_id == Run.throw_id or e.hp > 1 or e.only_blade():
+					continue
+				if e.blocks_attack(-(to - from).normalized()):
+					continue
+				var near := Geometry2D.get_closest_point_to_segment(e.position, from, to)
+				if near.distance_to(e.position) <= e.radius + 8.0:
+					Combat.damage(e, Run.throw_id)
+
+
+## Returning Edge: a ghost blade flies back from [param at] along the path just thrown, cutting weak foes it passes. Its kills don't save a miss. With Return to Sender it also erases shots, and each one zaps a foe (up to 4).
+static func _return_blade(at: Vector2) -> void:
+	var points: Array = [at]
+	for i in range(mini(Run.path_index, Run.path.size()) - 1, -1, -1):
+		points.append(Run.path[i])
+	Run.attack_id += 1
+	var id := Run.attack_id
+	var reach: float = Stats.blade_width() * 0.6 + 3.0 * Run.perk("boomerang")
+	var sender: bool = Run.synergy("return_sender")
+	var zaps := 0
+	for k in range(1, points.size()):
+		var from: Vector2 = points[k - 1]
+		var to: Vector2 = points[k]
+		Field.effects.slash(from, to, Color(1, 1, 1, 0.5), 5.0, 0.3)
+		for e in Field.enemies:
+			if e.dead or e.hit_id == id or e.hp > 1 or e.only_blade():
+				continue
+			var near := Geometry2D.get_closest_point_to_segment(e.position, from, to)
+			if near.distance_to(e.position) <= e.radius + reach:
+				Combat.damage(e, id)
+		if sender:
+			for shot in Field.bullets:
+				if shot.dead:
+					continue
+				var close := Geometry2D.get_closest_point_to_segment(shot.position, from, to)
+				if shot.position.distance_to(close) <= reach + 10.0:
+					shot.dead = true
+					if zaps < 4:
+						zaps += 1
+						Combat.zap(shot.position)
+
+
+## Blind Aim curse: returns the first [param fraction] (0.0 to 1.0) of the polyline [param points], measured by length.
+static func cut_path(points: Array, fraction: float) -> Array:
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += (points[i] as Vector2).distance_to(points[i - 1])
+	var left := total * fraction
+	var result: Array = [points[0]] if not points.is_empty() else []
+	for i in range(1, points.size()):
+		var from: Vector2 = points[i - 1]
+		var to: Vector2 = points[i]
+		var step := from.distance_to(to)
+		if step >= left:
+			result.append(from.move_toward(to, left))
+			break
+		left -= step
+		result.append(to)
+	return result
