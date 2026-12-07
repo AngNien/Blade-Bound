@@ -60,7 +60,7 @@ func _init(day: String = "") -> void:
 	blade = Data.BLADE_ORDER[rng.randi() % Data.BLADE_ORDER.size()]
 	rules = [_pick(rng, HARD_RULES.keys()), _pick(rng, HELP_RULES.keys())]
 	map = _pick(_rng("map"), Data.MAP_ORDER.filter(func(id): return id != "grid"))
-	var pool: Array = Data.PERK_ORDER.duplicate()
+	var pool: Array = Data.LEGACY_ORDER.duplicate()
 	_seeded_shuffle(rng, pool)
 	start_perks = pool.slice(0, 3)
 
@@ -122,10 +122,9 @@ func setup() -> void:
 		boss_order.push_front(early[0])
 
 
-## Shuffles the power-up [param pool] with a seed from the date and player level, so the same day and level always offer the same order.
-func shuffle_pool(pool: Array) -> void:
-	var rng := _rng("perks|%d|%d" % [Run.level, Run.pending_levels])
-	_seeded_shuffle(rng, pool)
+## Returns a random number generator seeded from the date, the player level and the perks taken, so the same day and choices always offer the same perks.
+func choice_rng() -> RandomNumberGenerator:
+	return _rng("perks|%d|%d|%d|%d" % [Run.level, Run.pending_levels, Run.perks.size(), Run.fusions.size()])
 
 
 ## Drops a bomb on the player every [constant BOMB_EVERY] seconds while the [code]bombs[/code] rule is active and enemies are present. [param dt] is the game-time delta.

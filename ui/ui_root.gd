@@ -10,7 +10,7 @@ signal command(action: String, arg: String)
 	"perk": $PerkScreen, "pause": $PauseMenu, "over": $GameOver,
 	"modes": $ModeSelect, "brief": $ModeBrief, "story": $StoryMap, "dialog": $StoryDialog,
 	"account": $Account, "leaderboard": $Leaderboard, "friends": $Friends,
-	"more": $More, "credits": $Credits, "perks": $PerkCodex, "curses": $Curses, "skins": $Skins}
+	"more": $More, "credits": $Credits, "perks": $PerkCodex, "fuse": $FuseScreen, "curses": $Curses, "skins": $Skins}
 
 
 ## Connects the [signal command] signal of every child that has one to [method _forward].
@@ -30,14 +30,14 @@ func _forward(action: String, arg: String) -> void:
 	command.emit(action, arg)
 
 
-## Shows only the screen that matches [member Run.state] and refreshes it with [param game]; hides the others. Also shows the HUD during play, perk choice and pause. Whatever is left visible in the editor, this sets it correctly at runtime.
+## Shows only the screen that matches [member Run.state] and refreshes it with [param game]; hides the others. Also shows the HUD during play, perk choice, fusion and pause. Whatever is left visible in the editor, this sets it correctly at runtime.
 func show_state(game) -> void:
 	for key in screens:
 		var screen: Control = screens[key]
 		screen.visible = key == Run.state
 		if screen.visible:
 			screen.refresh(game)
-	$HUD.visible = Run.state in ["play", "perk", "pause"]
+	$HUD.visible = Run.state in ["play", "perk", "pause", "fuse"]
 
 
 ## Called every frame. Updates the screen flash, the FPS label, the HUD, the boss warning and, on the game over screen, its fade-in animation.

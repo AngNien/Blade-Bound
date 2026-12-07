@@ -32,7 +32,10 @@ static func damage(e, id: int, friendly_blast := false) -> void:
 		Audio.play("block", 0.6)
 		if id == Run.throw_id:
 			Run.throw_kills += 1  # damaging a tough enemy counts as a hit
+		e.was_tough = true
 		e.on_damaged()
+		if e.is_boss:
+			Procs.fire("boss_hit", e.position)
 		return
 
 	e.dead = true
@@ -66,7 +69,7 @@ static func damage(e, id: int, friendly_blast := false) -> void:
 	Run.mode.on_kill(e)
 	if Stats.blade_id() == "storm" and id == Run.throw_id and randf() < 0.5:
 		zap(e.position)
-	if randf() < 0.03 * Run.perk("volatile") or (friendly_blast and Run.synergy("chain_reaction")):
+	if randf() < 0.03 * Run.perk("volatile") or (friendly_blast and Run.fused("chain_reaction")):
 		Field.add_bomb(e.position, 0.25, 60.0 + 3.0 * Run.perk("volatile"), true)
 	Run.hitstop = maxf(Run.hitstop, 0.035)
 	Run.shake = maxf(Run.shake, 7.0)
@@ -109,9 +112,28 @@ static func damage(e, id: int, friendly_blast := false) -> void:
 			var reach := 150.0 + 8.0 * Run.perk("nova")
 			Field.effects.ring(Field.player.position, reach, Palette.VIOLET, 0.4)
 			strike(Field.player.position, reach, Run.attack_id, false)
-			if Run.synergy("starfall"):
+			if Run.fused("starfall"):
 				for i in 3:
 					Battle.falling_star()
+	_kill_procs(e, id)
+
+
+## Fires the proc triggers of a kill of [param e] by the attack [param id]: kill, first kill of a throw, boss or tough foe, every 10 combo and clearing the arena.
+static func _kill_procs(e, id: int) -> void:
+	var at: Vector2 = e.position
+	if id == Run.throw_id and Run.throw_kills == 1:
+		Procs.fire("first", at)
+	Procs.fire("kill", at)
+	if e.is_boss:
+		Procs.fire("boss_hit", at)
+	elif e.was_tough or e.max_hp >= 2:
+		Procs.fire("elite", at)
+	if Run.combo > 0 and Run.combo % 10 == 0:
+		Procs.fire("combo10", at)
+	for other in Field.enemies:
+		if not other.dead:
+			return
+	Procs.fire("clear", Field.player.position)
 
 
 ## Circular attack at [param at] with the given [param radius]: the landing shockwave and explosions. Damages each enemy in range once per [param id] and erases bullets inside the circle. If [param respect_shields] is [code]true[/code], enemies whose shield blocks the direction of the blast are spared. [param friendly_blast] marks the blast of one of your bombs.
@@ -131,7 +153,7 @@ static func strike(at: Vector2, radius: float, id: int, respect_shields: bool, f
 
 ## Hunter's Mark: the marked foe [param e] died. Refunds the throw, refills focus and pays gold (triple gold and some XP with Bounty Hunter), then waits before marking the next foe.
 static func _claim_mark(e) -> void:
-	var hunter: bool = Run.synergy("bounty_hunter")
+	var hunter: bool = Run.fused("bounty_hunter")
 	Run.mark_target = null
 	Run.mark_timer = (9.0 - 0.5 * Run.perk("critical")) * (0.5 if hunter else 1.0)
 	Run.cooldown = 0.0
@@ -184,7 +206,7 @@ static func release_static(at: Vector2) -> void:
 		if not e.dead and not e.only_blade():
 			targets.append(e)
 	targets.sort_custom(func(a, b): return a.position.distance_to(at) < b.position.distance_to(at))
-	var count := 5 if Run.synergy("supercell") else 3
+	var count := 5 if Run.fused("supercell") else 3
 	for e in targets.slice(0, count):
 		Field.effects.slash(e.position + Vector2(-40, -320), e.position, Palette.CYAN, 7.0, 0.3)
 		Field.effects.ring(e.position, 46.0, Palette.CYAN, 0.25)
@@ -206,7 +228,7 @@ static func stop_time(seconds: float) -> void:
 ## Lightning arc: damages the nearest living non-blade-only enemy within 260 px of [param from], if any, and draws a slash effect to it. With Thunder Echo the arc jumps on to one more foe; [param jumps] is how many jumps are left.
 static func zap(from: Vector2, jumps := -1) -> void:
 	if jumps < 0:
-		jumps = 1 if Run.synergy("thunder_echo") else 0
+		jumps = 1 if Run.fused("thunder_echo") else 0
 	var target = null
 	var closest := 260.0
 	for e in Field.enemies:
@@ -230,8 +252,9 @@ static func hurt() -> void:
 		var lost := "SHIELD BROKEN"
 		if Run.shields > 0:
 			Run.shields -= 1
-			if Run.synergy("last_stand"):
+			if Run.fused("last_stand"):
 				_last_stand()
+			Procs.fire("shield", Field.player.position)
 		else:
 			Run.hp -= 1
 			lost = "-1 HEALTH"

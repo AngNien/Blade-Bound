@@ -1,13 +1,19 @@
-## The pause menu shown during a run, with resume, settings and end run.
+## The pause menu shown during a run, with resume, perks and fusions, settings and end run.
 extends Control
 
 ## Emitted when a button is pressed. [param action] is the command name and [param arg] its argument, both handled by the game.
 signal command(action: String, arg: String)
 
 
-## Does nothing; the menu is static.
+## Shows how many fusions are ready on the PERKS & FUSIONS button. The game argument is unused.
 func refresh(_game) -> void:
-	pass
+	var ready: int = Run.open_fusions().size()
+	$FusionsButton.text = "PERKS & FUSIONS" + ("  (%d)" % ready if ready > 0 else "")
+
+
+## Opens the fusion screen, which also lists your perks.
+func _on_fusions_pressed() -> void:
+	command.emit("go", "fuse")
 
 
 ## Resumes the run.

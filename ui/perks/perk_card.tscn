@@ -26,6 +26,15 @@ texture = ExtResource("icon")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="TriggerBadge" type="TextureRect" parent="."]
+offset_left = 78.0
+offset_top = 84.0
+offset_right = 118.0
+offset_bottom = 124.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Title" type="Label" parent="."]
 offset_left = 128.0
 offset_top = 10.0
@@ -71,13 +80,13 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
 
-[node name="Synergy" type="Label" parent="."]
+[node name="Fusion" type="Label" parent="."]
 offset_left = 300.0
 offset_top = 112.0
 offset_right = 590.0
 offset_bottom = 160.0
 mouse_filter = 2
-text = "PAIRS: ECHO STRIKE"
+text = "FUSES: ECHO STRIKE"
 horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3

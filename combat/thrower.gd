@@ -11,6 +11,9 @@ static func press(at: Vector2) -> void:
 		Field.effects.text(Field.player.position + Vector2(0, -40), "RECALL", Palette.CYAN, 22)
 		return
 	Run.aiming = true
+	if not Run.aim_fired:
+		Run.aim_fired = true
+		Procs.fire("aim", Field.player.position)
 	Run.aim_start = at
 	Run.aim_now = at
 	Run.aim_locked = false
@@ -118,7 +121,9 @@ static func throw(drag: Vector2) -> void:
 	Run.throw_kills = 0
 	Run.phase_left = 2 if Stats.blade_id() == "phantom" else 0
 	Run.bounced_since_phase = false
+	Run.aim_fired = false
 	Audio.play("throw", randf_range(0.92, 1.1))
+	Procs.fire("throw", Field.player.position)
 	if Stats.blade_id() == "twin":
 		for angle in [-0.32, 0.32]:
 			side_cut(drag.rotated(angle), Stats.range_for(drag) * 0.7)
@@ -163,6 +168,7 @@ static func update_blade(dt: float) -> void:
 			else:
 				# Every point between the first and the last is a wall bounce.
 				Run.bounced_since_phase = true
+				Procs.fire("bounce", to)
 
 
 ## Cuts everything between [param from] and [param to]: leaves poison trails, checks guard interceptions, damages enemies in order of distance (handling shield blocks and phasing) and destroys bullets. Returns [code]true[/code] if something stopped the blade, in which case it has already landed.
@@ -223,9 +229,14 @@ static func sweep_blade(from: Vector2, to: Vector2) -> bool:
 
 ## Phase Step: returns [code]true[/code] if the blade slips through the shield or interception of [param e]. Never works on bosses. With Spectral Ricochet the first shield after a wall bounce always lets it through.
 static func _phases(e) -> bool:
-	if Run.perk("ghost") == 0 or e.is_boss:
+	if e.is_boss:
 		return false
-	if Run.bounced_since_phase and Run.synergy("spectral"):
+	if Run.phase_bank > 0:
+		Run.phase_bank -= 1
+		return true
+	if Run.perk("ghost") == 0:
+		return false
+	if Run.bounced_since_phase and Run.fused("spectral"):
 		Run.bounced_since_phase = false
 		return true
 	return randf() < Stats.phase_chance()
@@ -286,7 +297,7 @@ static func land(at: Vector2) -> void:
 				shot.dead = true
 	if randf() < 0.05 * Run.perk("echo"):
 		Field.add_bomb(at, 0.35, radius, true)
-		if Run.synergy("thunder_echo"):
+		if Run.fused("thunder_echo"):
 			Combat.zap(at)
 			Combat.zap(at)
 	if Run.perk("shards") > 0:
@@ -294,7 +305,7 @@ static func land(at: Vector2) -> void:
 	if Run.perk("boomerang") > 0:
 		_return_blade(at)
 	if Run.perk("static") > 0:
-		Combat.add_static(1.0 if long_blink and Run.synergy("supercell") else 0.12 + 0.02 * Run.perk("static"))
+		Combat.add_static(1.0 if long_blink and Run.fused("supercell") else 0.12 + 0.02 * Run.perk("static"))
 		Combat.release_static(at)
 
 	if Stats.blade_id() == "sunburst":
@@ -314,6 +325,7 @@ static func land(at: Vector2) -> void:
 		Field.add_bomb(origin, 0.5, 42.0 + 7.0 * Run.perk("clone"), true)
 
 	# A throw that hits nothing costs a long recharge and gives almost no safety.
+	var missed := false
 	if Run.throw_kills > 0 or (Field.enemies.is_empty() and Field.bombs.is_empty()):
 		Run.miss_streak = 0
 		Run.boss_dodges = 0
@@ -321,7 +333,7 @@ static func land(at: Vector2) -> void:
 		if Run.throw_kills > 0:
 			Run.iframes = maxf(Run.iframes, Tuning.iframe_kill)
 		Run.stat_max("best_multi", Run.throw_kills)
-	elif Run.time_stop > 0.0 and Run.synergy("time_fracture"):
+	elif Run.time_stop > 0.0 and Run.fused("time_fracture"):
 		# Time Fracture: a miss while time is stopped is free.
 		Run.cooldown = Tuning.throw_cooldown
 		Run.iframes = maxf(Run.iframes, Tuning.iframe_miss)
@@ -333,6 +345,7 @@ static func land(at: Vector2) -> void:
 		Run.cooldown = Tuning.boss_dodge_recharge * (1.8 if Run.mode.has_mod("heavy") else 1.0)
 		Run.iframes = maxf(Run.iframes, Tuning.iframe_miss)
 	else:
+		missed = true
 		Run.miss_streak += 1
 		Run.run_misses += 1
 		Run.cooldown = Stats.miss_time()
@@ -350,12 +363,32 @@ static func land(at: Vector2) -> void:
 		Run.gain_gold(float(Run.throw_kills))
 		Field.effects.text(at + Vector2(0, -70), "%s  +%d" % [title, bonus], Palette.GOLD, 40)
 		Audio.play("level", 1.0 + 0.12 * Run.throw_kills)
+	_land_procs(at, long_blink, missed)
+
+
+## Fires the proc triggers of a landing at [param at]: land, long blink, multi-kill, miss and graze (a living foe or shot close by).
+static func _land_procs(at: Vector2, long_blink: bool, missed: bool) -> void:
+	Procs.fire("land", at)
+	if long_blink:
+		Procs.fire("long", at)
+	if Run.throw_kills >= 2:
+		Procs.fire("multi", at)
+	if missed:
+		Procs.fire("miss", at)
+	for e in Field.enemies:
+		if not e.dead and e.position.distance_to(at) < e.radius + 90.0:
+			Procs.fire("graze", at)
+			return
+	for shot in Field.bullets:
+		if not shot.dead and shot.position.distance_to(at) < 80.0:
+			Procs.fire("graze", at)
+			return
 
 
 ## Gravity Well: pulls the pushable foes within [method Stats.pull_radius] of [param at] toward it, before the shockwave goes off. Bosses are too heavy.
 static func _pull(at: Vector2) -> void:
 	var reach: float = Stats.pull_radius()
-	var strength: float = (55.0 + 9.0 * Run.perk("magnet")) * (2.0 if Run.synergy("singularity") else 1.0)
+	var strength: float = (55.0 + 9.0 * Run.perk("magnet")) * (2.0 if Run.fused("singularity") else 1.0)
 	for e in Field.enemies:
 		if e.dead or e.is_boss or not e.pushable:
 			continue
@@ -369,7 +402,7 @@ static func _pull(at: Vector2) -> void:
 static func _shards(at: Vector2) -> void:
 	var count: int = Stats.shard_count()
 	var offset := randf() * TAU
-	var bounces := 1 if Run.synergy("razor_bloom") else 0
+	var bounces := 1 if Run.fused("razor_bloom") else 0
 	for i in count:
 		var dir := Vector2.from_angle(offset + TAU * i / count)
 		var line := build_path(at, dir, 260.0 + 10.0 * Run.perk("shards"), bounces)
@@ -395,7 +428,7 @@ static func _return_blade(at: Vector2) -> void:
 	Run.attack_id += 1
 	var id := Run.attack_id
 	var reach: float = Stats.blade_width() * 0.6 + 3.0 * Run.perk("boomerang")
-	var sender: bool = Run.synergy("return_sender")
+	var sender: bool = Run.fused("return_sender")
 	var zaps := 0
 	for k in range(1, points.size()):
 		var from: Vector2 = points[k - 1]

@@ -1,0 +1,159 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/perks/fuse_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/perks/perk_slot.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/perks/fusion_option.tscn" id="3"]
+
+[node name="FuseScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Shade" type="ColorRect" parent="."]
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 2
+color = Color(0.03, 0.01, 0.06, 0.9)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 680.0
+offset_bottom = 170.0
+text = "FUSION"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 58
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 172.0
+offset_right = 680.0
+offset_bottom = 236.0
+text = "Fusing sets both perks back to level 0 and frees their slots. They keep +4 levels. Take them to 4 again to fuse again."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+
+[node name="SlotsLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 244.0
+offset_right = 680.0
+offset_bottom = 280.0
+text = "YOUR PERKS  0 / 8"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="Slots" type="GridContainer" parent="."]
+offset_left = 48.0
+offset_top = 290.0
+offset_right = 672.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 18
+columns = 4
+
+[node name="Slot0" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot1" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot2" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot3" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot4" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot5" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot6" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Slot7" parent="Slots" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="ReadyLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 548.0
+offset_right = 680.0
+offset_bottom = 584.0
+text = "READY TO FUSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="Options" type="VBoxContainer" parent="."]
+offset_left = 60.0
+offset_top = 594.0
+offset_right = 660.0
+offset_bottom = 1089.0
+theme_override_constants/separation = 15
+
+[node name="Option0" parent="Options" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Option1" parent="Options" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Option2" parent="Options" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Empty" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 620.0
+offset_right = 680.0
+offset_bottom = 760.0
+text = "Fusions appear here when two perks that can fuse both reach level 4."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 0.5)
+
+[node name="MoreButton" type="Button" parent="."]
+offset_left = 400.0
+offset_top = 1098.0
+offset_right = 660.0
+offset_bottom = 1150.0
+focus_mode = 0
+text = "MORE"
+theme_override_font_sizes/font_size = 22
+
+[node name="Made" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 1098.0
+offset_right = 390.0
+offset_bottom = 1160.0
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
+
+[node name="KeepButton" type="Button" parent="."]
+offset_left = 210.0
+offset_top = 1172.0
+offset_right = 510.0
+offset_bottom = 1250.0
+focus_mode = 0
+text = "KEEP PERKS"
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[connection signal="pressed" from="MoreButton" to="." method="_on_more_pressed"]
+[connection signal="pressed" from="KeepButton" to="." method="_on_keep_pressed"]

@@ -125,8 +125,20 @@ var xp_fraction := 0.0
 var level := 1
 ## Levels gained that have not been spent on a perk yet.
 var pending_levels := 0
-## The perks taken in this run: perk id to level.
+## The perk levels taken in this run since each perk's last fusion: perk id to level. See [method perk] for the level that counts.
 var perks := {}
+## The fusions made in this run, in order.
+var fusions: Array = []
+## For each perk id, how many fusions made in this run use it.
+var fused_count := {}
+## Fusions the player chose not to make yet. They are not offered again until one of their perks levels up.
+var declined: Array = []
+## How many shields the blade can still slip through on its next throws (the "ghost" proc).
+var phase_bank := 0
+## [code]true[/code] once the "aim" trigger fired for the coming throw, so tapping can't farm it.
+var aim_fired := false
+## The wave the "wave" trigger last fired for.
+var proc_wave := 0
 ## The perk ids offered on the perk screen.
 var choices: Array = []
 ## Total XP earned in this run. It counts toward the rank when the run is banked.
@@ -185,6 +197,9 @@ func reset() -> void:
 	mark_timer = 6.0
 	static_charge = 0.0
 	chrono_kills = 0
+	phase_bank = 0
+	aim_fired = false
+	proc_wave = 0
 	time_stop = 0.0
 	bounced_since_phase = false
 	curse_bonus = 0
@@ -231,17 +246,60 @@ func finish(victory: bool) -> void:
 	finish_requested.emit(victory)
 
 
-## Returns the level of the perk [param id] in this run, or 0 if not taken.
+## Returns the level of the perk [param id] that counts in this run: the levels taken plus [constant Data.FUSE_BONUS] for every fusion that used it, up to [constant Data.MAX_PERK]. 0 if never taken.
 func perk(id: String) -> int:
+	return mini(Data.MAX_PERK, perks.get(id, 0) + Data.FUSE_BONUS * fused_count.get(id, 0))
+
+
+## Returns the levels of the perk [param id] taken since its last fusion. This is what fusing needs, and it takes a slot while above 0.
+func taken(id: String) -> int:
 	return perks.get(id, 0)
 
 
-## Returns [code]true[/code] if the synergy [param id] is awake: both of its perks are at [constant Data.SYNERGY_LEVEL] or higher.
-func synergy(id: String) -> bool:
-	for perk_id in Data.SYNERGIES[id]["perks"]:
-		if perk(perk_id) < Data.SYNERGY_LEVEL:
+## Returns [code]true[/code] if the fusion [param id] was made in this run.
+func fused(id: String) -> bool:
+	return fusions.has(id)
+
+
+## Returns how many perk slots are in use: perks with levels taken since their last fusion.
+func slots_used() -> int:
+	var count := 0
+	for id in perks:
+		if perks[id] > 0:
+			count += 1
+	return count
+
+
+## Returns [code]true[/code] if the fusion [param id] can be made now: not made yet, and both perks have [constant Data.FUSE_LEVEL] levels taken.
+func can_fuse(id: String) -> bool:
+	if fusions.has(id):
+		return false
+	for perk_id in Data.fusions[id]["perks"]:
+		if taken(perk_id) < Data.FUSE_LEVEL:
 			return false
 	return true
+
+
+## Returns the fusions that can be made now, leaving out declined ones if [param include_declined] is [code]false[/code].
+func open_fusions(include_declined := true) -> Array:
+	var result: Array = []
+	for perk_id in perks:
+		if perks[perk_id] < Data.FUSE_LEVEL:
+			continue
+		for id in Data.fusions_of(perk_id):
+			if not result.has(id) and can_fuse(id) and (include_declined or not declined.has(id)):
+				result.append(id)
+	return result
+
+
+## Makes the fusion [param id]: both perks lose their taken levels and free their slots, but keep [constant Data.FUSE_BONUS] levels each through the fusion.
+func fuse(id: String) -> void:
+	fusions.append(id)
+	declined.erase(id)
+	for perk_id in Data.fusions[id]["perks"]:
+		perks.erase(perk_id)
+		fused_count[perk_id] = fused_count.get(perk_id, 0) + 1
+	Procs.rebuild()
 
 
 ## Returns the level of the permanent upgrade [param id], or 0 if the mode is fair.

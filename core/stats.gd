@@ -67,7 +67,7 @@ static func orbit_count() -> int:
 
 ## Returns [code]true[/code] while Blade Storm makes the orbit daggers wider and faster (10+ combo).
 static func blade_storm() -> bool:
-	return Run.combo >= 10 and Run.synergy("blade_storm")
+	return Run.combo >= 10 and Run.fused("blade_storm")
 
 
 ## Returns where orbiting dagger [param i] is, as an offset in pixels from the player. The daggers spread evenly around a circle that turns with the run clock.
@@ -83,13 +83,13 @@ static func phase_chance() -> float:
 
 ## Returns how far Gravity Well reaches from the landing point, in pixels.
 static func pull_radius() -> float:
-	return (180.0 + 8.0 * Run.perk("magnet")) * (2.0 if Run.synergy("singularity") else 1.0)
+	return (180.0 + 8.0 * Run.perk("magnet")) * (2.0 if Run.fused("singularity") else 1.0)
 
 
 ## Returns how many shards Split Shot fires: 2, plus 1 every 2 levels, doubled by Razor Bloom.
 static func shard_count() -> int:
 	var count := 2 + Run.perk("shards") / 2
-	return count * (2 if Run.synergy("razor_bloom") else 1)
+	return count * (2 if Run.fused("razor_bloom") else 1)
 
 
 ## Returns how many kills Stopwatch needs before it stops time.
@@ -99,7 +99,7 @@ static func chrono_needed() -> int:
 
 ## Returns how long a time stop lasts, in seconds.
 static func time_stop_length() -> float:
-	return (1.2 + 0.08 * Run.perk("chrono")) * (2.0 if Run.synergy("time_fracture") else 1.0)
+	return (1.2 + 0.08 * Run.perk("chrono")) * (2.0 if Run.fused("time_fracture") else 1.0)
 
 
 ## Returns the game speed while aiming, from [member Tuning.slowmo] and the Stillness upgrade.

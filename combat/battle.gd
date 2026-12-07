@@ -54,7 +54,7 @@ static func update_orbit(dt: float) -> void:
 
 ## Ticks the poison trails and damages poisonable non-boss enemies with 1 HP or less that stand near a live trail segment. With Black Ice the poison also slows, and kills slowed foes with 2 HP. [param dt] is the frame time in seconds.
 static func update_trails(dt: float) -> void:
-	var black_ice: bool = Run.synergy("black_ice")
+	var black_ice: bool = Run.fused("black_ice")
 	for trail in Field.trails:
 		trail.tick(dt)
 		if trail.life <= 0.0:

@@ -59,8 +59,8 @@ var stats := {}
 var unlocked: Array = []
 ## Perks you have picked at least once. The codex reveals their effect.
 var discovered_perks: Array = []
-## Synergies you have woken up at least once. The codex reveals them.
-var discovered_synergies: Array = []
+## Fusions you have made at least once. The codex reveals them.
+var discovered_fusions: Array = []
 ## Id of the equipped skin, a key of [constant Data.SKINS].
 var skin := "default"
 ## Ids of the skins the player owns.
@@ -331,7 +331,11 @@ func read() -> void:
 	stats = parsed.get("stats", {})
 	unlocked = parsed.get("unlocked", [])
 	discovered_perks = parsed.get("discovered_perks", [])
-	discovered_synergies = parsed.get("discovered_synergies", [])
+	# Saves from 1.5 called fusions synergies.
+	discovered_fusions = parsed.get("discovered_fusions", parsed.get("discovered_synergies", []))
+	if stats.has("synergies_found") and not stats.has("fusions_found"):
+		stats["fusions_found"] = stats["synergies_found"]
+	stats.erase("synergies_found")
 	owned_skins = parsed.get("owned_skins", ["default"])
 	if not owned_skins.has("default"):
 		owned_skins.append("default")
@@ -357,7 +361,7 @@ func write() -> void:
 		"flashes": flashes, "score_numbers": score_numbers,
 		"aim_sensitivity": aim_sensitivity, "aim_rotation": aim_rotation, "show_fps": show_fps,
 		"lifetime_xp": lifetime_xp, "talents": talents, "stats": stats, "unlocked": unlocked,
-		"discovered_perks": discovered_perks, "discovered_synergies": discovered_synergies,
+		"discovered_perks": discovered_perks, "discovered_fusions": discovered_fusions,
 		"skin": skin, "owned_skins": owned_skins, "curses": curses,
 		"story_stars": story_stars, "daily_date": daily_date, "daily_best": daily_best,
 		"daily_best_wave": daily_best_wave, "daily_cleared": daily_cleared,

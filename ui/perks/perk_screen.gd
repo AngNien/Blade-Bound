@@ -24,7 +24,7 @@ func refresh(_game) -> void:
 		cards[i].visible = i < Run.choices.size()
 		if cards[i].visible:
 			var id: String = Run.choices[i]
-			cards[i].refresh(id, Run.perk(id))
+			cards[i].refresh(id, Run.taken(id))
 			cards[i].disabled = true
 	# A short delay stops accidental picks.
 	if delay:

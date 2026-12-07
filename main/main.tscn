@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://b200fv47nxacb"]
+[gd_scene load_steps=66 format=3 uid="uid://b200fv47nxacb"]
 
 [ext_resource type="Script" uid="uid://brfbygoky254w" path="res://main/game.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://c7de3dm0p1thm" path="res://arena/arena.tscn" id="2"]
@@ -61,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://ui/menus/credits.tscn" id="61"]
 [ext_resource type="PackedScene" path="res://ui/perks/perk_codex.tscn" id="codex"]
 [ext_resource type="PackedScene" path="res://ui/menus/curses.tscn" id="curses"]
+[ext_resource type="PackedScene" path="res://ui/perks/fuse_screen.tscn" id="fuse_screen_1"]
 [ext_resource type="PackedScene" path="res://arena/map_layer.tscn" id="map"]
 [ext_resource type="Script" uid="uid://c4dhvnsu3k6gd" path="res://fx/perk_overlay.gd" id="overlay"]
 [ext_resource type="PackedScene" path="res://ui/armory/skins.tscn" id="skins"]
@@ -230,6 +231,11 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Skins" parent="UI" instance=ExtResource("skins")]
+visible = false
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FuseScreen" parent="UI" instance=ExtResource("fuse_screen_1")]
 visible = false
 grow_horizontal = 2
 grow_vertical = 2

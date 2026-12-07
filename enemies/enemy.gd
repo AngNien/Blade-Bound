@@ -56,6 +56,8 @@ var dead := false
 var stun := 0.0
 ## Seconds of slow left. While slowed its own clock runs at half speed and the frost ring is shown.
 var slow_time := 0.0
+## [code]true[/code] once this foe survived a hit, so its death counts as killing a tough foe for perks.
+var was_tough := false
 ## Seconds until its next attack. Used by [method count_down] and by several enemy scripts.
 var cooldown := 2.0
 ## Seconds left until an ability recharges, such as the dodge of the Blinker or the shot-down of the Interceptor. It counts down every frame.

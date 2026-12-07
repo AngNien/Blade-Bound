@@ -40,14 +40,14 @@ const BLADES := {
 		"desc": "Every 3rd landing is a giant explosion."},
 }
 
-## Perk ids in the order they are listed, and the list the perk screen builds its pool from.
-const PERK_ORDER := ["shock", "edge", "swift", "bounce", "focus", "recover", "chain", "nova",
+## The hand-made perk ids in the order they are listed. The full list, with the generated perks, is [member perk_order].
+const LEGACY_ORDER := ["shock", "edge", "swift", "bounce", "focus", "recover", "chain", "nova",
 	"clone", "orbit", "frost", "aegis", "flow", "greed", "scholar",
 	"momentum", "critical", "longshot", "ward", "ghost", "meteor", "echo", "siphon", "venom",
 	"volatile", "barrier", "magnet", "static", "shards", "boomerang", "chrono"]
-## Every perk by id: its [code]name[/code], [code]desc[/code] and [code]tag[/code] (the family it belongs to, shown on its card). Each perk can be taken up to [constant MAX_PERK] times in a run.
+## Every hand-made perk by id: its [code]name[/code], [code]desc[/code] and [code]tag[/code] (the family it belongs to, shown on its card). Each perk can be taken up to [constant MAX_PERK] times in a run. The generated perks are in [PerkTable].
 ## Nothing here raises damage or lowers damage taken: almost everything dies in one hit and you have one health, so every perk changes how you play instead.
-const PERKS := {
+const LEGACY_PERKS := {
 	"shock": {"name": "BLINK STRIKE", "tag": "SHOCK", "desc": "Your landing shockwave grows"},
 	"edge": {"name": "WIDE EDGE", "tag": "BLADE", "desc": "Your blade cuts a wider path"},
 	"swift": {"name": "SWIFT STEEL", "tag": "BLADE", "desc": "Your blade flies faster and further"},
@@ -81,14 +81,18 @@ const PERKS := {
 	"chrono": {"name": "STOPWATCH", "tag": "TIME", "desc": "Every few kills, enemies freeze for a moment"},
 }
 
-## Both perks of a synergy need at least this level for it to wake up.
-const SYNERGY_LEVEL := 4
-## Synergy ids in the order the codex lists them.
-const SYNERGY_ORDER := ["thunder_echo", "black_ice", "blade_storm", "chain_reaction", "singularity",
+## Both perks need at least this many levels taken since their last fusion before they can fuse.
+const FUSE_LEVEL := 4
+## Every fused pair adds this many levels to both of its perks, so fusing never makes you weaker.
+const FUSE_BONUS := 4
+## How many different perks you can hold at once. Perks used up by a fusion free their slot.
+const PERK_SLOTS := 8
+## The hand-made fusion ids in the order the codex lists them. They have their own code; the generated fusions in [PerkTable] cross-wire their perks instead.
+const LEGACY_FUSION_ORDER := ["thunder_echo", "black_ice", "blade_storm", "chain_reaction", "singularity",
 	"starfall", "perfect_flow", "bounty_hunter", "spectral", "last_stand", "return_sender",
 	"time_fracture", "supercell", "razor_bloom"]
-## Every synergy by id: its [code]name[/code], [code]desc[/code] and the two [code]perks[/code] that unlock it at [constant SYNERGY_LEVEL]. A synergy is an extra effect on top of both perks.
-const SYNERGIES := {
+## Every hand-made fusion by id: its [code]name[/code], [code]desc[/code] and the two [code]perks[/code] it joins.
+const LEGACY_FUSIONS := {
 	"thunder_echo": {"name": "THUNDER ECHO", "perks": ["chain", "echo"],
 		"desc": "Echoed shockwaves always zap 2 foes, and every zap jumps to a second foe"},
 	"black_ice": {"name": "BLACK ICE", "perks": ["venom", "frost"],
@@ -119,19 +123,84 @@ const SYNERGIES := {
 		"desc": "Twice as many shards, and they bounce off the walls"},
 }
 
+## Every perk id, hand-made first, then generated. Built when the game starts.
+var perk_order: Array = []
+## Every perk by id: [code]name[/code], [code]tag[/code], [code]desc[/code] (hand-made only; see [method perk_text]) and, for generated perks, [code]trigger[/code] and [code]effect[/code].
+var perks := {}
+## Every fusion id, hand-made first, then generated.
+var fusion_order: Array = []
+## Every fusion by id: [code]name[/code], [code]desc[/code] and the two [code]perks[/code] it joins.
+var fusions := {}
+## For each perk id, the ids of the fusions that use it.
+var fusions_by_perk := {}
 
-## Returns the ids of the synergies that use the perk [param perk_id].
-func synergies_of(perk_id: String) -> Array:
-	var result: Array = []
-	for id in SYNERGY_ORDER:
-		if SYNERGIES[id]["perks"].has(perk_id):
-			result.append(id)
-	return result
+
+## Builds [member perks] and [member fusions] from the hand-made lists and [PerkTable].
+func _init() -> void:
+	for id in LEGACY_ORDER:
+		perk_order.append(id)
+		perks[id] = LEGACY_PERKS[id]
+	for id in PerkTable.PERKS:
+		perk_order.append(id)
+		perks[id] = PerkTable.PERKS[id]
+	for id in LEGACY_FUSION_ORDER:
+		fusion_order.append(id)
+		fusions[id] = LEGACY_FUSIONS[id]
+	for id in PerkTable.FUSIONS:
+		var entry: Dictionary = PerkTable.FUSIONS[id].duplicate()
+		var a: Array = Procs.signature(entry["perks"][0])
+		var b: Array = Procs.signature(entry["perks"][1])
+		entry["desc"] = "%s\n%s" % [Procs.wire_text(a[0], b[1], FUSE_LEVEL), Procs.wire_text(b[0], a[1], FUSE_LEVEL)]
+		fusion_order.append(id)
+		fusions[id] = entry
+	for id in perk_order:
+		fusions_by_perk[id] = []
+	for id in fusion_order:
+		for perk_id in fusions[id]["perks"]:
+			fusions_by_perk[perk_id].append(id)
 
 
-## Returns the id of the other perk in synergy [param synergy_id], the one that is not [param perk_id].
-func partner_of(synergy_id: String, perk_id: String) -> String:
-	var pair: Array = SYNERGIES[synergy_id]["perks"]
+## Returns [code]true[/code] if the perk [param id] was made by hand and has its own code.
+func is_legacy(id: String) -> bool:
+	return LEGACY_PERKS.has(id)
+
+
+## Returns the description of the perk [param id] at [param level]. Generated perks show their real numbers.
+func perk_text(id: String, level: int) -> String:
+	if is_legacy(id):
+		return LEGACY_PERKS[id]["desc"]
+	return Procs.describe(id, level)
+
+
+## Returns the icon of the perk [param id]: its own for hand-made perks, its effect icon for generated ones.
+func perk_icon(id: String) -> Texture2D:
+	if is_legacy(id):
+		return icon("perk", id)
+	return icon("proc", perks[id]["effect"])
+
+
+## Returns the trigger badge of the perk [param id], or [code]null[/code] for hand-made perks.
+func trigger_icon(id: String) -> Texture2D:
+	if is_legacy(id):
+		return null
+	return icon("trigger", perks[id]["trigger"])
+
+
+## Returns the icon of the fusion [param id]: its own for hand-made fusions, the generic fusion icon otherwise.
+func fusion_icon(id: String) -> Texture2D:
+	if LEGACY_FUSIONS.has(id):
+		return icon("synergy", id)
+	return load("res://Assets/icons/fusion.svg")
+
+
+## Returns the ids of the fusions that use the perk [param perk_id].
+func fusions_of(perk_id: String) -> Array:
+	return fusions_by_perk.get(perk_id, [])
+
+
+## Returns the id of the other perk in fusion [param fusion_id], the one that is not [param perk_id].
+func partner_of(fusion_id: String, perk_id: String) -> String:
+	var pair: Array = fusions[fusion_id]["perks"]
 	return pair[1] if pair[0] == perk_id else pair[0]
 
 
@@ -258,9 +327,9 @@ const ACHIEVEMENTS := [
 	{"id": "heat1", "name": "Cursed", "desc": "Reach wave 15 with 3+ heat", "stat": "best_heat", "goal": 3, "gold": 300},
 	{"id": "heat2", "name": "Hexed", "desc": "Reach wave 15 with 8+ heat", "stat": "best_heat", "goal": 8, "gold": 1000},
 	{"id": "heat3", "name": "Doomed", "desc": "Reach wave 15 with 15+ heat", "stat": "best_heat", "goal": 15, "gold": 3000},
-	{"id": "syn1", "name": "Combo Theory", "desc": "Wake up 1 synergy", "stat": "synergies_found", "goal": 1, "gold": 150},
-	{"id": "syn2", "name": "Mad Scientist", "desc": "Wake up 7 different synergies", "stat": "synergies_found", "goal": 7, "gold": 800},
-	{"id": "syn3", "name": "Grand Design", "desc": "Wake up all 14 synergies", "stat": "synergies_found", "goal": 14, "gold": 3000},
+	{"id": "syn1", "name": "Combo Theory", "desc": "Make your first fusion", "stat": "fusions_found", "goal": 1, "gold": 150},
+	{"id": "syn2", "name": "Mad Scientist", "desc": "Make 25 different fusions", "stat": "fusions_found", "goal": 25, "gold": 800},
+	{"id": "syn3", "name": "Grand Design", "desc": "Make 100 different fusions", "stat": "fusions_found", "goal": 100, "gold": 3000},
 	{"id": "run1", "name": "Persistent", "desc": "Play 10 runs", "stat": "runs", "goal": 10, "gold": 100},
 	{"id": "run2", "name": "Never Give Up", "desc": "Play 100 runs", "stat": "runs", "goal": 100, "gold": 1000},
 ]

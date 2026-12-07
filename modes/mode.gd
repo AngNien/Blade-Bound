@@ -79,9 +79,11 @@ func forced_blade() -> String:
 	return ""
 
 
-## Reorders the power-up [param pool] in place before the choices are taken from it.
-func shuffle_pool(pool: Array) -> void:
-	pool.shuffle()
+## Returns the random number generator the perk choices are rolled with. A fresh random one by default.
+func choice_rng() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return rng
 
 
 ## Returns the text for the wave label of the HUD.

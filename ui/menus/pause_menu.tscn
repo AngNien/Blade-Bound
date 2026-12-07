@@ -19,9 +19,9 @@ color = Color(0.02, 0, 0.06, 0.86)
 
 [node name="Title" type="Label" parent="."]
 offset_left = 0.0
-offset_top = 320.0
+offset_top = 260.0
 offset_right = 720.0
-offset_bottom = 400.0
+offset_bottom = 340.0
 text = "PAUSED"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -30,19 +30,29 @@ theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
 [node name="ResumeButton" type="Button" parent="."]
 offset_left = 150.0
-offset_top = 520.0
+offset_top = 420.0
 offset_right = 570.0
-offset_bottom = 630.0
+offset_bottom = 520.0
 focus_mode = 0
 text = "RESUME"
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 
+[node name="FusionsButton" type="Button" parent="."]
+offset_left = 150.0
+offset_top = 550.0
+offset_right = 570.0
+offset_bottom = 650.0
+focus_mode = 0
+text = "PERKS & FUSIONS"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
 [node name="SettingsButton" type="Button" parent="."]
 offset_left = 150.0
-offset_top = 660.0
+offset_top = 680.0
 offset_right = 570.0
-offset_bottom = 770.0
+offset_bottom = 780.0
 focus_mode = 0
 text = "SETTINGS"
 theme_override_font_sizes/font_size = 34
@@ -50,7 +60,7 @@ theme_override_colors/font_color = Color(0.65, 0.35, 1, 1)
 
 [node name="EndRunButton" type="Button" parent="."]
 offset_left = 150.0
-offset_top = 800.0
+offset_top = 810.0
 offset_right = 570.0
 offset_bottom = 910.0
 focus_mode = 0
@@ -70,5 +80,6 @@ theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 1, 1, 0.65)
 
 [connection signal="pressed" from="ResumeButton" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="FusionsButton" to="." method="_on_fusions_pressed"]
 [connection signal="pressed" from="SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="EndRunButton" to="." method="_on_end_run_pressed"]

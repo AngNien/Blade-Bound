@@ -95,7 +95,7 @@ func _show_endless(_game) -> void:
 	_show_rules([
 		["NO END", "The waves keep getting harder", Palette.CYAN],
 		["BOSSES", "Wave %d, then every %d. New arena after each" % [waves.first_boss_wave, gap], Palette.PINK],
-		["POWER-UPS", "Pick one each level. Pairs wake synergies", Palette.GOLD],
+		["POWER-UPS", "Pick one each level. Fuse pairs at level 4", Palette.GOLD],
 		curse_line])
 	$CursesButton.text = "CURSES (%d)" % save.heat() if save.heat() > 0 else "CURSES"
 	$Info/BladeBanner.show_blade("YOUR BLADE", save.equipped)
@@ -114,7 +114,7 @@ func _show_daily(_game) -> void:
 	var help: Array = today.rule_text(today.rules[1])
 	var names: Array = []
 	for id in today.start_perks:
-		names.append(Data.PERKS[id]["name"])
+		names.append(Data.perks[id]["name"])
 	var arena: Dictionary = Data.MAPS[today.map]
 	_show_rules([
 		["%s  •  CHALLENGE" % hard[0], hard[1], Palette.PINK],

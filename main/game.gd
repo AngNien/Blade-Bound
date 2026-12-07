@@ -32,6 +32,12 @@ var dialog_lines: Array = []
 var dialog_index := 0
 ## What follows the dialogue: [code]"run"[/code] starts the run, anything else opens the end screen.
 var dialog_next := ""
+## Screen that the fusion screen returns to: [code]"play"[/code], [code]"pause"[/code] or [code]"perk"[/code].
+var fuse_back := "play"
+## Held-perk weight when rolling perk choices: perks you already have come up this many times more often.
+const HELD_WEIGHT := 6.0
+## Weight of a perk that could fuse with one you hold.
+const PARTNER_WEIGHT := 2.5
 
 
 ## Connects the game's signals, applies the saved audio settings, reports a damaged save, and opens the title screen (or starts a run directly for debug test options).
@@ -119,6 +125,10 @@ func _on_command(action: String, arg: String) -> void:
 		"go":
 			if arg == "story":
 				_open_story_map()
+			elif arg == "fuse":
+				if Run.state in ["play", "pause", "perk"]:
+					fuse_back = Run.state
+					_set_state("fuse")
 			else:
 				_remember_back(arg)
 				_set_state(arg)
@@ -139,6 +149,15 @@ func _on_command(action: String, arg: String) -> void:
 		"perk":
 			if Run.state == "perk":
 				_take_perk(arg)
+		"fuse":
+			if Run.state == "fuse" and Run.can_fuse(arg):
+				_make_fusion(arg)
+		"fuse_skip":
+			if Run.state == "fuse":
+				# Saying no hides these until one of their perks levels up again.
+				for id in Run.open_fusions(false):
+					Run.declined.append(id)
+				_leave_fuse()
 		"blade":
 			Audio.play("level" if Save.choose_blade(arg) else "block")
 			Run.check_achievements()
@@ -322,6 +341,10 @@ func _start_run() -> void:
 		or TestOptions.test_blade != "saved" or not TestOptions.test_perk_levels.is_empty()
 		or (TestOptions.unlock_story and Run.mode.id == "story"))
 	Run.perks.clear()
+	Run.fusions.clear()
+	Run.fused_count.clear()
+	Run.declined.clear()
+	Procs.reset()
 	if testing:
 		for id in TestOptions.test_perk_levels:
 			Run.perks[str(id)] = clampi(int(TestOptions.test_perk_levels[id]), 0, Data.MAX_PERK)
@@ -334,6 +357,7 @@ func _start_run() -> void:
 	Field.map.set_map("grid")
 	Audio.set_intensity(0.0)
 	Run.mode.setup()
+	Procs.rebuild()
 	_set_state("play")
 
 
@@ -366,7 +390,7 @@ func _process(delta: float) -> void:
 		if Run.aiming and Run.focus > 0.0 and not Run.flying:
 			scale_now = Stats.slow_scale()
 			var drain: float = Tuning.focus_drain * (2.0 if Run.mode.has_mod("drain") else 1.0)
-			if Run.combo >= 10 and Run.synergy("perfect_flow"):
+			if Run.combo >= 10 and Run.fused("perfect_flow"):
 				drain = 0.0
 			Run.focus = maxf(0.0, Run.focus - real * drain / Stats.focus_duration_bonus())
 		elif not Run.aiming:
@@ -385,7 +409,7 @@ func _process(delta: float) -> void:
 
 ## Updates the player visuals and the aim preview for this frame.
 func _update_visuals() -> void:
-	Field.player.visible = Run.state in ["play", "perk", "pause"]
+	Field.player.visible = Run.state in ["play", "perk", "pause", "fuse"]
 	Field.player.refresh()
 	Field.overlay.refresh()
 	if Run.aiming and Run.state == "play":
@@ -418,6 +442,7 @@ func _simulate(dt: float, real: float) -> void:
 			Run.hp += 1
 			Field.effects.text(Field.player.position + Vector2(0, -50), "+1 HEALTH", Palette.PINK, 26)
 	Battle.update_timed_perks(dt)
+	Procs.tick(dt)
 	Combat.update_mark(dt)
 	if Run.flying:
 		# The blade ignores slow motion so every throw stays snappy.
@@ -443,6 +468,9 @@ func _simulate(dt: float, real: float) -> void:
 		Run.mode.update(dt, real)
 	if Run.state == "play" and not Run.mode.finished:
 		Run.mode.update_waves(dt)
+	if Run.wave != Run.proc_wave:
+		Run.proc_wave = Run.wave
+		Procs.fire("wave", Field.player.position)
 
 
 ## Opens the perk choice screen, or turns the pending levels into bonus gold if every perk is maxed.
@@ -458,51 +486,80 @@ func _open_perks() -> void:
 	Audio.play("level")
 
 
-## Picks the perks offered on the perk screen from those not yet maxed.
+## Picks the perks offered on the perk screen. A perk can be offered while it is below [constant Data.MAX_PERK] levels taken, and a new perk only while a slot is free. Perks you hold and perks that could fuse with them come up more often. The mode gives the random numbers, so the daily challenge offers the same perks to everyone.
 func _roll_choices() -> void:
+	var full: bool = Run.slots_used() >= Data.PERK_SLOTS
+	var partners := {}
+	for held in Run.perks:
+		for fusion_id in Data.fusions_of(held):
+			if not Run.fused(fusion_id):
+				partners[Data.partner_of(fusion_id, held)] = true
 	var pool: Array = []
-	for id in Data.PERK_ORDER:
-		if Run.perk(id) < Data.MAX_PERK:
-			pool.append(id)
-	Run.mode.shuffle_pool(pool)
+	var weights: Array = []
+	for id in Data.perk_order:
+		var level: int = Run.taken(id)
+		if level >= Data.MAX_PERK or (level == 0 and full):
+			continue
+		pool.append(id)
+		weights.append(HELD_WEIGHT if level > 0 else (PARTNER_WEIGHT if partners.has(id) else 1.0))
+	var rng: RandomNumberGenerator = Run.mode.choice_rng()
 	var count: int = 3 + Run.talent("choice") - (1 if Run.mode.has_mod("stingy") else 0)
-	Run.choices = pool.slice(0, count)
+	Run.choices = []
+	while Run.choices.size() < count and not pool.is_empty():
+		var index: int = rng.rand_weighted(PackedFloat32Array(weights))
+		Run.choices.append(pool[index])
+		pool.remove_at(index)
+		weights.remove_at(index)
 
 
-## Gives the player the perk [param id], updates achievements and returns to play with brief invulnerability and full focus.
+## Gives the player the perk [param id], updates achievements and returns to play with brief invulnerability and full focus. If a fusion just became possible, the fusion screen opens first.
 func _take_perk(id: String) -> void:
-	var asleep: Array = Data.synergies_of(id).filter(func(syn): return not Run.synergy(syn))
-	Run.perks[id] = Run.perk(id) + 1
+	Run.perks[id] = Run.taken(id) + 1
+	Run.declined = Run.declined.filter(func(fusion_id): return not Data.fusions[fusion_id]["perks"].has(id))
 	_discover_perk(id)
-	for syn in asleep:
-		if Run.synergy(syn):
-			_wake_synergy(syn)
-	if id == "aegis" and Run.perks[id] == 1:
+	if id == "aegis" and Run.perk(id) == 1:
 		Run.shields += 1
 	Run.pending_levels -= 1
+	Procs.rebuild()
 	var maxed := 0
 	for key in Run.perks:
-		if Run.perks[key] >= Data.MAX_PERK:
+		if Run.perk(key) >= Data.MAX_PERK:
 			maxed += 1
 	Run.stat_max("best_maxed", maxed)
 	Run.check_achievements()
 	_set_state("play")
 	Run.iframes = maxf(Run.iframes, 1.0)
 	Run.focus = 1.0
+	Procs.fire("levelup", Field.player.position)
+	if not Run.open_fusions(false).is_empty():
+		fuse_back = "play"
+		_set_state("fuse")
+		Audio.play("level", 0.8)
 
 
-## Announces that the synergy [param id] just woke up, and records it in the Perk Codex. Test runs don't count toward the codex or achievements.
-func _wake_synergy(id: String) -> void:
-	var info: Dictionary = Data.SYNERGIES[id]
-	ui.notify("SYNERGY: %s" % info["name"], info["desc"])
+## Makes the fusion [param id], announces it and records it in the Perk Codex. Stays on the fusion screen while other fusions are open. Test runs don't count toward the codex or achievements.
+func _make_fusion(id: String) -> void:
+	Run.fuse(id)
+	var info: Dictionary = Data.fusions[id]
+	ui.notify("FUSION: %s" % info["name"], info["desc"])
 	Field.effects.ring(Field.player.position, 260.0, Palette.GOLD, 0.6)
 	Audio.play("level", 0.8)
-	if Run.debug_run or Save.discovered_synergies.has(id):
-		return
-	Save.discovered_synergies.append(id)
-	Save.stat_max("synergies_found", Save.discovered_synergies.size())
-	Run.check_achievements()
-	Save.write()
+	if not Run.debug_run and not Save.discovered_fusions.has(id):
+		Save.discovered_fusions.append(id)
+		Save.stat_max("fusions_found", Save.discovered_fusions.size())
+		Run.check_achievements()
+		Save.write()
+	if Run.open_fusions(false).is_empty():
+		_leave_fuse()
+	else:
+		ui.show_state(self)
+
+
+## Leaves the fusion screen for the screen it was opened from, with brief invulnerability when going back to play.
+func _leave_fuse() -> void:
+	_set_state(fuse_back)
+	if fuse_back == "play":
+		Run.iframes = maxf(Run.iframes, 0.8)
 
 
 ## Records the perk [param id] in the Perk Codex and notifies the player. Test runs don't count, like achievements.
@@ -511,4 +568,4 @@ func _discover_perk(id: String) -> void:
 		return
 	Save.discovered_perks.append(id)
 	Save.write()
-	ui.notify("NEW PERK DISCOVERED", "%s is in the Perk Codex" % Data.PERKS[id]["name"])
+	ui.notify("NEW PERK DISCOVERED", "%s is in the Perk Codex" % Data.perks[id]["name"])
